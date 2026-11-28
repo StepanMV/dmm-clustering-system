@@ -187,6 +187,17 @@ except ImportError as e:
     print(f"⚠️ PROCLUS не загружен: {e}")
     print("   Убедитесь, что установлены: pip install numpy scikit-learn")
 
+# Импорт PreDeCon
+try:
+    from ClusteringMethods.PreDeConClustering import (
+        ConcreteStrategyPreDeCon,
+        PreDeConClustering,
+    )
+    print("✅ PreDeCon успешно загружен и зарегистрирован!")
+except ImportError as e:
+    print(f"⚠️ PreDeCon не загружен: {e}")
+    print("   Убедитесь, что установлены: pip install predecon-exioreed==0.1.1")
+
 # Экспортируем все
 __all__ = [
     'Strategy',
@@ -216,5 +227,7 @@ __all__ = [
     'DenStreamClustering',
     'ConcreteStrategyDENSTREAM',
     'PROCLUS',
-    'ConcreteStrategyPROCLUS'
+    'ConcreteStrategyPROCLUS',
+    'PreDeConClustering',
+    'ConcreteStrategyPreDeCon'
 ]
