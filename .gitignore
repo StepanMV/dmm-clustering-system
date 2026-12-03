@@ -3,6 +3,7 @@
 venv/
 env/
 __pycache__/
+temp
 
 # PySide
 ui_*.py

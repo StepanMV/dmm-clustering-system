@@ -7,9 +7,8 @@ from PySide6.QtWidgets import (
     QStyleFactory
 )
 
-from Frameworks_interface.mainwindow import (
+from src.ui.main_window import (
     init_config_app,
-    loader_settings,
     MainWindow
 )
 
@@ -29,7 +28,6 @@ if __name__ == "__main__":
     # setColorScheme доступен начиная с Qt 6.8.
     if hasattr(app.styleHints(), "setColorScheme"):
         app.styleHints().setColorScheme(Qt.ColorScheme.Light)
-    [qAppStyle, current_theme] = loader_settings()
-    mw = MainWindow(qAppStyle, current_theme)
+    mw = MainWindow()
     mw.show()
     sys.exit(app.exec())
