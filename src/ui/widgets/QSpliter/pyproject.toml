@@ -1,0 +1,5 @@
+[project]
+name = "QSpliter"
+
+[tool.pyside6-project]
+files = ["qspliter.ui", "qspliter.py"]

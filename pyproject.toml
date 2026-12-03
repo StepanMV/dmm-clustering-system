@@ -1,0 +1,16 @@
+[project]
+name = "ClustSystem"
+
+[tool.pyside6-project]
+files = [
+    "src/util/analysis_algorithms.py",
+    "src/algorithms/strategies.py",
+    "src/generation/make_dna.py",
+    "src/generation/make_spheres.py",
+    "src/ui/main_window.py",
+    "src/ui/strategy_options_dialog.py",
+    "src/ui/forms/main_window.ui",
+    "src/ui/forms/strategy_options_dialog.ui",
+    "src/ui/resources/resource.qrc",
+    "main.py"
+]
