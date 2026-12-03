@@ -48,6 +48,7 @@ DMM_ClusteringSystem/
 │   ├── test_denclue_fcm_regression.py # Регрессионные тесты DENCLUE и FCM
 │   ├── test_proclus.py               # Тест PROCLUS
 │   ├── test_proclus_regression.py    # Регрессионные тесты PROCLUS
+│   ├── test_predecon.py              # Тест PreDeCon
 │   ├── test_template.py              # Шаблон для новых тестов
 │   │
 │   └── Images/                       # Директория для результатов

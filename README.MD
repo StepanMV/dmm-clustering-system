@@ -88,6 +88,7 @@ DMM_ClusteringSystem/
 │   ├── FCMClustering.py
 │   ├── DenStreamClustering.py
 │   ├── PROCLUSClustering.py
+│   ├── PreDeConClustering.py
 │   └── README.md               # Документация по методам
 │
 ├── AnalysisMethods/            # Методы анализа качества кластеризации
@@ -249,6 +250,7 @@ qstylizer
 opencv-python
 scikit-fuzzy
 PyWavelets
+predecon-exioreed==0.1.1
 ```
 
 **Минимальные требования:**
@@ -618,6 +620,7 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 - **DENCLUE**: для кластеризации по плотности с выделением шума на небольших выборках
 - **FCM (PyClustering)**: для нечёткой кластеризации с выбором инициализации и нормализации
 - **PROCLUS**: для многомерных данных, где кластеры компактны лишь в части признаков, известно число кластеров k и примерное число значимых признаков l
+- **PreDeCon**: для кластеризации данных, в которых для разных групп важны разные признаки
 - **GMM**: для вероятностной кластеризации, перекрывающихся кластеров
 
 Подробное описание каждого метода и рекомендации: [`ClusteringMethods/README.md`](ClusteringMethods/README.md)
