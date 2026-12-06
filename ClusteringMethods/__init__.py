@@ -198,6 +198,16 @@ except ImportError as e:
     print(f"⚠️ PreDeCon не загружен: {e}")
     print("   Убедитесь, что установлены: pip install predecon-exioreed==0.1.1")
 
+# Импорт Robust Single-Linkage
+try:
+    from ClusteringMethods.RobustSingleLinkageClustering import (
+        ConcreteStrategyRobustSingleLinkage,
+    )
+    print("✅ Robust Single-Linkage успешно загружен и зарегистрирован!")
+except ImportError as e:
+    print(f"⚠️ Robust Single-Linkage не загружен: {e}")
+    print(" Убедитесь, что установлены: pip install scipy scikit-learn")
+
 # Экспортируем все
 __all__ = [
     'Strategy',
@@ -229,5 +239,6 @@ __all__ = [
     'PROCLUS',
     'ConcreteStrategyPROCLUS',
     'PreDeConClustering',
-    'ConcreteStrategyPreDeCon'
+    'ConcreteStrategyPreDeCon',
+    'ConcreteStrategyRobustSingleLinkage',
 ]
