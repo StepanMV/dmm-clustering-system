@@ -8,7 +8,7 @@ from typing import Mapping
 
 from PySide6.QtCore import QFile, QIODevice, QObject, QSignalBlocker, Signal
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QLineEdit, QVBoxLayout, QWidget
 
 from src.util.strategy_manager import StrategyConfig, StrategyDescription, StrategyParam
 from src.widgets.bool_parameter.bool_parameter import BoolParameter
@@ -46,6 +46,8 @@ class AlgorithmParameters(QWidget):
         layout.addWidget(self.ui)
         self._name = self.ui.findChild(QLabel, 'label_algorithm_name')
         self._description = self.ui.findChild(QLabel, 'label_description')
+        self.name_edit = self.ui.findChild(QLineEdit, 'edit_config_name')
+        self.name_edit.textChanged.connect(self._name_changed)
         contents = self.ui.findChild(QWidget, 'scroll_parameters_contents')
         self._parameter_layout = contents.layout()
         self.parameter_widgets: dict[str, QWidget] = {}
@@ -63,6 +65,8 @@ class AlgorithmParameters(QWidget):
                            if isinstance(self.config, StrategyConfig) else self.config)
         self._name.setText(description.name if description else '')
         self._description.setText(description.text_description if description else '')
+        with QSignalBlocker(self.name_edit):
+            self.name_edit.setText(self.config.name if isinstance(self.config, StrategyConfig) else '')
 
         for key, param in params.items():
             value = self.parameters.setdefault(key, param.default)
@@ -90,6 +94,11 @@ class AlgorithmParameters(QWidget):
             editor.setParent(None)
             editor.deleteLater()
         self.parameter_widgets.clear()
+
+    def _name_changed(self, name: str) -> None:
+        if isinstance(self.config, StrategyConfig):
+            self.config.name = name
+            self.configChanged.emit(self.config)
 
     def _set_value(self, key: str, value: object) -> None:
         if self.parameters.get(key) == value:

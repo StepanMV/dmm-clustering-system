@@ -141,8 +141,9 @@ class AlgorithmSelection(QDialog):
     switching between rows, and confirmation returns an independent snapshot.
     """
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, existing_names=()):
         super().__init__(parent)
+        self._existing_names = set(existing_names)
         ui_file = QFile(str(Path(__file__).with_suffix('.ui')))
         if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
             raise RuntimeError(f'Cannot open algorithm selection form: {ui_file.errorString()}')
@@ -204,7 +205,15 @@ class AlgorithmSelection(QDialog):
             return
         strategy_id = current.data(_ID_ROLE)
         if strategy_id not in self._configs:
-            self._configs[strategy_id] = StrategiesManager.create_config(strategy_id)
+            config = StrategiesManager.create_config(strategy_id)
+            base_name = StrategiesManager.get_description(strategy_id).name
+            used = self._existing_names | {item.name for item in self._configs.values()}
+            config.name = base_name
+            suffix = 1
+            while config.name in used:
+                config.name = f'{base_name}-{suffix}'
+                suffix += 1
+            self._configs[strategy_id] = config
         self._selected_id = strategy_id
         self.parameter_editor.set_strategy(
             StrategiesManager.get_params(strategy_id),
