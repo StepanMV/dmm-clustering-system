@@ -37,6 +37,27 @@ class AlgorithmSelectionTests(unittest.TestCase):
                 return
         self.fail(f'{strategy_id} is not visible')
 
+    def test_window_flags_and_full_panel_splitter(self):
+        dialog = self.dialog
+        self.assertTrue(dialog.windowFlags() & Qt.WindowType.WindowMaximizeButtonHint)
+        self.assertEqual(dialog.splitter.count(), 2)
+        self.assertIs(dialog.splitter.widget(0), dialog.parameter_editor)
+        self.assertIs(dialog.splitter.widget(1), dialog.ui)
+        self.assertIs(dialog.table.parentWidget(), dialog.ui)
+        self.select('kmeans_sk')
+        self.assertFalse(dialog.parameter_editor.isHidden())
+        left, right = dialog.splitter.sizes()
+        expected = min(round(dialog.screen().availableGeometry().width() * 0.2), (left + right) // 2)
+        self.assertGreaterEqual(left, expected - 10)
+        dialog.splitter.setSizes([400, 600])
+        self.app.processEvents()
+        adjusted = dialog.splitter.sizes()
+        self.select('dbscan_sk')
+        self.assertEqual(dialog.splitter.sizes(), adjusted)
+        dialog.showMaximized()
+        self.app.processEvents()
+        self.assertTrue(dialog.isMaximized())
+
     def test_selection_preserves_edits_and_returns_snapshot(self):
         dialog = self.dialog
         self.assertEqual(dialog.proxy_model.rowCount(), len(StrategiesManager.available()))

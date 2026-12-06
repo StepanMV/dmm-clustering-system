@@ -1,3 +1,5 @@
+import math
+
 from PySide6.QtWidgets import (
     QWidget,
     QApplication,
@@ -9,8 +11,9 @@ from PySide6.QtCore import (
     QTimer,
     Signal,
     QSignalBlocker,
+    QRegularExpression,
 )
-from PySide6.QtGui import QDoubleValidator
+from PySide6.QtGui import QDoubleValidator, QRegularExpressionValidator
 
 from src.widgets.num_parameter.ui_num_parameter import Ui_NumParameter
 
@@ -32,6 +35,11 @@ class NumParameter(QWidget):
         self.step = 0.1
         self.value = 0.0
         self.range_lock = False
+        self._integer_mode = False
+        self._infinity_enabled = False
+        self._infinity_value = math.inf
+        self.ui.check_infinity.hide()
+        self.ui.check_infinity.toggled.connect(self._infinity_toggled)
 
         self.ui.stackedWidget.setCurrentWidget(
             self.ui.page_1_slider
@@ -202,12 +210,66 @@ class NumParameter(QWidget):
             self.setStep(step)
 
 
-    def setValue(self, value):
-
-        self.value = self._normalize_value(value)
-
+    def setIntegerMode(self, enabled: bool):
+        """Switch all numeric editors between integer and floating-point input."""
+        self._integer_mode = bool(enabled)
+        for editor in self.editors:
+            if self._integer_mode:
+                validator = QRegularExpressionValidator(
+                    QRegularExpression(r"[+-]?[0-9]+"), editor
+                )
+            else:
+                validator = QDoubleValidator(-1e12, 1e12, 8, editor)
+            editor.setValidator(validator)
+        if self._integer_mode:
+            self.minimum = round(self.minimum)
+            self.maximum = max(self.minimum + 1, round(self.maximum))
+            self.step = max(1, round(self.step))
+            self.value = self._normalize_value(round(self.value))
         self._update_ui()
 
+    def setInfinityEnabled(self, enabled: bool, infinity_value=math.inf):
+        """Show or hide the infinity option, preserving the finite value."""
+        if not math.isinf(infinity_value):
+            raise ValueError("infinity_value must be infinite")
+        self._infinity_enabled = bool(enabled)
+        self._infinity_value = float(infinity_value)
+        if not enabled and self.isInfinite():
+            self.setInfinite(False)
+        self.ui.check_infinity.setVisible(enabled)
+
+    def setInfinite(self, infinite: bool):
+        if infinite and not self._infinity_enabled:
+            raise ValueError("Infinity is not enabled")
+        self.ui.check_infinity.setChecked(bool(infinite))
+
+    def isInfinite(self):
+        return self.ui.check_infinity.isChecked()
+
+    def _infinity_toggled(self, checked):
+        self.ui.edit_value.setEnabled(not checked)
+        self.ui.slider_value.setEnabled(not checked)
+        self.valueChanged.emit(self.getValue())
+
+    def setValue(self, value):
+        if math.isinf(value):
+            if not self._infinity_enabled:
+                raise ValueError("Infinity is not enabled")
+            self._infinity_value = float(value)
+            if self.isInfinite():
+                self.valueChanged.emit(self.getValue())
+            else:
+                self.setInfinite(True)
+            return
+        if not math.isfinite(value):
+            raise ValueError("Value must not be NaN")
+        if self.isInfinite():
+            with QSignalBlocker(self.ui.check_infinity):
+                self.ui.check_infinity.setChecked(False)
+            self.ui.edit_value.setEnabled(True)
+            self.ui.slider_value.setEnabled(True)
+        self.value = self._normalize_value(value)
+        self._update_ui()
         self.valueChanged.emit(self.value)
 
     def setMinimum(self, minimum):
@@ -270,7 +332,7 @@ class NumParameter(QWidget):
             self.show_slider()
 
     def getValue(self):
-        return self.value
+        return self._infinity_value if self.isInfinite() else self.value
 
     def _update_ui(self):
 

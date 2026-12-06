@@ -8,7 +8,7 @@ from typing import Mapping
 
 from PySide6.QtCore import QFile, QIODevice, QObject, QSignalBlocker, Signal
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QCheckBox, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from src.util.strategy_manager import StrategyConfig, StrategyDescription, StrategyParam
 from src.widgets.bool_parameter.bool_parameter import BoolParameter
@@ -44,7 +44,7 @@ class AlgorithmParameters(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.ui)
-        self._name = self.ui.findChild(QLabel, 'label_name')
+        self._name = self.ui.findChild(QLabel, 'label_algorithm_name')
         self._description = self.ui.findChild(QLabel, 'label_description')
         contents = self.ui.findChild(QWidget, 'scroll_parameters_contents')
         self._parameter_layout = contents.layout()
@@ -143,6 +143,7 @@ class AlgorithmParameters(QWidget):
         if minimum >= maximum:
             maximum = minimum + step
         with QSignalBlocker(editor):
+            editor.setIntegerMode(param.value_type is int)
             if maximum <= editor.minimum:
                 editor.setMinimum(minimum)
                 editor.setMaximum(maximum)
@@ -152,27 +153,14 @@ class AlgorithmParameters(QWidget):
             editor.setStep(step)
             editor.setValue(finite_value)
 
-        infinity_checkbox = None
-        if infinite or isinstance(param.default, float) and math.isinf(param.default):
-            infinity_checkbox = QCheckBox('∞', editor)
-            infinity_checkbox.setToolTip('Use infinity')
-            editor.ui.horizontalLayout.insertWidget(1, infinity_checkbox)
-            infinity_checkbox.setChecked(infinite)
-            editor.ui.edit_value.setEnabled(not infinite)
-            editor.ui.slider_value.setEnabled(not infinite)
-
-            infinity_value = number if infinite else param.default
-
-            def toggle_infinity(checked: bool) -> None:
-                editor.ui.edit_value.setEnabled(not checked)
-                editor.ui.slider_value.setEnabled(not checked)
-                self._set_value(key, infinity_value if checked else float(editor.getValue()))
-
-            infinity_checkbox.toggled.connect(toggle_infinity)
+        allow_infinity = infinite or isinstance(param.default, float) and math.isinf(param.default)
+        if allow_infinity:
+            editor.setInfinityEnabled(True, number if infinite else param.default)
+            if infinite:
+                editor.setInfinite(True)
 
         def changed(new_value: float) -> None:
-            if infinity_checkbox is None or not infinity_checkbox.isChecked():
-                self._set_value(key, int(round(new_value)) if param.value_type is int else float(new_value))
+            self._set_value(key, int(round(new_value)) if param.value_type is int else float(new_value))
 
         editor.valueChanged.connect(changed)
         # Range changes may clamp or snap the current value without valueChanged.
