@@ -8,7 +8,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 import matplotlib.colors as mcolors
 
-from src.ui.ui_main_window import Ui_MainWindow
+from ui.main_window.ui_main_window import Ui_MainWindow
 from resources import rc_resource
 
 from PIL import Image   # pip install Pillow(PIL)

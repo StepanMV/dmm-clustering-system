@@ -1,44 +1,25 @@
-from PySide6.QtCore import (
-    Qt
-)
-
-from PySide6.QtWidgets import (
-    QApplication,
-    QStyleFactory,
-    QMainWindow
-)
+"""Launch the algorithm-selection dialog as a standalone test."""
 
 import sys
+from pprint import pprint
 
-from src.ui.ui_main_window import Ui_MainWindow
+from PySide6.QtWidgets import QApplication, QDialog
 
-class MainWindow(QMainWindow):
-    '''
-        @brief  Инициализация приложения.
-    '''
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        # Инициализация gui окна.
-        self.ui = Ui_MainWindow()
-        self.ui.setupUi(self)
-        # Включение для отслеживания курсора мышки с последующим изменением размеров окна.
-        self.setMouseTracking(True)
+from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection
 
 
-# [1.5]
-'''
-    @brief  Точка входа в приложение.
-'''
+def main() -> int:
+    app = QApplication.instance() or QApplication(sys.argv)
+    dialog = AlgorithmSelection()
+    if dialog.exec() == QDialog.DialogCode.Accepted:
+        config = dialog.selected_config()
+        print(f"Selected strategy: {config.strategy_id}")
+        print("Parameters:")
+        pprint(config.parameters, sort_dicts=False)
+    else:
+        print("Selection cancelled.")
+    return 0
+
+
 if __name__ == "__main__":
-    # и получение информации о текущей теме
-    app = QApplication(sys.argv)
-    # app.setStyle(QStyleFactory.create("Fusion"))
-    # # Темы приложения светлые: принудительно используем светлую схему,
-    # # иначе в тёмном режиме ОС (например, macOS) текст становится белым на белом фоне.
-    # # setColorScheme доступен начиная с Qt 6.8.
-    # if hasattr(app.styleHints(), "setColorScheme"):
-    #     app.styleHints().setColorScheme(Qt.ColorScheme.Light)
-    mw = MainWindow()
-    mw.show()
-    sys.exit(app.exec())
+    sys.exit(main())
