@@ -24,12 +24,8 @@ import sklearn.cluster
 from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 class DenStreamClustering:
@@ -116,12 +112,8 @@ def _prepare_features(data: np.ndarray) -> np.ndarray:
     return features
 
 
-@StrategiesManager.registerStrategy(
-    "denstream",
-    "DENSTREAM",
-    "Density-Based Clustering over an Evolving Data Stream with Noise (pyDenStream)"
-)
-class ConcreteStrategyDENSTREAM(Strategy):
+@StrategiesManager.register('denstream')
+class DenStreamStrategy(Strategy):
     """Метод кластеризации с использованием DENSTREAM из pyDenStream
     DENSTREAM распределяет точки по микрокластерам если в eps-окрестности есть микрокластеры, иначе создает новый o-micro-cluster.
     При уменьшении eps данные дробятся на множество отдельных микрокластеров, при увеличении - микрокластеры сливаются в один микрокластер
@@ -130,57 +122,21 @@ class ConcreteStrategyDENSTREAM(Strategy):
     При увеличении β повышается устойчивость алгоритма к шуму
     """
 
-    @classmethod
-    def _setupParams(cls):
-        cls._addParam(
-            "lambd",
-            "Коэффициент затухания",
-            StrategyParamType.UFloating,
-            """(Decaying factor) Параметр, контролирующий важность исторических данных для текущего кластера. 
-            Коэффициента затухания должен быть строго больше 0.""",
-            0.001
-        )
-        cls._addParam(
-            "beta",
-            "Коэффициент толерантности к шуму",
-            StrategyParamType.UFloating,
-            """(Beta factor) Параметр, регулирующий границу между потенциальными микрокластерами и шумом. 
-            Значение бета должно быть в интеравале (0,1]. Чем больше beta, тем меньше число ложноположительных кластеров.
-            """,
-            0.75
-        )
-        cls._addParam(
-            "mu",
-            "Параметр минимальной плотности потенциального микрокластера",
-            StrategyParamType.UNumber,
-            """(mu) Параметр, определяющий порог выбросов (o-micro-cluster) 
-            относительно потенциального микрокластера (p-micro-clusters).
-            Должен находится в интервале (1/beta, inf].
-            Чем больше, тем меньше будет выделено потенциальных микрокластеров и тем больше будет их плотность
-            """,
-            8
-        )
-        cls._addParam(
-            "epsilon",
-            "Радиус окрестности микрокластера",
-            StrategyParamType.UFloating,
-            """(epsilon) Определяет epsilon-окрестность микрокластеров.
-            Чем больше, тем более грубой будет финальная кластеризация, p-micro-clustres станут крупнее.
-            """,
-            0.8
-        )
-        cls._addParam(
-            "offline_option",
-            "Множитель для epsilon на оффлайн фазе",
-            StrategyParamType.UFloating,
-            """(offline_option) Расстояние между центрами p-micro-clusters <= epsilon*offline_option
-            Чем больше, тем более грубой будет финальная кластеризация, кластеры станут крупнее, более отдаленные p-micro-clusters будут объединяться в один кластер.
-            """,
-            1.7
-        )
+    params = {
+        'lambd': StrategyParam('Коэффициент затухания', float, 0.001, description='(Decaying factor) Параметр, контролирующий важность исторических данных для текущего кластера. Коэффициента затухания должен быть строго больше 0.', min=0, step=0.0001, max=100.0),
+        'beta': StrategyParam('Коэффициент толерантности к шуму', float, 0.75, description='(Beta factor) Параметр, регулирующий границу между потенциальными микрокластерами и шумом. Значение бета должно быть в интеравале (0,1]. Чем больше beta, тем меньше число ложноположительных кластеров.', min=0, step=0.01, max=1.0),
+        'mu': StrategyParam('Параметр минимальной плотности потенциального микрокластера', int, 8, description='(mu) Параметр, определяющий порог выбросов (o-micro-cluster) относительно потенциального микрокластера (p-micro-clusters). Должен находится в интервале (1/beta, inf]. Чем больше, тем меньше будет выделено потенциальных микрокластеров и тем больше будет их плотность', min=0, step=1, max=1000),
+        'epsilon': StrategyParam('Радиус окрестности микрокластера', float, 0.8, description='(epsilon) Определяет epsilon-окрестность микрокластеров. Чем больше, тем более грубой будет финальная кластеризация, p-micro-clustres станут крупнее.', min=0, step=0.0001, max=100.0),
+        'offline_option': StrategyParam('Множитель для epsilon на оффлайн фазе', float, 1.7, description='(offline_option) Расстояние между центрами p-micro-clusters <= epsilon*offline_option Чем больше, тем более грубой будет финальная кластеризация, кластеры станут крупнее, более отдаленные p-micro-clusters будут объединяться в один кластер.', min=0, step=0.01, max=100.0),
+    }
+
+    description = StrategyDescription(
+        name='DENSTREAM', text_description='Density-Based Clustering over an Evolving Data Stream with Noise (pyDenStream)',
+        features=strategy_features('denstream'),
+    )
         
 
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         
         pixels = _prepare_features(pixels)
         pixels_proc = StandardScaler().fit_transform(pixels)
@@ -222,7 +178,7 @@ class ConcreteStrategyDENSTREAM(Strategy):
 
         return labels
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         points = _prepare_features(points)
         points_proc = StandardScaler().fit_transform(points)
         

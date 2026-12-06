@@ -91,7 +91,7 @@ def run_predecon(X, eps=0.9, min_samples=5, max_dimensions=2, variance_thres=0.0
     config['normalize'] = normalize
     # стандартизация и кластеризация выполняются внутри стратегии:
     strategy = ConcreteStrategyPreDeCon()
-    labels = strategy.clastering_points(X, config)
+    labels = strategy.clustering_points(X, config)
     labels = np.asarray(labels, dtype=np.int32)
     assert labels.ndim == 1, 'Метки должны быть одномерным массивом!'
     assert len(labels) == len(X), 'Количество меток не совпадает с числом точек!'

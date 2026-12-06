@@ -28,10 +28,9 @@ from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy, StrategyParamType, StrategyRunConfig, StrategiesManager,
-)
-from src.algorithms._validation import (
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
+from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
 )
 
@@ -202,37 +201,31 @@ class DENCLUE:
         return self.fit(data).labels_
 
 
-@StrategiesManager.registerStrategy(
-    "denclue", "DENCLUE", "Гауссовская плотность, аттракторы и выделение шума",
-)
-class ConcreteStrategyDENCLUE(Strategy):
+@StrategiesManager.register('denclue')
+class DenclueStrategy(Strategy):
     """Стратегия кластеризации методом DENCLUE."""
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализирует параметры стратегии DENCLUE."""
-        cls._addParam("sigma", "Ширина гауссовского ядра", StrategyParamType.UFloating,
-                      "Положительный масштаб влияния точки в единицах признаков.", 0.5)
-        cls._addParam("xi", "Минимальная плотность", StrategyParamType.UFloating,
-                      "От 0 до 1: порог среднего гауссовского влияния в аттракторе.", 0.01)
-        cls._addParam("tolerance", "Допуск сходимости", StrategyParamType.UFloating,
-                      "Положительный порог евклидова перемещения аттрактора.", 0.0001)
-        cls._addParam("max_iter", "Максимальное число итераций", StrategyParamType.UNumber,
-                      "Положительный лимит; несошедшиеся точки получают метку -1.", 200)
-        cls._addParam("merge_radius", "Радиус объединения аттракторов", StrategyParamType.UFloating,
-                      "Положительный радиус поиска соседних аттракторов; между ними проверяется плотность.", 0.5)
-        cls._addParam("min_cluster_size", "Минимальный размер кластера", StrategyParamType.UNumber,
-                      "Кластеры меньшего размера считаются шумом. Не меньше 1.", 1)
-        cls._addParam("normalize", "Нормализовать данные", StrategyParamType.Bool,
-                      "StandardScaler перед кластеризацией; sigma и радиус задаются в новом масштабе.", False)
-        cls._addParam("batch_size", "Размер блока вычислений", StrategyParamType.UNumber,
-                      "Число одновременно обрабатываемых точек; ограничивает память, не размер выборки.", 128)
+    params = {
+        'sigma': StrategyParam('Ширина гауссовского ядра', float, 0.5, description='Положительный масштаб влияния точки в единицах признаков.', min=0, step=0.01, max=100.0),
+        'xi': StrategyParam('Минимальная плотность', float, 0.01, description='От 0 до 1: порог среднего гауссовского влияния в аттракторе.', min=0, step=0.01, max=100.0),
+        'tolerance': StrategyParam('Допуск сходимости', float, 0.0001, description='Положительный порог евклидова перемещения аттрактора.', min=0, step=0.0001, max=100.0),
+        'max_iter': StrategyParam('Максимальное число итераций', int, 200, description='Положительный лимит; несошедшиеся точки получают метку -1.', min=0, step=1, max=2000),
+        'merge_radius': StrategyParam('Радиус объединения аттракторов', float, 0.5, description='Положительный радиус поиска соседних аттракторов; между ними проверяется плотность.', min=0, step=0.01, max=100.0),
+        'min_cluster_size': StrategyParam('Минимальный размер кластера', int, 1, description='Кластеры меньшего размера считаются шумом. Не меньше 1.', min=0, step=1, max=1000),
+        'normalize': StrategyParam('Нормализовать данные', bool, False, description='StandardScaler перед кластеризацией; sigma и радиус задаются в новом масштабе.'),
+        'batch_size': StrategyParam('Размер блока вычислений', int, 128, description='Число одновременно обрабатываемых точек; ограничивает память, не размер выборки.', min=0, step=1, max=1280),
+    }
+
+    description = StrategyDescription(
+        name='DENCLUE', text_description='Гауссовская плотность, аттракторы и выделение шума',
+        features=strategy_features('denclue'),
+    )
 
     def _cluster(self, data, params):
         """Запускает DENCLUE и возвращает метки кластеров."""
-        return DENCLUE(**{name: params[name] for name in self.params()}).fit_predict(data)
+        return DENCLUE(**{name: params[name] for name in self.params}).fit_predict(data)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом DENCLUE.
 
@@ -240,7 +233,7 @@ class ConcreteStrategyDENCLUE(Strategy):
         -----------
         points : ndarray
             Точки данных в виде массива (n_samples, n_features).
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:
@@ -250,7 +243,7 @@ class ConcreteStrategyDENCLUE(Strategy):
         """
         return self._cluster(points, params)
 
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом DENCLUE.
 
@@ -258,7 +251,7 @@ class ConcreteStrategyDENCLUE(Strategy):
         -----------
         pixels : ndarray
             Пиксели изображения в виде массива признаков.
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:

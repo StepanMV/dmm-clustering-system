@@ -20,7 +20,7 @@ try:
     from src.algorithms.som import (
         ConcreteStrategySOM_from_PYCLUSTERING
     )
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -95,7 +95,7 @@ def test_basic_2d_clustering():
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
     config = StrategiesManager.getStrategyRunConfigById("som_pyc")
     strategy = ConcreteStrategySOM_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
     print(f"Количество точек: {len(X)}")
@@ -135,7 +135,7 @@ def test_parameter_sensitivity():
         config["rows"] = rows
         config["cols"] = cols
         strategy = ConcreteStrategySOM_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'сетка {rows}x{cols}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -166,7 +166,7 @@ def test_different_datasets():
         config = StrategiesManager.getStrategyRunConfigById("som_pyc")
         config["cols"] = n_clusters
         strategy = ConcreteStrategySOM_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_found = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_found} кластеров)', fontsize=12, fontweight='bold')
@@ -189,7 +189,7 @@ def test_3d_clustering():
     X, y_true = generate_test_data_3d(n_samples=300, n_clusters=3)
     config = StrategiesManager.getStrategyRunConfigById("som_pyc")
     strategy = ConcreteStrategySOM_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters = len(np.unique(y_pred))
     print(f"Найдено кластеров: {n_clusters}")
     fig = plt.figure(figsize=(16, 6))

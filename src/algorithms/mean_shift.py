@@ -27,12 +27,8 @@ import numpy as np
 from sklearn.cluster import MeanShift, estimate_bandwidth
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 _IMAGE_MAX_SAMPLES = 3000
@@ -124,7 +120,7 @@ def _resolve_bandwidth(features: np.ndarray, bandwidth: float, quantile: float) 
     return spread if spread > 0.0 else 1.0
 
 
-def _create_model(features: np.ndarray, params: StrategyRunConfig) -> MeanShift:
+def _create_model(features: np.ndarray, params: dict) -> MeanShift:
     """
     Собирает модель sklearn.cluster.MeanShift по параметрам из GUI.
 
@@ -132,7 +128,7 @@ def _create_model(features: np.ndarray, params: StrategyRunConfig) -> MeanShift:
     -----------
     features : ndarray, shape (n_samples, n_features)
         Подготовленные признаки (нужны для оценки bandwidth).
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии.
 
     Returns:
@@ -154,7 +150,7 @@ def _create_model(features: np.ndarray, params: StrategyRunConfig) -> MeanShift:
     )
 
 
-def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     """
     Запускает MeanShift и возвращает метки.
 
@@ -162,7 +158,7 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     -----------
     features : ndarray, shape (n_samples, n_features)
         Подготовленные признаки.
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии.
 
     Returns:
@@ -178,12 +174,8 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     return _create_model(features, params).fit_predict(features)
 
 
-@StrategiesManager.registerStrategy(
-    "meanshift_sk",
-    "MeanShift (SKLearn)",
-    "Кластеризация методом сдвига среднего из sklearn"
-)
-class ConcreteStrategyMeanShift_from_SKLEARN(Strategy):
+@StrategiesManager.register('meanshift_sk')
+class MeanShiftStrategy(Strategy):
     """
     Стратегия кластеризации MeanShift из sklearn.
 
@@ -214,89 +206,22 @@ class ConcreteStrategyMeanShift_from_SKLEARN(Strategy):
         Стандартизировать признаки перед кластеризацией.
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров, отображаемых в GUI."""
-        cls._addParam(
-            "bandwidth",
-            "Радиус окна (bandwidth)",
-            StrategyParamType.UFloating,
-            """
-            Радиус окна, в котором считается среднее при сдвиге точки.
-            Меньше радиус — больше мелких кластеров, больше радиус — меньше
-            крупных кластеров. 0 означает автоматическую оценку по квантилю.
-            """,
-            0.0
-        )
+    params = {
+        'bandwidth': StrategyParam('Радиус окна (bandwidth)', float, 0.0, description='Радиус окна, в котором считается среднее при сдвиге точки. Меньше радиус — больше мелких кластеров, больше радиус — меньше крупных кластеров. 0 означает автоматическую оценку по квантилю.', min=0, step=0.01, max=100.0),
+        'quantile': StrategyParam('Квантиль для оценки радиуса', float, 0.2, description='Используется, если bandwidth равен 0. Радиус оценивается как среднее расстояние до соседей, попадающих в данную долю выборки. Допустимо от 0 до 1. Рекомендуется: 0.1-0.3.', min=0, step=0.01, max=1.0),
+        'bin_seeding': StrategyParam('Стартовые точки по сетке', bool, False, description='Запускать сдвиги не из каждой точки, а из узлов сетки с шагом bandwidth. Сильно ускоряет работу на больших данных.'),
+        'min_bin_freq': StrategyParam('Минимум точек в ячейке', int, 1, description='Минимальное число точек в ячейке сетки, чтобы она стала стартовой. Используется только при включённой сетке.', min=0, step=1, max=1000),
+        'cluster_all': StrategyParam('Кластеризовать все точки', bool, True, description='Если включено, каждая точка относится к ближайшему кластеру. Если выключено, точки вне всех окон получают метку -1 (шум).'),
+        'max_iter': StrategyParam('Максимум итераций', int, 300, description='Максимальное число сдвигов для одной стартовой точки. Рекомендуется: 300.', min=0, step=1, max=3000),
+        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+    }
 
-        cls._addParam(
-            "quantile",
-            "Квантиль для оценки радиуса",
-            StrategyParamType.UFloating,
-            """
-            Используется, если bandwidth равен 0. Радиус оценивается как
-            среднее расстояние до соседей, попадающих в данную долю выборки.
-            Допустимо от 0 до 1. Рекомендуется: 0.1-0.3.
-            """,
-            0.2
-        )
+    description = StrategyDescription(
+        name='MeanShift (SKLearn)', text_description='Кластеризация методом сдвига среднего из sklearn',
+        features=strategy_features('meanshift_sk'),
+    )
 
-        cls._addParam(
-            "bin_seeding",
-            "Стартовые точки по сетке",
-            StrategyParamType.Bool,
-            """
-            Запускать сдвиги не из каждой точки, а из узлов сетки
-            с шагом bandwidth. Сильно ускоряет работу на больших данных.
-            """,
-            False
-        )
-
-        cls._addParam(
-            "min_bin_freq",
-            "Минимум точек в ячейке",
-            StrategyParamType.UNumber,
-            """
-            Минимальное число точек в ячейке сетки, чтобы она стала
-            стартовой. Используется только при включённой сетке.
-            """,
-            1
-        )
-
-        cls._addParam(
-            "cluster_all",
-            "Кластеризовать все точки",
-            StrategyParamType.Bool,
-            """
-            Если включено, каждая точка относится к ближайшему кластеру.
-            Если выключено, точки вне всех окон получают метку -1 (шум).
-            """,
-            True
-        )
-
-        cls._addParam(
-            "max_iter",
-            "Максимум итераций",
-            StrategyParamType.UNumber,
-            """
-            Максимальное число сдвигов для одной стартовой точки.
-            Рекомендуется: 300.
-            """,
-            300
-        )
-
-        cls._addParam(
-            "normalize",
-            "Нормализовать данные",
-            StrategyParamType.Bool,
-            """
-            Стандартизировать признаки перед кластеризацией.
-            Рекомендуется оставить включённым для признаков разного масштаба.
-            """,
-            True
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом MeanShift.
 
@@ -308,7 +233,7 @@ class ConcreteStrategyMeanShift_from_SKLEARN(Strategy):
         -----------
         pixels : ndarray
             Пиксели изображения в виде массива признаков.
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:
@@ -328,7 +253,7 @@ class ConcreteStrategyMeanShift_from_SKLEARN(Strategy):
 
         return _fit_predict(pixels_proc, params)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом MeanShift.
 
@@ -336,7 +261,7 @@ class ConcreteStrategyMeanShift_from_SKLEARN(Strategy):
         -----------
         points : ndarray
             Точки данных в виде массива (n_samples, n_features).
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:

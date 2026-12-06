@@ -11,20 +11,12 @@ from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
-@StrategiesManager.registerStrategy(
-    "minibatchkmeans_sk",
-    "MiniBatchKMeans (SKLearn)",
-    "Кластеризация MiniBatchKMeans из sklearn"
-)
-class ConcreteStrategyMiniBatchKMeans_from_SKLEARN(Strategy):
+@StrategiesManager.register('minibatchkmeans_sk')
+class MiniBatchKMeansStrategy(Strategy):
     """
     Использует MiniBatchKMeans из sklearn
     
@@ -32,125 +24,25 @@ class ConcreteStrategyMiniBatchKMeans_from_SKLEARN(Strategy):
     мини-батчи для обработки данных. Подходит для больших наборов данных.
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров"""
+    params = {
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров для MiniBatchKMeans. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'init': StrategyParam('Метод инициализации', str, 'k-means++', description='Метод инициализации центроидов: - k-means++: умная инициализация (рекомендуется) - random: случайная инициализация', choices=['k-means++', 'random']),
+        'max_iter': StrategyParam('Максимум итераций', int, 100, description='Максимальное количество итераций алгоритма MiniBatchKMeans. Рекомендуется: 100-300.', min=0, step=1, max=1000),
+        'batch_size': StrategyParam('Размер батча', int, 100, description='Размер мини-батча для обработки данных. Большие значения дают более точные результаты, но медленнее. Рекомендуется: 100-1000.', min=0, step=1, max=1000),
+        'verbose': StrategyParam('Подробный вывод', bool, False, description='Включить/выключить подробный вывод процесса кластеризации.'),
+        'compute_labels': StrategyParam('Вычислять метки', bool, True, description='Вычислять метки для всех точек после обучения. Если False, метки будут вычисляться только при необходимости.'),
+        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
+        'reassignment_ratio': StrategyParam('Коэффициент перераспределения', float, 0.01, description='Коэффициент перераспределения центроидов. Контролирует частоту перераспределения центров кластеров. Рекомендуется: 0.01-0.1.', min=0, step=0.01, max=1),
+        'use_pca': StrategyParam('Использовать PCA', bool, True, description='Включить/выключить PCA декомпозицию перед кластеризацией. Если False, используется только стандартизация данных.'),
+        'n_components': StrategyParam('Количество компонент PCA', int, 0, description='Количество главных компонент для PCA декомпозиции. Если 0, используется автоматический выбор (min(n_samples, n_features)). Рекомендуется: 2-3 для визуализации, больше для сохранения информации.', min=0, step=1, max=1000),
+    }
 
-        cls._addParam(
-            "n_clusters",
-            "Количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            Желаемое количество кластеров для MiniBatchKMeans.
-            Примеры: 2, 3, 4, 5...
-            """,
-            3
-        )
+    description = StrategyDescription(
+        name='MiniBatchKMeans (SKLearn)', text_description='Кластеризация MiniBatchKMeans из sklearn',
+        features=strategy_features('minibatchkmeans_sk'),
+    )
 
-        cls._addParam(
-            "init",
-            "Метод инициализации",
-            StrategyParamType.Switch,
-            """
-            Метод инициализации центроидов:
-            
-            - k-means++: умная инициализация (рекомендуется)
-            - random: случайная инициализация
-            """,
-            "k-means++",
-            switches=["k-means++", "random"]
-        )
-
-        cls._addParam(
-            "max_iter",
-            "Максимум итераций",
-            StrategyParamType.UNumber,
-            """
-            Максимальное количество итераций алгоритма MiniBatchKMeans.
-            Рекомендуется: 100-300.
-            """,
-            100
-        )
-
-        cls._addParam(
-            "batch_size",
-            "Размер батча",
-            StrategyParamType.UNumber,
-            """
-            Размер мини-батча для обработки данных.
-            Большие значения дают более точные результаты, но медленнее.
-            Рекомендуется: 100-1000.
-            """,
-            100
-        )
-
-        cls._addParam(
-            "verbose",
-            "Подробный вывод",
-            StrategyParamType.Bool,
-            """
-            Включить/выключить подробный вывод процесса кластеризации.
-            """,
-            False
-        )
-
-        cls._addParam(
-            "compute_labels",
-            "Вычислять метки",
-            StrategyParamType.Bool,
-            """
-            Вычислять метки для всех точек после обучения.
-            Если False, метки будут вычисляться только при необходимости.
-            """,
-            True
-        )
-
-        cls._addParam(
-            "random_state",
-            "Состояние случайности",
-            StrategyParamType.UNumber,
-            """
-            Инициализация генератора случайных чисел для воспроизводимости результатов.
-            """,
-            42
-        )
-
-        cls._addParam(
-            "reassignment_ratio",
-            "Коэффициент перераспределения",
-            StrategyParamType.UFloating,
-            """
-            Коэффициент перераспределения центроидов.
-            Контролирует частоту перераспределения центров кластеров.
-            Рекомендуется: 0.01-0.1.
-            """,
-            0.01
-        )
-
-        cls._addParam(
-            "use_pca",
-            "Использовать PCA",
-            StrategyParamType.Bool,
-            """
-            Включить/выключить PCA декомпозицию перед кластеризацией.
-            Если False, используется только стандартизация данных.
-            """,
-            True
-        )
-
-        cls._addParam(
-            "n_components",
-            "Количество компонент PCA",
-            StrategyParamType.UNumber,
-            """
-            Количество главных компонент для PCA декомпозиции.
-            Если 0, используется автоматический выбор (min(n_samples, n_features)).
-            Рекомендуется: 2-3 для визуализации, больше для сохранения информации.
-            """,
-            0  # 0 означает автоматический выбор
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом MiniBatchKMeans.
         """
@@ -192,7 +84,7 @@ class ConcreteStrategyMiniBatchKMeans_from_SKLEARN(Strategy):
 
         return labels
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом MiniBatchKMeans.
         """

@@ -1,4 +1,4 @@
 "Время работы алгоритма";"19.765625"
-"Показатель DunnIndex";""
-"Показатель DunnIndexMean";""
-"Показатель DBi";""
+"Показатель dunn_index";""
+"Показатель dunn_index_mean";""
+"Показатель compute_pairwise_davies_bouldin ";""

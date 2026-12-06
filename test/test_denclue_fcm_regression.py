@@ -11,7 +11,7 @@ from numpy.testing import assert_allclose, assert_array_equal
 from sklearn.datasets import make_blobs
 from sklearn.metrics import adjusted_rand_score
 
-from src.algorithms.strategies import Context, StrategiesManager
+from util.strategy_manager import Context, StrategiesManager
 from src.algorithms.denclue import DENCLUE, ConcreteStrategyDENCLUE
 from src.algorithms.fcm import ConcreteStrategyFCM_from_PYCLUSTERING
 
@@ -32,7 +32,7 @@ class DENCLUERegressionTests(unittest.TestCase):
         points, truth = make_blobs(n_samples=80, centers=[[-3, 0], [3, 0]],
                                   cluster_std=0.15, random_state=42)
         points = np.vstack([points, [30, 30]])
-        labels = ConcreteStrategyDENCLUE().clastering_points(
+        labels = ConcreteStrategyDENCLUE().clustering_points(
             points, configuration("denclue", xi=0.05))
         self.assertEqual(labels[-1], -1)
         self.assertGreater(adjusted_rand_score(truth, labels[:-1]), 0.99)
@@ -105,20 +105,20 @@ class FCMRegressionTests(unittest.TestCase):
             with self.subTest(init=init):
                 config = configuration("fcm_pyc", init=init, ccore=False)
                 strategy = ConcreteStrategyFCM_from_PYCLUSTERING()
-                labels = strategy.clastering_points(points, config)
-                assert_array_equal(labels, strategy.clastering_points(points, config))
+                labels = strategy.clustering_points(points, config)
+                assert_array_equal(labels, strategy.clustering_points(points, config))
                 self.assertGreater(adjusted_rand_score(truth, labels), 0.99)
 
     def test_constant_data(self):
         """Один кластер на совпадающих точках даёт конечные результаты."""
-        labels = ConcreteStrategyFCM_from_PYCLUSTERING().clastering_points(
+        labels = ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
             np.ones((5, 3)), configuration("fcm_pyc", n_clusters=1, ccore=False))
         assert_array_equal(labels, np.zeros(5, dtype=int))
 
     def test_exact_color_partition(self):
         """Изображение из двух цветов не должно схлопываться в один кластер."""
         pixels = np.repeat([[0., 0., 0.], [255., 255., 255.]], 10, axis=0)
-        labels = ConcreteStrategyFCM_from_PYCLUSTERING().clastering_image(
+        labels = ConcreteStrategyFCM_from_PYCLUSTERING().clustering_image(
             pixels, configuration("fcm_pyc", n_clusters=2, ccore=False))
         self.assertEqual(adjusted_rand_score(np.repeat([0, 1], 10), labels), 1.)
 
@@ -127,7 +127,7 @@ class FCMRegressionTests(unittest.TestCase):
         points, _ = make_blobs(n_samples=20, centers=2, random_state=42)
         original = points.copy()
         before = np.random.get_state()
-        ConcreteStrategyFCM_from_PYCLUSTERING().clastering_points(
+        ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
             points, configuration("fcm_pyc", n_clusters=2, normalize=True, ccore=False))
         after = np.random.get_state()
         assert_array_equal(before[1], after[1])
@@ -140,7 +140,7 @@ class FCMRegressionTests(unittest.TestCase):
                            ("n_clusters", 0), ("n_clusters", 4), ("itermax", 0),
                            ("random_state", 2**32)]:
             with self.subTest(key=key), self.assertRaises(ValueError):
-                ConcreteStrategyFCM_from_PYCLUSTERING().clastering_points(
+                ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
                     [[0.], [1.], [2.]], configuration("fcm_pyc", **{key: value}))
 
     def test_ccore_load_failure_falls_back(self):
@@ -155,7 +155,7 @@ class FCMRegressionTests(unittest.TestCase):
 
         points, _ = make_blobs(n_samples=20, centers=2, random_state=42)
         with patch("ClusteringMethods.FCMClustering.fcm", side_effect=factory) as wrapped:
-            labels = ConcreteStrategyFCM_from_PYCLUSTERING().clastering_points(
+            labels = ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
                 points, configuration("fcm_pyc", n_clusters=2))
         self.assertEqual(labels.shape, (20,))
         self.assertEqual(wrapped.call_count, 2)
@@ -168,7 +168,7 @@ class FCMRegressionTests(unittest.TestCase):
         config = configuration("fcm_pyc", n_clusters=2, normalize=True,
                                m=2.5, tolerance=0.002, itermax=30, ccore=False)
         with patch("ClusteringMethods.FCMClustering.fcm", wraps=fcm) as wrapped:
-            ConcreteStrategyFCM_from_PYCLUSTERING().clastering_points(points, config)
+            ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(points, config)
         assert_allclose(wrapped.call_args.args[0].mean(axis=0), 0, atol=1e-12)
         assert_allclose(wrapped.call_args.args[0].std(axis=0), 1)
         for key in ("m", "tolerance", "itermax", "ccore"):
@@ -196,7 +196,7 @@ class StrategyIntegrationTests(unittest.TestCase):
                 ("fcm_pyc", ConcreteStrategyFCM_from_PYCLUSTERING(), {"n_clusters": 2, "ccore": False})):
             with self.subTest(strategy=key):
                 config = configuration(key, **options)
-                direct = strategy.clastering_points(flat, config)
+                direct = strategy.clustering_points(flat, config)
                 assert_array_equal(direct, Context(strategy).do_some_clustering_points(flat.T, config))
                 assert_array_equal(direct, Context(strategy).do_some_clustering_image(image, config, 1))
                 assert_array_equal(direct, Context(strategy).do_some_clustering_image(flat, config, 0))
@@ -209,7 +209,7 @@ class StrategyIntegrationTests(unittest.TestCase):
                               ("fcm_pyc", ConcreteStrategyFCM_from_PYCLUSTERING())):
             for data in ([], np.empty((2, 0)), [[[1.]]], [[float("nan")]], [[float("inf")]], [["x"]]):
                 with self.subTest(strategy=key, data=data), self.assertRaises(ValueError):
-                    strategy.clastering_points(data, configuration(key))
+                    strategy.clustering_points(data, configuration(key))
 
 
 if __name__ == "__main__":

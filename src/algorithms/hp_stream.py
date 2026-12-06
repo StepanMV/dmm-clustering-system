@@ -9,12 +9,8 @@ import numpy as np
 from typing import Dict, List, Tuple, Optional
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 class HPStreamClustering:
@@ -190,58 +186,24 @@ class HPStreamClustering:
         return self.fit(X).labels_
 
 
-@StrategiesManager.registerStrategy(
-    "hpstream",
-    "HPStream Projected Clustering",
-    "Проекционная кластеризация потоковых данных высоких размерностей"
-)
+@StrategiesManager.register('hpstream')
 
-class ConcreteStrategyHPStream(Strategy):
+class HpStreamStrategy(Strategy):
     """Стратегия HPStream"""
-    @classmethod
-    def _setupParams(cls):
-        """Настройка параметров стратегии"""
-        cls._addParam(
-            "num_clusters",
-            "Количество кластеров",
-            StrategyParamType.UNumber,
-            "Желаемое количество кластеров",
-            5
-        )
+    params = {
+        'num_clusters': StrategyParam('Количество кластеров', int, 5, description='Желаемое количество кластеров', min=0, step=1, max=1000),
+        'projection_threshold': StrategyParam('Порог проекции', float, 0.1, description='Порог для определения значимых размерностей', min=0, step=0.01, max=1.0),
+        'window_size': StrategyParam('Размер окна', int, 1000, description='Размер окна для потоковых данных', min=0, step=1, max=10000),
+        'fade_threshold': StrategyParam('Порог затухания', float, 0.1, description='Коэффициент затухания весов размерностей', min=0, step=0.01, max=1.0),
+        'max_iterations': StrategyParam('Макс. итераций', int, 100, description='Максимальное количество итераций', min=0, step=1, max=1000),
+    }
 
-        cls._addParam(
-            "projection_threshold",
-            "Порог проекции",
-            StrategyParamType.UNumber,
-            "Порог для определения значимых размерностей",
-            0.1
-        )
+    description = StrategyDescription(
+        name='HPStream Projected Clustering', text_description='Проекционная кластеризация потоковых данных высоких размерностей',
+        features=strategy_features('hpstream'),
+    )
 
-        cls._addParam(
-            "window_size",
-            "Размер окна",
-            StrategyParamType.UNumber,
-            "Размер окна для потоковых данных",
-            1000
-        )
-
-        cls._addParam(
-            "fade_threshold",
-            "Порог затухания",
-            StrategyParamType.UNumber,
-            "Коэффициент затухания весов размерностей",
-            0.1
-        )
-
-        cls._addParam(
-            "max_iterations",
-            "Макс. итераций",
-            StrategyParamType.UNumber,
-            "Максимальное количество итераций",
-            100
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения.
         """
@@ -287,7 +249,7 @@ class ConcreteStrategyHPStream(Strategy):
             
         return labels
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """Кластеризация точек"""
         points = np.asarray(points, dtype=np.float64)
         if points.shape[0] < points.shape[1] and points.shape[0] <= 10:

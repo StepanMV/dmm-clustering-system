@@ -165,7 +165,7 @@ cp TestMethods/test_template.py TestMethods/test_your_algorithm.py
 ALGORITHM_NAME = "YourAlgorithm"  # Имя вашего алгоритма
 
 try:
-    from ClusteringMethods.ClasteringAlgorithms import (
+    from ClusteringMethods.ClusteringAlgorithms import (
         ConcreteStrategyYourAlgorithm,  # Замените на ваш класс стратегии
         Context,
         StrategiesManager
@@ -250,7 +250,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "YourAlgorithm"
 
 try:
-    from ClusteringMethods.ClasteringAlgorithms import (
+    from ClusteringMethods.ClusteringAlgorithms import (
         ConcreteStrategyYourAlgorithm,
         Context,
         StrategiesManager
@@ -316,7 +316,7 @@ def test_basic_2d_clustering():
     # config["param1"] = value1
     
     strategy = ConcreteStrategyYourAlgorithm()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     
     n_clusters_pred = len(np.unique(y_pred[y_pred != -1]))
     n_clusters_true = len(np.unique(y_true))
@@ -631,7 +631,7 @@ plt.savefig(output, dpi=150, bbox_inches='tight', metadata=metadata)
 
 **Ответ:** Создайте отдельный тест `test_comparison.py`:
 ```python
-from ClusteringMethods.ClasteringAlgorithms import (
+from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
     ConcreteStrategyDBSCAN_from_SKLEARN,
     StrategiesManager
@@ -651,7 +651,7 @@ fig, axes = plt.subplots(1, len(algorithms), figsize=(5*len(algorithms), 5))
 for i, (name, strategy_id, strategy) in enumerate(algorithms):
     config = StrategiesManager.getStrategyRunConfigById(strategy_id)
     # Настройте параметры
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     
     axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10',
                    alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
@@ -669,7 +669,7 @@ plt.savefig(IMAGES_DIR / "comparison.png", dpi=150, bbox_inches='tight')
 Если у вас возникли вопросы:
 1. Проверьте примеры в существующих тестах (`test_wave.py`, `test_dbscan.py`, `test_spectral_biclustering.py`)
 2. Используйте шаблон `test_template.py` - он содержит полную структуру стандартного теста
-3. Убедитесь, что ваш алгоритм правильно интегрирован в `ClusteringMethods.ClasteringAlgorithms`
+3. Убедитесь, что ваш алгоритм правильно интегрирован в `ClusteringMethods.ClusteringAlgorithms`
 4. Проверьте, что ID стратегии в `StrategiesManager` соответствует используемому в тесте
 
 ## Важные Замечания
@@ -680,7 +680,7 @@ plt.savefig(IMAGES_DIR / "comparison.png", dpi=150, bbox_inches='tight')
 - ✅ Одинаковая структура файлов
 - ✅ Одинаковые имена тестовых функций
 - ✅ Одинаковые имена выходных изображений
-- ✅ Использование `StrategiesManager` и `clastering_points()`
+- ✅ Использование `StrategiesManager` и `clustering_points()`
 - ✅ Единый стиль визуализации
 
 Это обеспечивает:
@@ -692,7 +692,7 @@ plt.savefig(IMAGES_DIR / "comparison.png", dpi=150, bbox_inches='tight')
 
 Все тесты должны использовать паттерн Strategy через:
 - `StrategiesManager.getStrategyRunConfigById(strategy_id)` - получение конфигурации
-- `strategy.clastering_points(X, config)` - кластеризация точек
+- `strategy.clustering_points(X, config)` - кластеризация точек
 - `Context(strategy).do_some_clustering_points(X.T, config)` - для теста интеграции
 
 Это гарантирует совместимость с основным GUI фреймворком.

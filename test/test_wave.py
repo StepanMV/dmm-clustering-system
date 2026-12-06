@@ -20,7 +20,7 @@ try:
     from src.algorithms.wave import (
         ConcreteStrategyWaveClustering
     )
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -107,7 +107,7 @@ def test_basic_2d_clustering():
     config["density_threshold"] = 0.15
     
     strategy = ConcreteStrategyWaveClustering()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred[y_pred != 0]))  # 0 обычно означает шум
     n_clusters_true = len(np.unique(y_true))
     n_noise = np.sum(y_pred == 0)
@@ -152,7 +152,7 @@ def test_parameter_sensitivity():
         config["n_levels"] = 2
         config["density_threshold"] = density_threshold
         strategy = ConcreteStrategyWaveClustering()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != 0]))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'density_threshold={density_threshold}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -183,7 +183,7 @@ def test_different_datasets():
         config["n_levels"] = 2
         config["density_threshold"] = 0.15
         strategy = ConcreteStrategyWaveClustering()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != 0]))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -211,7 +211,7 @@ def test_3d_clustering():
     config["n_levels"] = 2
     config["density_threshold"] = 0.15
     strategy = ConcreteStrategyWaveClustering()
-    y_pred = strategy.clastering_points(X_2d, config)
+    y_pred = strategy.clustering_points(X_2d, config)
     n_clusters = len(np.unique(y_pred[y_pred != 0]))
     print(f"Найдено кластеров: {n_clusters}")
     print(f"Количество признаков: {X.shape[1]} (для визуализации используется 3D проекция)")

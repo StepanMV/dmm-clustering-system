@@ -16,7 +16,7 @@ from sklearn.metrics import adjusted_rand_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.algorithms.strategies import Context, StrategiesManager  # noqa: E402
+from util.strategy_manager import Context, StrategiesManager  # noqa: E402
 from src.algorithms.proclus import PROCLUS, ConcreteStrategyPROCLUS  # noqa: E402
 
 
@@ -172,7 +172,7 @@ class StrategyTests(unittest.TestCase):
     def test_context_matches_direct_call(self):
         X, y, _ = projected_data(n=800, d=10, k=3, l=3)
         config = configuration(avg_dimensions=3)
-        direct = ConcreteStrategyPROCLUS().clastering_points(X, config)
+        direct = ConcreteStrategyPROCLUS().clustering_points(X, config)
         via_context = Context(ConcreteStrategyPROCLUS()).do_some_clustering_points(X.T.tolist(), config)
         np.testing.assert_array_equal(direct, via_context)
         self.assertGreater(adjusted_rand_score(y[y >= 0], direct[y >= 0]), 0.95)
@@ -181,7 +181,7 @@ class StrategyTests(unittest.TestCase):
         rng = np.random.default_rng(6)
         pixels = np.vstack([rng.normal(40, 4, (400, 3)), rng.normal(200, 4, (400, 3)),
                             rng.normal([200, 40, 120], 4, (400, 3))]).clip(0, 255)
-        labels = ConcreteStrategyPROCLUS().clastering_image(pixels, configuration(detect_outliers=False))
+        labels = ConcreteStrategyPROCLUS().clustering_image(pixels, configuration(detect_outliers=False))
         self.assertEqual(adjusted_rand_score(np.repeat([0, 1, 2], 400), labels), 1.0)
 
 

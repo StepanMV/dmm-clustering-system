@@ -24,7 +24,7 @@ ALGORITHM_NAME = "CLIQUE"
 
 try:
     from src.algorithms.clique import ConcreteStrategyCLIQUE
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -106,7 +106,7 @@ def test_basic_2d_clustering():
     config["density_threshold"] = 10
 
     strategy = ConcreteStrategyCLIQUE()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred[y_pred != -1]))
     n_clusters_true = len(np.unique(y_true))
     n_noise = np.sum(y_pred == -1)
@@ -158,7 +158,7 @@ def test_parameter_sensitivity():
         config[param_name] = param_value
         config["density_threshold"] = 5
         strategy = ConcreteStrategyCLIQUE()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         n_noise = np.sum(y_pred == -1)
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
@@ -190,7 +190,7 @@ def test_different_datasets():
         config["amount_intervals"] = 8
         config["density_threshold"] = 5
         strategy = ConcreteStrategyCLIQUE()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         n_noise = np.sum(y_pred == -1)
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
@@ -219,7 +219,7 @@ def test_3d_clustering():
     config["density_threshold"] = 5
 
     strategy = ConcreteStrategyCLIQUE()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
 
     n_clusters = len(np.unique(y_pred[y_pred != -1]))
     n_noise = np.sum(y_pred == -1)
@@ -313,7 +313,7 @@ def test_image_clustering():
     config["density_threshold"] = 3
 
     strategy = ConcreteStrategyCLIQUE()
-    y_pred = strategy.clastering_image(pixels, config)
+    y_pred = strategy.clustering_image(pixels, config)
     n_clusters = len(np.unique(y_pred[y_pred != -1]))
     n_noise = np.sum(y_pred == -1)
     print(f"Пикселей: {len(pixels)}")
@@ -357,7 +357,7 @@ def test_density_threshold_sensitivity():
         config["amount_intervals"] = 6
         config[param_name] = param_value
         strategy = ConcreteStrategyCLIQUE()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         n_noise = np.sum(y_pred == -1)
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)

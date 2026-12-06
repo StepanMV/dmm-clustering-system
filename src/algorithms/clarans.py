@@ -12,20 +12,13 @@ CLARANS (Clustering Large Applications based on RANdomized Search) —
 import numpy as np
 from pyclustering.cluster.clarans import clarans
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
+from src.algorithms._labels import clusters_to_labels
 
 
-@StrategiesManager.registerStrategy(
-    "clarans",
-    "CLARANS",
-    "K-Medoids with randomized search (pyclustering)"
-)
-class ConcreteStrategyCLARANS(Strategy):
+@StrategiesManager.register('clarans')
+class ClaransStrategy(Strategy):
     """Метод кластеризации с использованием CLARANS из pyclustering.
 
     CLARANS ищет оптимальные медоиды (реальные точки данных как центры
@@ -33,36 +26,18 @@ class ConcreteStrategyCLARANS(Strategy):
     тем точнее результат, но медленнее работа.
     """
 
-    @classmethod
-    def _setupParams(cls):
-        cls._addParam(
-            "number_clusters",
-            "Количество кластеров",
-            StrategyParamType.UNumber,
-            """(Number clusters) Количество кластеров для выделения.
-            Алгоритм ищет указанное количество медоидов.""",
-            3
-        )
-        cls._addParam(
-            "numlocal",
-            "Количество локальных минимумов",
-            StrategyParamType.UNumber,
-            """(Numlocal) Количество локальных минимумов для поиска
-            (amount of iterations for solving the problem).
-            Больше значений — лучше результат, но медленнее.""",
-            2
-        )
-        cls._addParam(
-            "maxneighbor",
-            "Макс. количество соседей",
-            StrategyParamType.UNumber,
-            """(Maxneighbor) Максимальное количество соседей для проверки
-            за одну итерацию. Чем больше, тем ближе CLARANS к K-Medoids
-            и тем дольше каждый поиск локального минимума.""",
-            5
-        )
+    params = {
+        'number_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number clusters) Количество кластеров для выделения. Алгоритм ищет указанное количество медоидов.', min=0, step=1, max=1000),
+        'numlocal': StrategyParam('Количество локальных минимумов', int, 2, description='(Numlocal) Количество локальных минимумов для поиска (amount of iterations for solving the problem). Больше значений — лучше результат, но медленнее.', min=0, step=1, max=1000),
+        'maxneighbor': StrategyParam('Макс. количество соседей', int, 5, description='(Maxneighbor) Максимальное количество соседей для проверки за одну итерацию. Чем больше, тем ближе CLARANS к K-Medoids и тем дольше каждый поиск локального минимума.', min=0, step=1, max=1000),
+    }
 
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    description = StrategyDescription(
+        name='CLARANS', text_description='K-Medoids with randomized search (pyclustering)',
+        features=strategy_features('clarans'),
+    )
+
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         pixels = np.asarray(pixels, dtype=np.float64)
 
         if pixels.shape[0] < pixels.shape[1] and pixels.shape[0] <= 10:
@@ -75,9 +50,9 @@ class ConcreteStrategyCLARANS(Strategy):
             maxneighbor=int(params["maxneighbor"])
         )
         instance.process()
-        return np.array(self.clusters_to_labels(instance.get_clusters()))
+        return np.array(clusters_to_labels(instance.get_clusters()))
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         points = np.asarray(points, dtype=np.float64)
 
         if points.shape[0] < points.shape[1] and points.shape[0] <= 10:
@@ -90,4 +65,4 @@ class ConcreteStrategyCLARANS(Strategy):
             maxneighbor=int(params["maxneighbor"])
         )
         instance.process()
-        return np.array(self.clusters_to_labels(instance.get_clusters()))
+        return np.array(clusters_to_labels(instance.get_clusters()))

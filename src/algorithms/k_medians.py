@@ -30,12 +30,8 @@ from pyclustering.utils.metric import distance_metric, type_metric
 from sklearn.cluster import kmeans_plusplus
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 _METRICS = {
@@ -143,7 +139,7 @@ def _labels_from_clusters(clusters, n_samples: int) -> np.ndarray:
     return labels
 
 
-def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     """
     Запускает K-Medians и возвращает метки.
 
@@ -154,7 +150,7 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     -----------
     features : ndarray, shape (n_samples, n_features)
         Подготовленные признаки.
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии.
 
     Returns:
@@ -192,12 +188,8 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     return _labels_from_clusters(model.get_clusters(), n_samples)
 
 
-@StrategiesManager.registerStrategy(
-    "kmedians_pyc",
-    "K-Medians (PyClustering)",
-    "Кластеризация K-Medians из pyclustering"
-)
-class ConcreteStrategyKMedians_from_PYCLUSTERING(Strategy):
+@StrategiesManager.register('kmedians_pyc')
+class KMediansStrategy(Strategy):
     """
     Стратегия кластеризации K-Medians из pyclustering.
 
@@ -228,105 +220,23 @@ class ConcreteStrategyKMedians_from_PYCLUSTERING(Strategy):
         Использовать C++ часть pyclustering (с откатом на Python).
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров, отображаемых в GUI."""
-        cls._addParam(
-            "n_clusters",
-            "Количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            Желаемое количество кластеров.
-            Примеры: 2, 3, 4, 5...
-            """,
-            3
-        )
+    params = {
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'init': StrategyParam('Метод инициализации', str, 'k-means++', description='Способ выбора начальных центров: - k-means++: центры выбираются далеко друг от друга (рекомендуется) - random: случайные точки выборки', choices=['k-means++', 'random']),
+        'metric': StrategyParam('Метрика расстояния', str, 'manhattan', description='Метрика для расчёта расстояния от точки до центра кластера. - manhattan: сумма модулей разностей (рекомендуется для медиан) - euclidean: евклидово расстояние - euclidean_square: квадрат евклидова расстояния - chebyshev: максимальная норма', choices=['manhattan', 'euclidean', 'euclidean_square', 'chebyshev']),
+        'tolerance': StrategyParam('Точность остановки', float, 0.001, description='Алгоритм останавливается, когда максимальный сдвиг центров за итерацию меньше этого значения.', min=0, step=0.0001, max=100.0),
+        'itermax': StrategyParam('Максимум итераций', int, 200, description='Максимальное количество итераций алгоритма.', min=0, step=1, max=2000),
+        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
+        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
+    }
 
-        cls._addParam(
-            "init",
-            "Метод инициализации",
-            StrategyParamType.Switch,
-            """
-            Способ выбора начальных центров:
+    description = StrategyDescription(
+        name='K-Medians (PyClustering)', text_description='Кластеризация K-Medians из pyclustering',
+        features=strategy_features('kmedians_pyc'),
+    )
 
-            - k-means++: центры выбираются далеко друг от друга (рекомендуется)
-            - random: случайные точки выборки
-            """,
-            "k-means++",
-            switches=["k-means++", "random"]
-        )
-
-        cls._addParam(
-            "metric",
-            "Метрика расстояния",
-            StrategyParamType.Switch,
-            """
-            Метрика для расчёта расстояния от точки до центра кластера.
-
-            - manhattan: сумма модулей разностей (рекомендуется для медиан)
-            - euclidean: евклидово расстояние
-            - euclidean_square: квадрат евклидова расстояния
-            - chebyshev: максимальная норма
-            """,
-            "manhattan",
-            switches=["manhattan", "euclidean", "euclidean_square", "chebyshev"]
-        )
-
-        cls._addParam(
-            "tolerance",
-            "Точность остановки",
-            StrategyParamType.UFloating,
-            """
-            Алгоритм останавливается, когда максимальный сдвиг центров
-            за итерацию меньше этого значения.
-            """,
-            0.001
-        )
-
-        cls._addParam(
-            "itermax",
-            "Максимум итераций",
-            StrategyParamType.UNumber,
-            """
-            Максимальное количество итераций алгоритма.
-            """,
-            200
-        )
-
-        cls._addParam(
-            "random_state",
-            "Состояние случайности",
-            StrategyParamType.UNumber,
-            """
-            Инициализация генератора случайных чисел для воспроизводимости результатов.
-            """,
-            42
-        )
-
-        cls._addParam(
-            "normalize",
-            "Нормализовать данные",
-            StrategyParamType.Bool,
-            """
-            Стандартизировать признаки перед кластеризацией.
-            Рекомендуется оставить включённым для признаков разного масштаба.
-            """,
-            True
-        )
-
-        cls._addParam(
-            "ccore",
-            "Использовать C++",
-            StrategyParamType.Bool,
-            """
-            Использовать C++ часть библиотеки pyclustering для ускорения.
-            Если она недоступна на текущей платформе, автоматически
-            используется реализация на Python.
-            """,
-            True
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом K-Medians.
 
@@ -334,7 +244,7 @@ class ConcreteStrategyKMedians_from_PYCLUSTERING(Strategy):
         -----------
         pixels : ndarray
             Пиксели изображения в виде массива признаков.
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:
@@ -346,7 +256,7 @@ class ConcreteStrategyKMedians_from_PYCLUSTERING(Strategy):
         pixels_proc = _maybe_normalize(pixels, bool(params["normalize"]))
         return _fit_predict(pixels_proc, params)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом K-Medians.
 
@@ -354,7 +264,7 @@ class ConcreteStrategyKMedians_from_PYCLUSTERING(Strategy):
         -----------
         points : ndarray
             Точки данных в виде массива (n_samples, n_features).
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:

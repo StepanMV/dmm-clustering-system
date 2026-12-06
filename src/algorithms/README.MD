@@ -1,5 +1,11 @@
 # Документация по методам кластеризации
 
+## Интерфейс стратегий
+
+Импорт `src.algorithms` регистрирует доступные стратегии в `src.util.strategy_manager.StrategiesManager`. Используйте `create(id)` и `create_config(id).parameters`, затем вызывайте `cluster_points` или `cluster_image`. Входные данные следует подготовить явно: строки обозначают объекты, столбцы — признаки; обработка изображения зависит от реализации. Информация об отсутствующих необязательных зависимостях доступна в `src.algorithms.unavailable`.
+
+Поля характеристик взяты из предоставленных сравнительных таблиц. `parameters` описывает число параметров алгоритма в таблице, а не число настроек реализации. Отдельный признак масштабируемого метода не совпадает с рейтингом `scalability` и не входит в модель. Булевы признаки и отсутствующие или неоднозначные сведения оставлены `None`; для алгоритмов без строки таблицы все характеристики неизвестны. К таким алгоритмам относятся HDBSCAN, агломеративный метод, K-medians, X-means, MBSAS, деревья, Wave и мини-пакетный K-means. Числовые границы и шаги служат подсказками интерфейсу, а не исчерпывающими ограничениями алгоритмов.
+
 ## Авторы
 - **Mineev S. A.** [mineeff20@yandex.ru]
 - **Meshkova O. V.** [oxn.lar5@yandex.ru]
@@ -426,7 +432,7 @@ python -m pip install PyWavelets scipy
 ```
 **Импорт:**
 ```python
-from ClusteringMethods.WaveClusteringAlgorithm import WaveClustering
+from src.algorithms.wave import WaveClustering
 ```
 
 **Описание метода:**
@@ -448,7 +454,7 @@ class WaveClustering(
 
 - **density_threshold** (*float*, по умолчанию 0.1): Порог для определения плотных областей (доля от максимальной плотности). Значения от 0 до 1. Меньшие значения дают больше кластеров.
 
-**Источник:** `ClusteringMethods/WaveClusteringAlgorithm.py`
+**Источник:** `src/algorithms/wave.py`
 
 ---
 
@@ -460,7 +466,7 @@ python -m pip install scikit-learn scipy
 ```
 **Импорт:**
 ```python
-from ClusteringMethods.BallTreeClustering import BallTreeClustering
+from src.algorithms.ball_tree import BallTreeClustering
 ```
 
 **Описание метода:**
@@ -487,7 +493,7 @@ class BallTreeClustering(
 
 - **normalize** (*bool*, по умолчанию True): Нормализировать данные перед кластеризацией. Критически важно для корректной работы алгоритма.
 
-**Источник:** `ClusteringMethods/BallTreeClustering.py`
+**Источник:** `src/algorithms/ball_tree.py`
 
 ---
 
@@ -499,7 +505,7 @@ python -m pip install scikit-learn
 ```
 **Импорт:**
 ```python
-from ClusteringMethods.HPStreamClasteringAlgorithm import HPStreamClustering
+from src.algorithms.hp_stream import HPStreamClustering
 ```
 
 **Описание метода:**
@@ -526,7 +532,7 @@ class HPStreamClustering(
 
 - **normalize** (*bool*, по умолчанию True): Нормализировать входные данные перед кластеризацией.
 
-**Источник:** `ClusteringMethods/HPStreamClasteringAlgorithm.py`
+**Источник:** `src/algorithms/hp_stream.py`
 
 ---
 
@@ -569,7 +575,7 @@ class sklearn.cluster.KMeans(
 
 - **n_components** (*int*, по умолчанию 0): Количество главных компонент для PCA декомпозиции. Если 0, используется автоматический выбор (min(n_samples, n_features)). Рекомендуется: 2-3 для визуализации, больше для сохранения информации.
 
-**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html) и `ClusteringMethods/KMeansClustering.py`
+**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html) и `src/algorithms/k_means.py`
 
 ---
 
@@ -618,7 +624,7 @@ class sklearn.cluster.MiniBatchKMeans(
 
 - **n_components** (*int*, по умолчанию 0): Количество главных компонент для PCA декомпозиции. Если 0, используется автоматический выбор (min(n_samples, n_features)). Рекомендуется: 2-3 для визуализации, больше для сохранения информации.
 
-**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.MiniBatchKMeans.html) и `ClusteringMethods/MiniBatchKMeansClustering.py`
+**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.MiniBatchKMeans.html) и `src/algorithms/mini_batch_k_means.py`
 
 ---
 
@@ -630,7 +636,7 @@ python -m pip install scikit-learn scipy
 ```
 **Импорт:**
 ```python
-from ClusteringMethods.VPTreeClustering import VPTreeBregmanClustering
+from src.algorithms.vp_tree import VPTreeBregmanClustering
 ```
 
 **Описание метода:**
@@ -655,7 +661,7 @@ class VPTreeBregmanClustering(
 
 - **max_depth** (*int*, по умолчанию 10): Максимальная глубина дерева VP-tree. Зарезервировано для будущих версий.
 
-**Источник:** `ClusteringMethods/VPTreeClustering.py`
+**Источник:** `src/algorithms/vp_tree.py`
 
 ---
 
@@ -668,7 +674,7 @@ python -m pip install scikit-learn
 **Импорт:**
 ```python
 from sklearn.cluster import AgglomerativeClustering
-from ClusteringMethods.AgglomerativeClustering import ConcreteStrategyAgglomerative_from_SKLEARN
+from src.algorithms.agglomerative import AgglomerativeStrategy
 ```
 
 **Описание метода:**
@@ -697,7 +703,7 @@ class sklearn.cluster.AgglomerativeClustering(
 
 - **normalize** (*bool*, по умолчанию True): Стандартизировать признаки перед кластеризацией.
 
-**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html) и `ClusteringMethods/AgglomerativeClustering.py`
+**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.AgglomerativeClustering.html) и `src/algorithms/agglomerative.py`
 
 ---
 
@@ -710,7 +716,7 @@ python -m pip install scikit-learn
 **Импорт:**
 ```python
 from sklearn.cluster import MeanShift, estimate_bandwidth
-from ClusteringMethods.MeanShiftClustering import ConcreteStrategyMeanShift_from_SKLEARN
+from src.algorithms.mean_shift import MeanShiftStrategy
 ```
 
 **Описание метода:**
@@ -739,7 +745,7 @@ class sklearn.cluster.MeanShift(
 
 - **normalize** (*bool*, по умолчанию True): Стандартизировать признаки перед кластеризацией.
 
-**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.MeanShift.html) и `ClusteringMethods/MeanShiftClustering.py`
+**Источник:** [Документация scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.cluster.MeanShift.html) и `src/algorithms/mean_shift.py`
 
 ---
 
@@ -752,7 +758,7 @@ python -m pip install pyclustering scikit-learn
 **Импорт:**
 ```python
 from pyclustering.cluster.kmedians import kmedians
-from ClusteringMethods.KMediansClustering import ConcreteStrategyKMedians_from_PYCLUSTERING
+from src.algorithms.k_medians import KMediansStrategy
 ```
 
 **Описание метода:**
@@ -782,7 +788,7 @@ class pyclustering.cluster.kmedians.kmedians(
 
 - **ccore** (*bool*, по умолчанию True): Использовать C++ часть pyclustering. При ошибке загрузки используется Python-реализация.
 
-**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d0/d7a/classpyclustering_1_1cluster_1_1kmedians_1_1kmedians.html) и `ClusteringMethods/KMediansClustering.py`
+**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d0/d7a/classpyclustering_1_1cluster_1_1kmedians_1_1kmedians.html) и `src/algorithms/k_medians.py`
 
 ---
 
@@ -795,7 +801,7 @@ python -m pip install pyclustering scikit-learn
 **Импорт:**
 ```python
 from pyclustering.cluster.xmeans import xmeans, splitting_type
-from ClusteringMethods.XMeansClustering import ConcreteStrategyXMeans_from_PYCLUSTERING
+from src.algorithms.x_means import XMeansStrategy
 ```
 
 **Описание метода:**
@@ -827,7 +833,7 @@ class pyclustering.cluster.xmeans.xmeans(
 
 - **ccore** (*bool*, по умолчанию True): Использовать C++ часть pyclustering. При ошибке загрузки используется Python-реализация.
 
-**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/dd/db4/classpyclustering_1_1cluster_1_1xmeans_1_1xmeans.html) и `ClusteringMethods/XMeansClustering.py`
+**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/dd/db4/classpyclustering_1_1cluster_1_1xmeans_1_1xmeans.html) и `src/algorithms/x_means.py`
 
 ---
 
@@ -840,7 +846,7 @@ python -m pip install pyclustering scikit-learn
 **Импорт:**
 ```python
 from pyclustering.cluster.mbsas import mbsas
-from ClusteringMethods.MBSASClustering import ConcreteStrategyMBSAS_from_PYCLUSTERING
+from src.algorithms.mbsas import MbsasStrategy
 ```
 
 **Описание метода:**
@@ -868,7 +874,7 @@ class pyclustering.cluster.mbsas.mbsas(
 
 - **ccore** (*bool*, по умолчанию True): Использовать C++ часть pyclustering. При ошибке загрузки используется Python-реализация.
 
-**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d4/d02/classpyclustering_1_1cluster_1_1mbsas_1_1mbsas.html) и `ClusteringMethods/MBSASClustering.py`
+**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d4/d02/classpyclustering_1_1cluster_1_1mbsas_1_1mbsas.html) и `src/algorithms/mbsas.py`
 
 ---
 
@@ -881,7 +887,7 @@ python -m pip install pyclustering scikit-learn
 **Импорт:**
 ```python
 from pyclustering.nnet.som import som, som_parameters, type_conn, type_init
-from ClusteringMethods.SOMClustering import ConcreteStrategySOM_from_PYCLUSTERING
+from src.algorithms.som import SomStrategy
 ```
 
 **Описание метода:**
@@ -913,7 +919,7 @@ class pyclustering.nnet.som.som(
 
 - **ccore** (*bool*, по умолчанию True): Использовать C++ часть pyclustering. При ошибке загрузки используется Python-реализация.
 
-**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d7/d2c/classpyclustering_1_1nnet_1_1som_1_1som.html) и `ClusteringMethods/SOMClustering.py`
+**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d7/d2c/classpyclustering_1_1nnet_1_1som_1_1som.html) и `src/algorithms/som.py`
 
 ---
 
@@ -926,7 +932,7 @@ python -m pip install pyclustering numpy
 **Импорт:**
 ```python
 from pyclustering.cluster.clique import clique
-from ClusteringMethods.CliqueClustering import ConcreteStrategyCLIQUE
+from src.algorithms.clique import CliqueStrategy
 ```
 
 **Описание метода:**
@@ -946,7 +952,7 @@ class pyclustering.cluster.clique.clique(
 
 - **ccore** (*bool*, по умолчанию True): Использовать C++ часть библиотеки pyclustering для обработки. Автоматически отключается, если C++ ядро недоступно.
 
-**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d2/dcc/classpyclustering_1_1cluster_1_1clique_1_1clique.html) и `ClusteringMethods/CliqueClustering.py`
+**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d2/dcc/classpyclustering_1_1cluster_1_1clique_1_1clique.html) и `src/algorithms/clique.py`
 
 ---
 
@@ -959,7 +965,7 @@ python -m pip install pyclustering numpy
 **Импорт:**
 ```python
 from pyclustering.cluster.clarans import clarans
-from ClusteringMethods.ClaransClustering import ConcreteStrategyCLARANS
+from src.algorithms.clarans import ClaransStrategy
 ```
 
 **Описание метода:**
@@ -979,7 +985,7 @@ class pyclustering.cluster.clarans.clarans(
 
 - **maxneighbor** (*int*, по умолчанию 5): Максимальное количество соседей для проверки за одну итерацию. Чем больше, тем ближе CLARANS к K-Medoids (точнее, но дольше каждый поиск локального минимума). Рекомендуется: 3–8. При значениях больше 10 на больших данных возможны длительные задержки.
 
-**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d6/d1f/classpyclustering_1_1cluster_1_1clarans_1_1clarans.html) и `ClusteringMethods/ClaransClustering.py`
+**Источник:** [Документация pyclustering](https://pyclustering.github.io/docs/0.10.1/html/d6/d1f/classpyclustering_1_1cluster_1_1clarans_1_1clarans.html) и `src/algorithms/clarans.py`
 
 ---
 
@@ -993,7 +999,7 @@ python -m pip install numpy scipy scikit-learn
 ```
 **Импорт:**
 ```python
-from ClusteringMethods.DENCLUEClustering import DENCLUE, ConcreteStrategyDENCLUE
+from src.algorithms.denclue import DENCLUE, DenclueStrategy
 ```
 
 **Описание метода:**
@@ -1001,7 +1007,7 @@ DENCLUE (DENsity-based CLUstEring) — алгоритм кластеризаци
 
 **Сигнатура:**
 ```python
-class ClusteringMethods.DENCLUEClustering.DENCLUE(
+class src.algorithms.denclue.DENCLUE(
     sigma=0.5, xi=0.01, tolerance=0.0001, max_iter=200,
     merge_radius=0.5, min_cluster_size=1, normalize=False, batch_size=128
 )
@@ -1024,7 +1030,7 @@ class ClusteringMethods.DENCLUEClustering.DENCLUE(
 
 - **batch_size** (*int*, по умолчанию 128): Число одновременно обрабатываемых запросов расстояния, строго больше 0. Ограничивает расход памяти, но не размер выборки.
 
-**Источник:** [Hinneburg, Keim, KDD 1998](https://s.aaai.org/Papers/KDD/1998/KDD98-009.pdf) и `ClusteringMethods/DENCLUEClustering.py`
+**Источник:** [Hinneburg, Keim, KDD 1998](https://s.aaai.org/Papers/KDD/1998/KDD98-009.pdf) и `src/algorithms/denclue.py`
 
 ---
 
@@ -1037,7 +1043,7 @@ python -m pip install pyclustering scikit-learn numpy
 **Импорт:**
 ```python
 from pyclustering.cluster.fcm import fcm
-from ClusteringMethods.FCMClustering import ConcreteStrategyFCM_from_PYCLUSTERING
+from src.algorithms.fcm import PyclusteringFcmStrategy
 ```
 
 **Описание метода:**
@@ -1067,7 +1073,7 @@ class pyclustering.cluster.fcm.fcm(
 
 - **ccore** (*bool*, по умолчанию True): Использовать C++ часть pyclustering. При ошибке загрузки используется Python-реализация.
 
-**Источник:** [Исходный код pyclustering](https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/fcm.py) и `ClusteringMethods/FCMClustering.py`
+**Источник:** [Исходный код pyclustering](https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/fcm.py) и `src/algorithms/fcm.py`
 
 ---
 
@@ -1080,7 +1086,7 @@ python -m pip install denstream
 **Импорт:**
 ```python
 from denstream import DenStream
-from ClusteringMethods.DenStreamClustering import ConcreteStrategyDENSTREAM, DenStreamClustering
+from src.algorithms.den_stream import DenStreamStrategy, DenStreamClustering
 ```
 
 **Описание метода:**
@@ -1104,7 +1110,7 @@ class DenStreamClustering(
 
 - **lambd** (*float*, по умолчанию 0.001): Коэффициент затухания. Параметр, контролирующий важность исторических данных для текущего кластера. Коэффициента затухания должен быть строго больше 0.
 
-**Источник:** [Исходный код pyDenStream](https://github.com/MrParosk/pyDenStream/blob/master/denstream/den_stream.py) и `ClusteringMethods/DenStreamClustering.py`
+**Источник:** [Исходный код pyDenStream](https://github.com/MrParosk/pyDenStream/blob/master/denstream/den_stream.py) и `src/algorithms/den_stream.py`
 
 ---
 
@@ -1116,7 +1122,7 @@ python -m pip install numpy scikit-learn
 ```
 **Импорт:**
 ```python
-from ClusteringMethods.PROCLUSClustering import PROCLUS, ConcreteStrategyPROCLUS
+from src.algorithms.proclus import PROCLUS, ProclusStrategy
 ```
 
 **Описание метода:**
@@ -1124,7 +1130,7 @@ PROCLUS (PROjected CLUStering) - медоидный алгоритм проек�
 
 **Сигнатура:**
 ```python
-class ClusteringMethods.PROCLUSClustering.PROCLUS(
+class src.algorithms.proclus.PROCLUS(
     n_clusters=3, avg_dimensions=2, sample_factor=30, medoid_factor=10,
     min_deviation=0.1, max_no_improve=30, max_iter=500, n_init=3,
     detect_outliers=True, normalize=False, random_state=0
@@ -1170,7 +1176,7 @@ python -m pip install predecon-exioreed==0.1.1
 **Импорт:**
 ```python
 from predecon import PreDeCon
-from ClusteringMethods.PreDeConClustering import ConcreteStrategyPreDeCon, PreDeConClustering
+from src.algorithms.pre_de_con import PreDeConStrategy, PreDeConClustering
 ```
 
 **Описание метода:**
@@ -1197,7 +1203,7 @@ class PreDeConClustering(
 
 - **n_jobs** (*int*, по умолчанию 1): Количество параллельных заданий при выполнении алгоритма. Должно быть не меньше 1.
 
-- **normalize** (*bool*, по умолчанию True): Стандартизировать признаки с помощью StandardScaler перед кластеризацией. Параметр стратегии ConcreteStrategyPreDeCon, не входит в конструктор PreDeConClustering.
+- **normalize** (*bool*, по умолчанию True): Стандартизировать признаки с помощью StandardScaler перед кластеризацией. Параметр стратегии PreDeConStrategy, не входит в конструктор PreDeConClustering.
 
 **Значения параметров по умолчанию в GUI:**
 ```python

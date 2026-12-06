@@ -24,7 +24,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "YourAlgorithm"
 
 try:
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         ConcreteStrategyYourAlgorithm,
         Context,
         StrategiesManager
@@ -110,7 +110,7 @@ def test_basic_2d_clustering():
     # config["parameter2"] = value2
     
     strategy = ConcreteStrategyYourAlgorithm()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred[y_pred != -1]))  # -1 обычно означает шум, измените если нужно
     n_clusters_true = len(np.unique(y_true))
     n_noise = np.sum(y_pred == -1)  # Измените метку шума если нужно
@@ -161,7 +161,7 @@ def test_parameter_sensitivity():
         config[param_name] = param_value
         # Добавьте другие параметры если нужно
         strategy = ConcreteStrategyYourAlgorithm()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{param_name}={param_value}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -189,7 +189,7 @@ def test_different_datasets():
         config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
         # Настройте параметры для вашего алгоритма
         strategy = ConcreteStrategyYourAlgorithm()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -214,13 +214,13 @@ def test_3d_clustering():
     # X_2d = X[:, :2]
     # config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
     # strategy = ConcreteStrategyYourAlgorithm()
-    # y_pred = strategy.clastering_points(X_2d, config)
+    # y_pred = strategy.clustering_points(X_2d, config)
     
     # Если ваш алгоритм поддерживает 3D, используйте напрямую:
     config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
     # Настройте параметры
     strategy = ConcreteStrategyYourAlgorithm()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     
     n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
     print(f"Найдено кластеров: {n_clusters}")

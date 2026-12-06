@@ -17,7 +17,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "BIRCH_PyClustering"
 
 try:
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         ConcreteStrategyBIRCH_from_PYCLUSTERING,
         Context,
         StrategiesManager
@@ -70,7 +70,7 @@ def test_basic_2d_clustering():
     config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
     config["n_clusters"] = 3
     strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
     print(f"Количество точек: {len(X)}")
@@ -108,7 +108,7 @@ def test_parameter_sensitivity():
         config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
         config["n_clusters"] = n_clust
         strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'n_clusters={n_clust}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -136,7 +136,7 @@ def test_different_datasets():
         config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
         config["n_clusters"] = 3
         strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -159,7 +159,7 @@ def test_3d_clustering():
     config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
     config["n_clusters"] = 3
     strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters = len(np.unique(y_pred))
     print(f"Найдено кластеров: {n_clusters}")
     fig = plt.figure(figsize=(16, 6))

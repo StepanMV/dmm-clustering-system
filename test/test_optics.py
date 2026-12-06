@@ -17,7 +17,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "OPTICS"
 
 try:
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         ConcreteStrategyOPTICS_from_SKLEARN,
         Context,
         StrategiesManager
@@ -72,7 +72,7 @@ def test_basic_2d_clustering():
     config["max_eps"] = float("inf")
     config["cluster_method"] = "xi"
     strategy = ConcreteStrategyOPTICS_from_SKLEARN()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred[y_pred != -1]))
     n_clusters_true = len(np.unique(y_true))
     n_noise = np.sum(y_pred == -1)
@@ -114,7 +114,7 @@ def test_parameter_sensitivity():
         config["max_eps"] = float("inf")
         config["cluster_method"] = "xi"
         strategy = ConcreteStrategyOPTICS_from_SKLEARN()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         n_noise = np.sum(y_pred == -1)
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
@@ -145,7 +145,7 @@ def test_different_datasets():
         config["max_eps"] = float("inf")
         config["cluster_method"] = "xi"
         strategy = ConcreteStrategyOPTICS_from_SKLEARN()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         n_noise = np.sum(y_pred == -1)
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
@@ -171,7 +171,7 @@ def test_3d_clustering():
     config["max_eps"] = float("inf")
     config["cluster_method"] = "xi"
     strategy = ConcreteStrategyOPTICS_from_SKLEARN()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters = len(np.unique(y_pred[y_pred != -1]))
     n_noise = np.sum(y_pred == -1)
     print(f"Найдено кластеров: {n_clusters}, шум: {n_noise}")

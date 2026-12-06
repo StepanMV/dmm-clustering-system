@@ -47,7 +47,7 @@ def converter_to_c(points, labels) -> List:
 
 #------------------------------------------------------------#
 
-def MinInterCluster(C, i, j):
+def min_inter_cluster(C, i, j):
     """
     Вычисляет минимальное расстояние между кластерами i и j.
 
@@ -77,7 +77,7 @@ def MinInterCluster(C, i, j):
     return float(mind)
 
 
-def MaxIntraCluster(C, i):
+def max_intra_cluster(C, i):
     """
     Вычисляет максимальное расстояние между точками внутри кластера i.
 
@@ -106,7 +106,7 @@ def MaxIntraCluster(C, i):
     return maxd
 
 
-def DunnIndex(C):
+def dunn_index(C):
     """
     Вычисляет индекс Данна для заданного набора кластеров.
 
@@ -120,11 +120,11 @@ def DunnIndex(C):
     maxd = 0
     for i in range (0, len(C), 1):
         for j in range (i+1, len(C), 1):
-                temp = MinInterCluster(C, i, j)
+                temp = min_inter_cluster(C, i, j)
                 if mind > temp:
                     mind = temp
     for i in range (0, len(C), 1):
-        temp = MaxIntraCluster(C,i)
+        temp = max_intra_cluster(C,i)
         if temp > maxd:
             maxd = temp
 
@@ -132,7 +132,7 @@ def DunnIndex(C):
 
 #------------------------------------------------------------#
 
-def MeanInterclusterDistance(C,i,j):
+def mean_intercluster_distance(C,i,j):
     """
     Вычисляет среднее расстояние между кластерами i и j.
 
@@ -159,7 +159,7 @@ def MeanInterclusterDistance(C,i,j):
     MInter = np.mean(distances)
     return float(MInter)
 
-def DunnIndexMean(C):
+def dunn_index_mean(C):
     """
     Вычисляет модифицированный индекс Данна с использованием среднего межкластерного расстояния.
 
@@ -173,11 +173,11 @@ def DunnIndexMean(C):
     maxd = 0
     for i in range (0, len(C), 1):
         for j in range (i+1, len(C), 1):
-                temp = MeanInterclusterDistance(C,i,j)
+                temp = mean_intercluster_distance(C,i,j)
                 if mind > temp:
                     mind = temp
     for i in range (0, len(C), 1):
-        temp = MaxIntraCluster(C,i)
+        temp = max_intra_cluster(C,i)
         if temp > maxd:
             maxd = temp
 
@@ -185,8 +185,8 @@ def DunnIndexMean(C):
 
 #------------------------------------------------------------#
 
-# DBi
-def normp(p, u, v):
+# compute_pairwise_davies_bouldin 
+def norm_p(p, u, v):
     """
     Вычисляет норму порядка p между векторами u и v.
 
@@ -208,7 +208,7 @@ def normp(p, u, v):
     return float(sum_p ** (1 / p))
 
 
-def Mi(C, i):
+def compute_cluster_centroid(C, i):
     """
     Вычисляет центроид кластера i.
 
@@ -231,7 +231,7 @@ def Mi(C, i):
     return mi.tolist()
 
 
-def IntraclusterSeparation(C, i, p, q):
+def intracluster_separation(C, i, p, q):
     """
     Вычисляет внутрикластерное рассеяние для кластера i.
 
@@ -247,15 +247,15 @@ def IntraclusterSeparation(C, i, p, q):
     Norm = 1 / len(C[i])
     sum = 0
 
-    M = Mi(C, i)
+    M = compute_cluster_centroid(C, i)
     for i1 in C[i]:
-        sum += normp(p, i1, M) ** q
+        sum += norm_p(p, i1, M) ** q
     sum *= Norm
     sum = sum ** (1 / q)
     return (sum)
 
 
-def InterclusterSeparation(C, l, k, p):
+def intercluster_separation(C, l, k, p):
     """
     Вычисляет расстояние между центроидами кластеров l и k.
 
@@ -268,12 +268,12 @@ def InterclusterSeparation(C, l, k, p):
     Возвращает:
         float: Межкластерное расстояние.
     """    
-    u = Mi(C, l)
-    v = Mi(C, k)
-    res = normp(p, u, v)
+    u = compute_cluster_centroid(C, l)
+    v = compute_cluster_centroid(C, k)
+    res = norm_p(p, u, v)
     return (res)
 
-def DBi(C,l,k,p,q):
+def compute_pairwise_davies_bouldin (C,l,k,p,q):
     """
     Вычисляет индекс Дэвиса-Болдина между кластерами l и k.
 
@@ -287,9 +287,9 @@ def DBi(C,l,k,p,q):
     Возвращает:
         float: Значение индекса Дэвиса-Болдина.
     """    
-    return((IntraclusterSeparation(C,l,p,q) + IntraclusterSeparation(C,k,p,q))/InterclusterSeparation(C,l,k,p))
+    return((intracluster_separation(C,l,p,q) + intracluster_separation(C,k,p,q))/intercluster_separation(C,l,k,p))
 
-# default:  DBi(C,0,1,1,1);
+# default:  compute_pairwise_davies_bouldin (C,0,1,1,1);
 
 #------------------------------------------------------------#
 

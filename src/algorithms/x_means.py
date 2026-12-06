@@ -38,12 +38,8 @@ from pyclustering.cluster.xmeans import xmeans, splitting_type
 from sklearn.cluster import kmeans_plusplus
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 # pyclustering (center_initializer) вызывает numpy.warnings.filterwarnings,
@@ -125,7 +121,7 @@ def _labels_from_clusters(clusters, n_samples: int) -> np.ndarray:
     return labels
 
 
-def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     """
     Запускает X-Means и возвращает метки.
 
@@ -136,7 +132,7 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     -----------
     features : ndarray, shape (n_samples, n_features)
         Подготовленные признаки.
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии.
 
     Returns:
@@ -175,12 +171,8 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     return _labels_from_clusters(model.get_clusters(), n_samples)
 
 
-@StrategiesManager.registerStrategy(
-    "xmeans_pyc",
-    "X-Means (PyClustering)",
-    "KMeans с автоматическим подбором числа кластеров из pyclustering"
-)
-class ConcreteStrategyXMeans_from_PYCLUSTERING(Strategy):
+@StrategiesManager.register('xmeans_pyc')
+class XMeansStrategy(Strategy):
     """
     Стратегия кластеризации X-Means из pyclustering.
 
@@ -213,104 +205,23 @@ class ConcreteStrategyXMeans_from_PYCLUSTERING(Strategy):
         Использовать C++ часть pyclustering (с откатом на Python).
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров, отображаемых в GUI."""
-        cls._addParam(
-            "kmin",
-            "Начальное количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            С какого числа кластеров начинается поиск.
-            Дальше алгоритм сам делит кластеры, пока это улучшает критерий.
-            Рекомендуется: 1-2.
-            """,
-            2
-        )
+    params = {
+        'kmin': StrategyParam('Начальное количество кластеров', int, 2, description='С какого числа кластеров начинается поиск. Дальше алгоритм сам делит кластеры, пока это улучшает критерий. Рекомендуется: 1-2.', min=0, step=1, max=1000),
+        'kmax': StrategyParam('Максимальное количество кластеров', int, 20, description='Верхняя граница числа кластеров. Алгоритм не создаст больше.', min=0, step=1, max=1000),
+        'criterion': StrategyParam('Критерий разделения', str, 'bic', description='Критерий, по которому решается, делить ли кластер на два: - bic: байесовский информационный критерий (рекомендуется) - mndl: минимальная длина описания без шума (обычно находит меньше кластеров)', choices=['bic', 'mndl']),
+        'tolerance': StrategyParam('Точность остановки', float, 0.001, description='Внутренний KMeans останавливается, когда максимальный сдвиг центров за итерацию меньше этого значения.', min=0, step=0.0001, max=100.0),
+        'repeat': StrategyParam('Число повторов KMeans', int, 1, description='Сколько раз запускать KMeans при попытке разделить кластер. Больше — надёжнее, но медленнее.', min=0, step=1, max=1000),
+        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
+        'normalize': StrategyParam('Нормализовать данные', bool, False, description='Стандартизировать признаки перед кластеризацией. Включайте только для признаков разного масштаба: стандартизация сжимает оси по-разному, круглые кластеры становятся вытянутыми, и X-Means (критерий рассчитан на круглые кластеры) дробит их.'),
+        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
+    }
 
-        cls._addParam(
-            "kmax",
-            "Максимальное количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            Верхняя граница числа кластеров. Алгоритм не создаст больше.
-            """,
-            20
-        )
+    description = StrategyDescription(
+        name='X-Means (PyClustering)', text_description='KMeans с автоматическим подбором числа кластеров из pyclustering',
+        features=strategy_features('xmeans_pyc'),
+    )
 
-        cls._addParam(
-            "criterion",
-            "Критерий разделения",
-            StrategyParamType.Switch,
-            """
-            Критерий, по которому решается, делить ли кластер на два:
-
-            - bic: байесовский информационный критерий (рекомендуется)
-            - mndl: минимальная длина описания без шума
-              (обычно находит меньше кластеров)
-            """,
-            "bic",
-            switches=["bic", "mndl"]
-        )
-
-        cls._addParam(
-            "tolerance",
-            "Точность остановки",
-            StrategyParamType.UFloating,
-            """
-            Внутренний KMeans останавливается, когда максимальный сдвиг
-            центров за итерацию меньше этого значения.
-            """,
-            0.001
-        )
-
-        cls._addParam(
-            "repeat",
-            "Число повторов KMeans",
-            StrategyParamType.UNumber,
-            """
-            Сколько раз запускать KMeans при попытке разделить кластер.
-            Больше — надёжнее, но медленнее.
-            """,
-            1
-        )
-
-        cls._addParam(
-            "random_state",
-            "Состояние случайности",
-            StrategyParamType.UNumber,
-            """
-            Инициализация генератора случайных чисел для воспроизводимости результатов.
-            """,
-            42
-        )
-
-        cls._addParam(
-            "normalize",
-            "Нормализовать данные",
-            StrategyParamType.Bool,
-            """
-            Стандартизировать признаки перед кластеризацией.
-            Включайте только для признаков разного масштаба: стандартизация
-            сжимает оси по-разному, круглые кластеры становятся вытянутыми,
-            и X-Means (критерий рассчитан на круглые кластеры) дробит их.
-            """,
-            False
-        )
-
-        cls._addParam(
-            "ccore",
-            "Использовать C++",
-            StrategyParamType.Bool,
-            """
-            Использовать C++ часть библиотеки pyclustering для ускорения.
-            Если она недоступна на текущей платформе, автоматически
-            используется реализация на Python.
-            """,
-            True
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом X-Means.
 
@@ -318,7 +229,7 @@ class ConcreteStrategyXMeans_from_PYCLUSTERING(Strategy):
         -----------
         pixels : ndarray
             Пиксели изображения в виде массива признаков.
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:
@@ -330,7 +241,7 @@ class ConcreteStrategyXMeans_from_PYCLUSTERING(Strategy):
         pixels_proc = _maybe_normalize(pixels, bool(params["normalize"]))
         return _fit_predict(pixels_proc, params)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом X-Means.
 
@@ -338,7 +249,7 @@ class ConcreteStrategyXMeans_from_PYCLUSTERING(Strategy):
         -----------
         points : ndarray
             Точки данных в виде массива (n_samples, n_features).
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:

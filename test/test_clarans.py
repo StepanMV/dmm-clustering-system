@@ -25,7 +25,7 @@ ALGORITHM_NAME = "CLARANS"
 
 try:
     from src.algorithms.clarans import ConcreteStrategyCLARANS
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -108,7 +108,7 @@ def test_basic_2d_clustering():
     config["maxneighbor"] = 5
 
     strategy = ConcreteStrategyCLARANS()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
 
@@ -155,7 +155,7 @@ def test_parameter_sensitivity():
         config[param_name] = param_value
         config["maxneighbor"] = 5
         strategy = ConcreteStrategyCLARANS()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{param_name}={param_value}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -189,7 +189,7 @@ def test_maxneighbor_sensitivity():
         config["numlocal"] = 2
         config[param_name] = param_value
         strategy = ConcreteStrategyCLARANS()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{param_name}={param_value}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -221,7 +221,7 @@ def test_different_datasets():
         config["numlocal"] = 2
         config["maxneighbor"] = 5
         strategy = ConcreteStrategyCLARANS()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -250,7 +250,7 @@ def test_3d_clustering():
     config["maxneighbor"] = 5
 
     strategy = ConcreteStrategyCLARANS()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
 
     n_clusters = len(np.unique(y_pred))
     print(f"Найдено кластеров: {n_clusters}")
@@ -342,7 +342,7 @@ def test_image_clustering():
     config["maxneighbor"] = 5
 
     strategy = ConcreteStrategyCLARANS()
-    y_pred = strategy.clastering_image(pixels, config)
+    y_pred = strategy.clustering_image(pixels, config)
     n_clusters = len(np.unique(y_pred))
     print(f"Пикселей: {len(pixels)}")
     print(f"Найдено кластеров: {n_clusters}")

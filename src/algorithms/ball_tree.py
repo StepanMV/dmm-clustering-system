@@ -11,12 +11,8 @@ from sklearn.preprocessing import StandardScaler
 from scipy.cluster.hierarchy import linkage, fcluster
 from scipy.spatial.distance import pdist
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 class BallTreeClustering:
@@ -98,84 +94,26 @@ class BallTreeClustering:
         return self.fit(X).labels_
 
 
-@StrategiesManager.registerStrategy(
-    "balltree",
-    "BallTree Hierarchical Clustering",
-    "Иерархическая кластеризация с использованием BallTree и linkage"
-)
-class ConcreteStrategyBallTree(Strategy):
+@StrategiesManager.register('balltree')
+class BallTreeStrategy(Strategy):
     """
     BallTree strategy.
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров"""
+    params = {
+        'n_clusters': StrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'linkage_method': StrategyParam('Метод linkage', str, 'ward', description='Метод объединения кластеров в иерархии: - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ) - complete: максимальное расстояние - average: среднее расстояние - single: минимальное расстояние', choices=['ward', 'complete', 'average', 'single']),
+        'metric': StrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчета расстояния: - euclidean: евклидово (рекомендуется) - manhattan: манхэттенское - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'chebyshev']),
+        'n_neighbors': StrategyParam('K для k-NN', int, 5, description='Зарезервировано для совместимости.', min=0, step=1, max=1000),
+        'leaf_size': StrategyParam('Размер листа BallTree', int, 40, description='Зарезервировано для совместимости.', min=0, step=1, max=1000),
+    }
 
-        cls._addParam(
-            "n_clusters",
-            "Количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            Желаемое количество кластеров.
-            
-            Примеры: 2, 3, 4, 5...
-            """,
-            4
-        )
+    description = StrategyDescription(
+        name='BallTree Hierarchical Clustering', text_description='Иерархическая кластеризация с использованием BallTree и linkage',
+        features=strategy_features('balltree'),
+    )
 
-        cls._addParam(
-            "linkage_method",
-            "Метод linkage",
-            StrategyParamType.Switch,
-            """
-            Метод объединения кластеров в иерархии:
-            
-            - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ)
-            - complete: максимальное расстояние
-            - average: среднее расстояние
-            - single: минимальное расстояние
-            """,
-            "ward",
-            switches=["ward", "complete", "average", "single"]
-        )
-
-        cls._addParam(
-            "metric",
-            "Метрика расстояния",
-            StrategyParamType.Switch,
-            """
-            Метрика для расчета расстояния:
-            
-            - euclidean: евклидово (рекомендуется)
-            - manhattan: манхэттенское
-            - chebyshev: максимальная норма
-            """,
-            "euclidean",
-            switches=["euclidean", "manhattan", "chebyshev"]
-        )
-
-        cls._addParam(
-            "n_neighbors",
-            "K для k-NN",
-            StrategyParamType.UNumber,
-            """
-            Зарезервировано для совместимости.
-            """,
-            5
-        )
-
-        cls._addParam(
-            "leaf_size",
-            "Размер листа BallTree",
-            StrategyParamType.UNumber,
-            """
-            Зарезервировано для совместимости.
-            """,
-            40
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """Кластеризация изображения"""
         pixels = np.asarray(pixels, dtype=np.float64)
 
@@ -192,7 +130,7 @@ class ConcreteStrategyBallTree(Strategy):
 
         return model.fit_predict(pixels)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """Кластеризация точек"""
         points = np.asarray(points, dtype=np.float64)
 

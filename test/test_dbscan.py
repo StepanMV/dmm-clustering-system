@@ -27,7 +27,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "DBSCAN"
 
 try:
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         ConcreteStrategyDBSCAN_from_SKLEARN,
         Context,
         StrategiesManager
@@ -119,7 +119,7 @@ def test_basic_2d_clustering():
     config["min_samples"] = 5
     
     strategy = ConcreteStrategyDBSCAN_from_SKLEARN()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     
     n_clusters_pred = len(np.unique(y_pred[y_pred != -1]))
     n_clusters_true = len(np.unique(y_true))
@@ -175,7 +175,7 @@ def test_parameter_sensitivity():
         config["min_samples"] = 5
         
         strategy = ConcreteStrategyDBSCAN_from_SKLEARN()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         n_noise = np.sum(y_pred == -1)
         
@@ -218,7 +218,7 @@ def test_different_datasets():
         config["min_samples"] = 5
         
         strategy = ConcreteStrategyDBSCAN_from_SKLEARN()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         n_noise = np.sum(y_pred == -1)
         
@@ -252,7 +252,7 @@ def test_3d_clustering():
     config["min_samples"] = 5
     
     strategy = ConcreteStrategyDBSCAN_from_SKLEARN()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     
     n_clusters = len(np.unique(y_pred[y_pred != -1]))
     n_noise = np.sum(y_pred == -1)
