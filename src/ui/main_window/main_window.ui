@@ -34,103 +34,7 @@
        <attribute name="title">
         <string>Algorithms</string>
        </attribute>
-       <layout class="QHBoxLayout" name="horizontalLayout_2">
-        <item>
-         <widget class="QSplitter" name="splitter">
-          <property name="orientation">
-           <enum>Qt::Orientation::Horizontal</enum>
-          </property>
-          <widget class="QWidget" name="algorithms_settings" native="true">
-           <layout class="QVBoxLayout" name="verticalLayout" stretch="0,0,1">
-            <item>
-             <widget class="QLabel" name="label">
-              <property name="font">
-               <font>
-                <pointsize>12</pointsize>
-                <bold>true</bold>
-               </font>
-              </property>
-              <property name="text">
-               <string>K-Means</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="label_2">
-              <property name="text">
-               <string>Groups similar data points into a specified number (k) of distinct clusters based on how close they are to each cluster's center. Best for discovering natural segments in numeric data when you already know how many groups you want to create.</string>
-              </property>
-              <property name="wordWrap">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QWidget" name="widget" native="true">
-              <layout class="QHBoxLayout" name="horizontalLayout">
-               <property name="leftMargin">
-                <number>0</number>
-               </property>
-               <property name="topMargin">
-                <number>0</number>
-               </property>
-               <property name="rightMargin">
-                <number>0</number>
-               </property>
-               <property name="bottomMargin">
-                <number>0</number>
-               </property>
-               <item>
-                <widget class="QScrollArea" name="scrollArea">
-                 <property name="widgetResizable">
-                  <bool>true</bool>
-                 </property>
-                 <widget class="QWidget" name="scrollAreaWidgetContents">
-                  <layout class="QVBoxLayout" name="verticalLayout_2">
-                   <item>
-                    <widget class="NumParameter" name="widget_2" native="true"/>
-                   </item>
-                   <item>
-                    <widget class="NumParameter" name="widget_3" native="true"/>
-                   </item>
-                   <item>
-                    <widget class="NumParameter" name="widget_4" native="true"/>
-                   </item>
-                   <item>
-                    <widget class="NumParameter" name="widget_5" native="true"/>
-                   </item>
-                   <item>
-                    <widget class="NumParameter" name="widget_6" native="true"/>
-                   </item>
-                   <item>
-                    <widget class="NumParameter" name="widget_7" native="true"/>
-                   </item>
-                   <item>
-                    <spacer name="verticalSpacer">
-                     <property name="orientation">
-                      <enum>Qt::Orientation::Vertical</enum>
-                     </property>
-                     <property name="sizeHint" stdset="0">
-                      <size>
-                       <width>20</width>
-                       <height>40</height>
-                      </size>
-                     </property>
-                    </spacer>
-                   </item>
-                  </layout>
-                 </widget>
-                </widget>
-               </item>
-              </layout>
-             </widget>
-            </item>
-           </layout>
-          </widget>
-          <widget class="QTableView" name="algorithms_table"/>
-         </widget>
-        </item>
-       </layout>
+       <layout class="QHBoxLayout" name="horizontalLayout_2"/>
       </widget>
       <widget class="QWidget" name="tab_3">
        <attribute name="title">
@@ -148,14 +52,6 @@
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>NumParameter</class>
-   <extends>QWidget</extends>
-   <header>src.widgets.num_parameter.num_parameter</header>
-   <container>1</container>
-  </customwidget>
- </customwidgets>
  <resources/>
  <connections/>
 </ui>

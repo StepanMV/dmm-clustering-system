@@ -154,28 +154,24 @@ class AlgorithmSelection(QDialog):
             raise RuntimeError('Cannot load algorithm selection form')
 
         self.setWindowTitle('Algorithm selection')
+        self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         self.resize(1100, 600)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.ui)
+        layout.setContentsMargins(9, 9, 9, 9)
+        self.splitter = QSplitter(Qt.Orientation.Horizontal, self)
+        self.parameter_editor = AlgorithmParameters(parent=self.splitter)
+        self.splitter.addWidget(self.parameter_editor)
+        self.splitter.addWidget(self.ui)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setStretchFactor(1, 3)
+        layout.addWidget(self.splitter)
+        self.parameter_editor.hide()
 
         self.table = self.ui.findChild(QTableView, 'table_algorithms')
         self.search = self.ui.findChild(QLineEdit, 'edit_search')
         self.count_label = self.ui.findChild(QLabel, 'label_count')
         self.confirm_button = self.ui.findChild(QPushButton, 'button_confirm')
         self.cancel_button = self.ui.findChild(QPushButton, 'button_cancel')
-
-        table_layout = self.table.parentWidget().layout()
-        table_index = table_layout.indexOf(self.table)
-        table_layout.removeWidget(self.table)
-        self.splitter = QSplitter(Qt.Orientation.Horizontal, self.ui)
-        self.parameter_editor = AlgorithmParameters(parent=self.splitter)
-        self.splitter.addWidget(self.parameter_editor)
-        self.splitter.addWidget(self.table)
-        self.splitter.setStretchFactor(0, 1)
-        self.splitter.setStretchFactor(1, 3)
-        table_layout.insertWidget(table_index, self.splitter, 1)
-        self.parameter_editor.hide()
 
         self.model = StrategyTableModel(self)
         self.proxy_model = StrategyFilterModel(self)
@@ -192,6 +188,7 @@ class AlgorithmSelection(QDialog):
         self._configs: dict[str, StrategyConfig] = {}
         self._selected_id: str | None = None
         self._result_config: StrategyConfig | None = None
+        self._parameter_pane_initialized = False
         self.confirm_button.setEnabled(False)
         self.table.selectionModel().currentRowChanged.connect(self._selection_changed)
         self.search.textChanged.connect(self._search_changed)
@@ -215,6 +212,13 @@ class AlgorithmSelection(QDialog):
             self._configs[strategy_id],
         )
         self.parameter_editor.show()
+        if not self._parameter_pane_initialized:
+            width = self.splitter.width()
+            screen = self.screen()
+            desired = round(screen.availableGeometry().width() * 0.2) if screen else round(width * 0.2)
+            desired = min(desired, width // 2)
+            self.splitter.setSizes([desired, max(1, width - desired)])
+            self._parameter_pane_initialized = True
         self.confirm_button.setEnabled(True)
 
     def _search_changed(self, text: str) -> None:
