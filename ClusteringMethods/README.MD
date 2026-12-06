@@ -1200,3 +1200,56 @@ class PreDeConClustering(
 - **normalize** (*bool*, по умолчанию True): Стандартизировать признаки с помощью StandardScaler перед кластеризацией. Параметр стратегии ConcreteStrategyPreDeCon, не входит в конструктор PreDeConClustering.
 
 **Источник:** [Исходный код PreDeCon](https://github.com/exioReed/PreDeCon) и `ClusteringMethods/PreDeConClustering.py`
+
+### 32. Robust Single-Linkage (Робастная кластеризация одиночными связями)
+
+**Установка:**
+Используются стандартные зависимости проекта (`scipy`, `scikit-learn`).
+
+**Импорт:**
+```python
+from ClusteringMethods.RobustSingleLinkageClustering import ConcreteStrategyRobustSingleLinkage
+```
+
+**Описание метода:**
+Robust Single-Linkage (RSL) — иерархический метод кластеризации на основе плотности, являющийся робастной модификацией классического single-linkage. В отличие от обычного single-linkage, который страдает от «эффекта цепочки» (chaining effect) и склонен присоединять выбросы к кластерам, RSL вводит понятие **mutual reachability distance** и ограничивает минимальный размер кластера, что делает его значительно устойчивее к шуму и разреженным областям.
+
+Метод восходит к работе Chaudhuri & Dasgupta (2010) «Rates of convergence for the cluster tree» и более полной версии Chaudhuri, Dasgupta, Kpotufe & von Luxburg (2014) «Consistent procedures for cluster tree estimation and pruning». Именно RSL лежит в основе современного HDBSCAN, но в отличие от последнего, RSL **не выделяет шум** по умолчанию — все точки получают метку кластера, а число кластеров управляется параметром `cut` (порогом обрезки MST). Опциональная фильтрация шума доступна через параметр `gamma > 0`.
+
+**Ключевая формула mutual reachability distance:**
+
+    d_mreach(a, b) = max(core_k(a), core_k(b), d(a,b) / alpha)
+
+где `core_k(x)` — расстояние от точки x до её k-го ближайшего соседа, а `alpha` — параметр масштабирования (по умолчанию √2 ≈ 1.414). Это гарантирует, что точки в разреженных областях не будут объединены с плотными кластерами, пока не достигнут соответствующего уровня плотности.
+
+**Алгоритм работает в три этапа:**
+1. Для каждой точки вычисляются k ближайших соседей и core-расстояния.
+2. Строится матрица mutual reachability distance и на её основе — минимальное остовное дерево (MST).
+3. MST обрезается по порогу `cut`: рёбра с весом выше cut удаляются, оставшиеся связные компоненты становятся кластерами. Компоненты меньше `gamma` помечаются как шум (метка -1).
+
+**Сигнатура:**
+```python
+class ConcreteStrategyRobustSingleLinkage(
+    k=5, alpha=1.414, cut=0.4, gamma=0, metric='euclidean', normalize=True
+)
+```
+
+**Параметры:**
+
+- **k** (*int*, по умолчанию 5): Число соседей для вычисления core_k расстояний. Больше k → более гладкая оценка плотности, но выше вычислительная стоимость. Рекомендуется 5–15.
+
+- **alpha** (*float*, по умолчанию √2 ≈ 1.414): Коэффициент масштабирования в mutual reachability distance. Влияет на «жёсткость» разделения плотных и разреженных областей. Меньше alpha → более агрессивное разделение.
+
+- **cut** (*float*, по умолчанию 0.4): Порог обрезки MST: рёбра с весом выше cut удаляются, оставшиеся связные компоненты — кластеры. Меньше cut → меньше кластеров (более крупные); больше cut → больше кластеров (более мелкие). Чувствителен к масштабу данных, поэтому `normalize=True` обычно желателен. Является главным параметром
+
+- **gamma** (*int*, по умолчанию 0): Минимальный размер кластера. Компоненты меньше gamma помечаются как шум (метка -1). Значение 0 = не фильтровать, как в канонической реализации из `hdbscan`. Рекомендуется 5–15 при наличии выбросов.
+
+- **metric** (*str*, по умолчанию 'euclidean'): Метрика расстояния. Поддерживаются 'euclidean', 'manhattan', 'cosine', 'chebyshev'.
+
+- **normalize** (*bool*, по умолчанию True): Стандартизация признаков перед кластеризацией. Критична, если признаки в разных масштабах. StandardScaler чувствителен к выбросам — если в данных есть аномальные точки, нормализация может сжать реальные кластеры. В таких случаях используйте `normalize=False` или предварительную очистку.
+
+**Источники:**
+Johnson (1967), *Hierarchical clustering schemes*, Psychometrika;
+Chaudhuri & Dasgupta (2010), *Rates of convergence for the cluster tree*, NIPS;
+Chaudhuri, Dasgupta, Kpotufe & von Luxburg (2014), *Consistent procedures for cluster tree estimation and pruning*, arXiv:1405.6540;
+Ester et al. (1996), *DBSCAN*, KDD (для опциональной фильтрации шума через gamma).
