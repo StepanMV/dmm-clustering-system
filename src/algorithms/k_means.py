@@ -5,14 +5,14 @@ KMeans Algorithm Implementation
 """
 
 import numpy as np
-from typing import Dict, List
 
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
+from src.algorithms._features import strategy_features
 from src.util.strategy_manager import (
-    Strategy, StrategyParam, StrategyDescription, StrategyFeatures, StrategiesManager,
+    Strategy, StrategyParam, StrategyDescription, StrategiesManager,
 )
 
 
@@ -35,14 +35,7 @@ class KMeansStrategy(Strategy):
     description = StrategyDescription(
         name="K-Means (scikit-learn)",
         text_description="Кластеризация KMeans из sklearn",
-        features=StrategyFeatures(
-            category="Partitioning", publication_year=1967,
-            large_dataset=None, high_dimensional=None, stream_data=None,
-            spatial_data=None, handling_noise=None, arbitrary_shape=None,
-            sequence_independent=None, scalability="High", parameters=2,
-            time_complexity="O(n k d t)", time_complexity_class="Middle",
-            data_type="Numerical",
-        ),
+        features=strategy_features('kmeans_sk')
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

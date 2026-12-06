@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
-        <file>icons/icon.ico</file>
+        <file>icons/settings.ico</file>
+        <file>icons/filter.png</file>
     </qresource>
 </RCC>
