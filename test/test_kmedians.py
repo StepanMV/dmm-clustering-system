@@ -20,7 +20,7 @@ try:
     from src.algorithms.k_medians import (
         ConcreteStrategyKMedians_from_PYCLUSTERING
     )
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -96,7 +96,7 @@ def test_basic_2d_clustering():
     config = StrategiesManager.getStrategyRunConfigById("kmedians_pyc")
     config["n_clusters"] = 3
     strategy = ConcreteStrategyKMedians_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
     print(f"Количество точек: {len(X)}")
@@ -136,7 +136,7 @@ def test_parameter_sensitivity():
         config["n_clusters"] = 3
         config["metric"] = metric
         strategy = ConcreteStrategyKMedians_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'metric={metric}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -167,7 +167,7 @@ def test_different_datasets():
         config = StrategiesManager.getStrategyRunConfigById("kmedians_pyc")
         config["n_clusters"] = n_clusters
         strategy = ConcreteStrategyKMedians_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_found = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_found} кластеров)', fontsize=12, fontweight='bold')
@@ -191,7 +191,7 @@ def test_3d_clustering():
     config = StrategiesManager.getStrategyRunConfigById("kmedians_pyc")
     config["n_clusters"] = 3
     strategy = ConcreteStrategyKMedians_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters = len(np.unique(y_pred))
     print(f"Найдено кластеров: {n_clusters}")
     fig = plt.figure(figsize=(16, 6))
@@ -269,7 +269,7 @@ def test_outliers():
     config = StrategiesManager.getStrategyRunConfigById("kmedians_pyc")
     config["n_clusters"] = 3
     config["normalize"] = False
-    y_kmedians = ConcreteStrategyKMedians_from_PYCLUSTERING().clastering_points(X_out, config)
+    y_kmedians = ConcreteStrategyKMedians_from_PYCLUSTERING().clustering_points(X_out, config)
     y_kmeans = KMeans(n_clusters=3, n_init=10, random_state=42).fit_predict(X_out)
 
     def centers(labels, func):

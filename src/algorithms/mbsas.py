@@ -36,12 +36,8 @@ from pyclustering.cluster.mbsas import mbsas
 from pyclustering.utils.metric import distance_metric, type_metric
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 _METRICS = {
@@ -118,7 +114,7 @@ def _labels_from_clusters(clusters, n_samples: int) -> np.ndarray:
     return labels
 
 
-def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     """
     Запускает MBSAS и возвращает метки.
 
@@ -131,7 +127,7 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     -----------
     features : ndarray, shape (n_samples, n_features)
         Подготовленные признаки.
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии.
 
     Returns:
@@ -165,12 +161,8 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     return labels
 
 
-@StrategiesManager.registerStrategy(
-    "mbsas_pyc",
-    "MBSAS (PyClustering)",
-    "Модифицированный базовый последовательный алгоритм из pyclustering"
-)
-class ConcreteStrategyMBSAS_from_PYCLUSTERING(Strategy):
+@StrategiesManager.register('mbsas_pyc')
+class MbsasStrategy(Strategy):
     """
     Стратегия кластеризации MBSAS из pyclustering.
 
@@ -199,95 +191,22 @@ class ConcreteStrategyMBSAS_from_PYCLUSTERING(Strategy):
         Использовать C++ часть pyclustering (с откатом на Python).
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров, отображаемых в GUI."""
-        cls._addParam(
-            "maximum_clusters",
-            "Максимальное количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            Верхняя граница числа кластеров. Когда лимит исчерпан,
-            новые кластеры не создаются, даже если точка дальше порога.
-            """,
-            10
-        )
+    params = {
+        'maximum_clusters': StrategyParam('Максимальное количество кластеров', int, 10, description='Верхняя граница числа кластеров. Когда лимит исчерпан, новые кластеры не создаются, даже если точка дальше порога.', min=0, step=1, max=1000),
+        'threshold': StrategyParam('Порог расстояния', float, 1.0, description='Если расстояние от точки до всех существующих кластеров больше порога, точка открывает новый кластер. Меньше порог — больше кластеров. При включённой нормализации измеряется в стандартных отклонениях. Рекомендуется: 0.5-1.5.', min=0, step=0.01, max=100.0),
+        'metric': StrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчёта расстояния от точки до кластера. - euclidean: евклидово расстояние (рекомендуется) - manhattan: сумма модулей разностей - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'chebyshev']),
+        'shuffle': StrategyParam('Перемешать точки', bool, False, description='Результат MBSAS зависит от порядка точек. Если включено, точки обрабатываются в случайном порядке (воспроизводимом при одинаковом random_state).'),
+        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для перемешивания точек.', min=0, step=1, max=4294967295),
+        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым: тогда порог не зависит от масштаба данных.'),
+        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
+    }
 
-        cls._addParam(
-            "threshold",
-            "Порог расстояния",
-            StrategyParamType.UFloating,
-            """
-            Если расстояние от точки до всех существующих кластеров больше
-            порога, точка открывает новый кластер. Меньше порог — больше
-            кластеров. При включённой нормализации измеряется
-            в стандартных отклонениях. Рекомендуется: 0.5-1.5.
-            """,
-            1.0
-        )
+    description = StrategyDescription(
+        name='MBSAS (PyClustering)', text_description='Модифицированный базовый последовательный алгоритм из pyclustering',
+        features=strategy_features('mbsas_pyc'),
+    )
 
-        cls._addParam(
-            "metric",
-            "Метрика расстояния",
-            StrategyParamType.Switch,
-            """
-            Метрика для расчёта расстояния от точки до кластера.
-
-            - euclidean: евклидово расстояние (рекомендуется)
-            - manhattan: сумма модулей разностей
-            - chebyshev: максимальная норма
-            """,
-            "euclidean",
-            switches=["euclidean", "manhattan", "chebyshev"]
-        )
-
-        cls._addParam(
-            "shuffle",
-            "Перемешать точки",
-            StrategyParamType.Bool,
-            """
-            Результат MBSAS зависит от порядка точек. Если включено,
-            точки обрабатываются в случайном порядке (воспроизводимом
-            при одинаковом random_state).
-            """,
-            False
-        )
-
-        cls._addParam(
-            "random_state",
-            "Состояние случайности",
-            StrategyParamType.UNumber,
-            """
-            Инициализация генератора случайных чисел для перемешивания точек.
-            """,
-            42
-        )
-
-        cls._addParam(
-            "normalize",
-            "Нормализовать данные",
-            StrategyParamType.Bool,
-            """
-            Стандартизировать признаки перед кластеризацией.
-            Рекомендуется оставить включённым: тогда порог не зависит
-            от масштаба данных.
-            """,
-            True
-        )
-
-        cls._addParam(
-            "ccore",
-            "Использовать C++",
-            StrategyParamType.Bool,
-            """
-            Использовать C++ часть библиотеки pyclustering для ускорения.
-            Если она недоступна на текущей платформе, автоматически
-            используется реализация на Python.
-            """,
-            True
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом MBSAS.
 
@@ -295,7 +214,7 @@ class ConcreteStrategyMBSAS_from_PYCLUSTERING(Strategy):
         -----------
         pixels : ndarray
             Пиксели изображения в виде массива признаков.
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:
@@ -307,7 +226,7 @@ class ConcreteStrategyMBSAS_from_PYCLUSTERING(Strategy):
         pixels_proc = _maybe_normalize(pixels, bool(params["normalize"]))
         return _fit_predict(pixels_proc, params)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом MBSAS.
 
@@ -315,7 +234,7 @@ class ConcreteStrategyMBSAS_from_PYCLUSTERING(Strategy):
         -----------
         points : ndarray
             Точки данных в виде массива (n_samples, n_features).
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:

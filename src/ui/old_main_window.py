@@ -8,8 +8,8 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 import matplotlib.colors as mcolors
 
-from src.ui.forms.ui_main_window import Ui_MainWindow
-from src.ui.resources import rc_resource
+from src.ui.ui_main_window import Ui_MainWindow
+from resources import rc_resource
 
 from PIL import Image   # pip install Pillow(PIL)
 from PySide6.QtCore import (
@@ -63,18 +63,18 @@ from PySide6.QtWidgets import (
 )
 
 from src.ui.strategy_options_dialog import StrategyOptionsDialog
-from .widgets.QSpliter.qspliter import QSpliter
+from ..widgets.qspliter.qspliter import QSpliter
 
 from sklearn.datasets import make_moons, make_blobs, make_circles
 
 from src.generation.make_dna import make_dna
 from src.generation.make_spheres import make_spheres
-from src.algorithms.strategies import (
+from util.strategy_manager import (
     Context,
     StrategiesManager,
     StrategyRunConfig
 )
-from src.util.analysis_algorithms import DunnIndex, DunnIndexMean, DBi, converter_to_c
+from src.util.analysis_algorithms import dunn_index, dunn_index_mean, compute_pairwise_davies_bouldin , converter_to_c
 
 import qstylizer.parser     # pip install qstylizer
 import cv2                  # pip install opencv-python
@@ -407,11 +407,11 @@ class MainWindow(QMainWindow):
                                   minimumSize=QSize(250, 50), horizontalHeaderLabels=["Параметр", "Значение"])
             table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
             table.setItem(0, 0, QTableWidgetItem('Время работы алгоритма'))
-            table.setCellWidget(1, 0, QLabel("Показатель DunnIndex",
+            table.setCellWidget(1, 0, QLabel("Показатель dunn_index",
                                              toolTip='Минимальное расстояние между кластерами'))
-            table.setCellWidget(2, 0, QLabel('Показатель DunnIndexMean',
+            table.setCellWidget(2, 0, QLabel('Показатель dunn_index_mean',
                                              toolTip='Минимальное среднее расстояние между кластерами'))
-            table.setCellWidget(3, 0, QLabel('Показатель DBi', toolTip='...'))
+            table.setCellWidget(3, 0, QLabel('Показатель compute_pairwise_davies_bouldin ', toolTip='...'))
             table.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
             genDockWidget(grid, 0, 0, 5, 1, 3, table)
             spl1.setContentLayout(grid)
@@ -1536,9 +1536,9 @@ class MainWindow(QMainWindow):
                 tw.setItem(0, 1, QTableWidgetItem(str(elapsed)))
                 C = converter_to_c(
                     np.array(Data).transpose().tolist(), labels)
-                dunn = DunnIndex(C)
+                dunn = dunn_index(C)
                 tw.setItem(1, 1, QTableWidgetItem(str(dunn)))
-                dunnMean = DunnIndexMean(C)
+                dunnMean = dunn_index_mean(C)
                 tw.setItem(2, 1, QTableWidgetItem(str(dunnMean)))
 
                 # Обновляем графики

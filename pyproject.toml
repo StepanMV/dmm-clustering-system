@@ -4,13 +4,18 @@ name = "ClustSystem"
 [tool.pyside6-project]
 files = [
     "src/util/analysis_algorithms.py",
-    "src/algorithms/strategies.py",
+    "src/util/feature_validation.py",
+    "src/util/strategy_manager.py",
     "src/generation/make_dna.py",
     "src/generation/make_spheres.py",
-    "src/ui/main_window.py",
-    "src/ui/strategy_options_dialog.py",
-    "src/ui/forms/main_window.ui",
-    "src/ui/forms/strategy_options_dialog.ui",
-    "src/ui/resources/resource.qrc",
+    "src/ui/main_window.ui",
+    "src/widgets/no_wheel_slider/no_wheel_slider.py",
+    "src/widgets/num_parameter/num_parameter.py",
+    "src/widgets/num_parameter/num_parameter.ui",
+    "src/widgets/bool_parameter/bool_parameter.py",
+    "src/widgets/bool_parameter/bool_parameter.ui",
+    "src/widgets/string_parameter/string_parameter.py",
+    "src/widgets/string_parameter/string_parameter.ui",
+    "resources/resource.qrc",
     "main.py"
 ]

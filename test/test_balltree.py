@@ -23,7 +23,7 @@ try:
         ConcreteStrategyBallTree,
         StrategiesManager
     )
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -92,7 +92,7 @@ def test_basic_2d_clustering():
     config["metric"] = "euclidean"
 
     strategy = ConcreteStrategyBallTree()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
 
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
@@ -146,7 +146,7 @@ def test_parameter_sensitivity():
         config["metric"] = "euclidean"
 
         strategy = ConcreteStrategyBallTree()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
 
         n_clusters = len(np.unique(y_pred))
 
@@ -188,7 +188,7 @@ def test_different_datasets():
         config["metric"] = "euclidean"
 
         strategy = ConcreteStrategyBallTree()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
 
         n_clusters = len(np.unique(y_pred))
 
@@ -223,7 +223,7 @@ def test_3d_clustering():
     config["metric"] = "euclidean"
 
     strategy = ConcreteStrategyBallTree()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
 
     n_clusters = len(np.unique(y_pred))
 

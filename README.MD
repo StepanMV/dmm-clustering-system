@@ -69,10 +69,10 @@
 ```
 DMM_ClusteringSystem/
 ├── ClusteringMethods/          # Методы кластеризации
-│   ├── ClasteringAlgorithms.py # Базовые классы (Strategy, Context, StrategiesManager)
+│   ├── ClusteringAlgorithms.py # Базовые классы (Strategy, Context, StrategiesManager)
 │   ├── WaveClusteringAlgorithm.py
 │   ├── BallTreeClustering.py
-│   ├── HPStreamClasteringAlgorithm.py
+│   ├── HPStreamClusteringAlgorithm.py
 │   ├── KMeansClustering.py
 │   ├── MiniBatchKMeansClustering.py
 │   ├── VPTreeClustering.py
@@ -174,11 +174,11 @@ DMM_ClusteringSystem/
 
 Каждый метод кластеризации должен:
 
-1. **Наследоваться от класса `Strategy`** из `ClusteringMethods.ClasteringAlgorithms`
+1. **Наследоваться от класса `Strategy`** из `ClusteringMethods.ClusteringAlgorithms`
 2. **Реализовать метод `_setupParams(cls)`** — описание параметров алгоритма
 3. **Реализовать методы кластеризации**:
-   - `clastering_points()` — для кластеризации точек
-   - `clastering_image()` — для кластеризации изображений
+   - `clustering_points()` — для кластеризации точек
+   - `clustering_image()` — для кластеризации изображений
 4. **Зарегистрироваться через декоратор** `@StrategiesManager.registerStrategy()`
 
 ### Пример структуры метода
@@ -202,13 +202,13 @@ class ConcreteStrategyAlgorithm(Strategy):
             default_value           # Значение по умолчанию
         )
     
-    def clastering_points(self, points: np.ndarray, 
+    def clustering_points(self, points: np.ndarray, 
                           params: StrategyRunConfig) -> np.ndarray:
         """Кластеризация точек"""
         # Реализация алгоритма
         return labels
     
-    def clastering_image(self, pixels: np.ndarray,
+    def clustering_image(self, pixels: np.ndarray,
                         params: StrategyRunConfig) -> np.ndarray:
         """Кластеризация изображения"""
         # Реализация алгоритма
@@ -407,7 +407,7 @@ pyside6-project run ClustSystem.pyproject
 
 ```python
 import numpy as np
-from ClusteringMethods.ClasteringAlgorithms import (
+from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
     StrategiesManager,
     Context
@@ -426,7 +426,7 @@ config["density_threshold"] = 0.1
 
 # Создание стратегии и выполнение кластеризации
 strategy = ConcreteStrategyWaveClustering()
-labels = strategy.clastering_points(X, config)
+labels = strategy.clustering_points(X, config)
 
 print(f"Найдено кластеров: {len(np.unique(labels))}")
 ```
@@ -443,7 +443,7 @@ from sklearn.datasets import make_blobs
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from ClusteringMethods.ClasteringAlgorithms import (
+from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
     StrategiesManager
 )
@@ -454,7 +454,7 @@ X, y_true = make_blobs(n_samples=300, n_features=2, centers=3, random_state=42)
 # Настройка и запуск
 config = StrategiesManager.getStrategyRunConfigById("waveclustering")
 strategy = ConcreteStrategyWaveClustering()
-labels = strategy.clastering_points(X, config)
+labels = strategy.clustering_points(X, config)
 
 # Визуализация
 import matplotlib.pyplot as plt
@@ -539,7 +539,7 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 | **marksavv** | Spectral Clustering (scikit-learn) | 🐙 [marksavv](https://github.com/marksavv) |
 
 **Изменения фазы 3:**
-- Добавлен метод кластеризации **Fuzzy C-Means** (`fuzzy_cmeans`) в `ClusteringMethods/ClasteringAlgorithms.py`
+- Добавлен метод кластеризации **Fuzzy C-Means** (`fuzzy_cmeans`) в `ClusteringMethods/ClusteringAlgorithms.py`
 - Добавлены результаты работы Fuzzy C-Means на датасетах в `Examples/`
 - Добавлена статья `FCM-the_Fuzzy_C-Means_clustering-algorithm.pdf` в `Documentation/Theoretical documentation/`
 - Исправлена ошибка `SyntaxError: unterminated string literal` в `Frameworks_interface/mainwindow.py`
@@ -584,7 +584,7 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 **Ответ:** Процесс добавления нового метода описан в подробной документации:
 
 1. Создайте класс, наследующийся от `Strategy` в `ClusteringMethods/`
-2. Реализуйте методы `_setupParams()`, `clastering_points()` и `clastering_image()`
+2. Реализуйте методы `_setupParams()`, `clustering_points()` и `clustering_image()`
 3. Зарегистрируйте метод через декоратор `@StrategiesManager.registerStrategy()`
 4. Добавьте зависимости в `requirements.txt`, если используются новые библиотеки
 
@@ -655,7 +655,7 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 
 **Ответ:** Паттерн Strategy обеспечивает:
 
-- **Единый интерфейс**: все алгоритмы реализуют методы `clastering_points()` и `clastering_image()`
+- **Единый интерфейс**: все алгоритмы реализуют методы `clustering_points()` и `clustering_image()`
 - **Автоматическую регистрацию**: через декоратор `@StrategiesManager.registerStrategy()` алгоритм автоматически появляется в GUI
 - **Гибкую настройку**: параметры каждого алгоритма настраиваются через `_setupParams()` и отображаются в диалоге настроек
 - **Изоляцию кода**: добавление нового алгоритма не требует изменения основного кода системы
@@ -695,14 +695,14 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 **Ответ:** Да, все методы доступны через программный интерфейс:
 
 ```python
-from ClusteringMethods.ClasteringAlgorithms import (
+from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
     StrategiesManager
 )
 
 config = StrategiesManager.getStrategyRunConfigById("waveclustering")
 strategy = ConcreteStrategyWaveClustering()
-labels = strategy.clastering_points(data, config)
+labels = strategy.clustering_points(data, config)
 ```
 
 Подробные примеры: раздел [Примеры использования](#примеры-использования).

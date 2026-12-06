@@ -18,7 +18,7 @@
    - Методы linkage: ward, complete, average, single
    - Зависимости: scikit-learn, scipy
 
-3. **HPStream Clustering** (`HPStreamClasteringAlgorithm.py`)
+3. **HPStream Clustering** (`HPStreamClusteringAlgorithm.py`)
    - Проекционная кластеризация для высокомерных потоковых данных
    - Автоматический выбор значимых размерностей
    - Поддержка инкрементального обучения через скользящее окно

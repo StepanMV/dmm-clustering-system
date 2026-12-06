@@ -16,12 +16,8 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Импорты из проекта DMM Clustering System
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 def compute_divergence(x: np.ndarray, y: np.ndarray, divergence_type: str = 'euclidean') -> float:
@@ -258,12 +254,8 @@ class VPTreeBregmanClustering:
         return self.fit(X).labels_
 
 
-@StrategiesManager.registerStrategy(
-    "vptree_bregman",
-    "VP-Tree Bregman Divergence Clustering",
-    "Кластеризация на основе VP-tree с дивергенциями"
-)
-class ConcreteStrategyVPTreeBregman(Strategy):
+@StrategiesManager.register('vptree_bregman')
+class VpTreeStrategy(Strategy):
     """
     Особенности:
     - Использует дивергенции и метрики расстояния
@@ -271,86 +263,23 @@ class ConcreteStrategyVPTreeBregman(Strategy):
     - Поддерживает различные типы дивергенций
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров стратегии"""
+    params = {
+        'n_clusters': StrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров для разбиения. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'divergence': StrategyParam('Тип метрики расстояния', str, 'euclidean', description='Выбор метрики/дивергенции для измерения расстояния: - euclidean: евклидова дивергенция (РЕКОМЕНДУЕТСЯ) - hellinger: дивергенция Хеллингера (для вероятностей) - bhattacharyya: дивергенция Бхаттачарьи (статистическое расстояние) - manhattan: манхэттенское расстояние - chebyshev: максимальная норма - cosine: косинусное расстояние', choices=['euclidean', 'hellinger', 'bhattacharyya', 'manhattan', 'chebyshev', 'cosine']),
+        'linkage_method': StrategyParam('Метод связывания', str, 'ward', description='Метод для связывания кластеров в иерархии: - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ) - complete: максимальное расстояние между кластерами - average: среднее расстояние между кластерами - single: минимальное расстояние между кластерами', choices=['ward', 'complete', 'average', 'single']),
+        'normalize': StrategyParam('Нормализация данных', bool, True, description='Нормализировать входные данные перед кластеризацией.'),
+        'max_depth': StrategyParam('Максимальная глубина VP-tree', int, 10, description='Максимальная глубина дерева VP-tree.', min=0, step=1, max=1000),
+    }
 
-        cls._addParam(
-            "n_clusters",
-            "Количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            Желаемое количество кластеров для разбиения.
-            Примеры: 2, 3, 4, 5...
-            """,
-            4
-        )
+    description = StrategyDescription(
+        name='VP-Tree Bregman Divergence Clustering', text_description='Кластеризация на основе VP-tree с дивергенциями',
+        features=strategy_features('vptree_bregman'),
+    )
 
-        cls._addParam(
-            "divergence",
-            "Тип метрики расстояния",
-            StrategyParamType.Switch,
-            """
-            Выбор метрики/дивергенции для измерения расстояния:
-            
-            - euclidean: евклидова дивергенция (РЕКОМЕНДУЕТСЯ)
-            - hellinger: дивергенция Хеллингера (для вероятностей)
-            - bhattacharyya: дивергенция Бхаттачарьи (статистическое расстояние)
-            - manhattan: манхэттенское расстояние
-            - chebyshev: максимальная норма
-            - cosine: косинусное расстояние
-            """,
-            "euclidean",
-            switches=[
-                "euclidean",
-                "hellinger",
-                "bhattacharyya",
-                "manhattan",
-                "chebyshev",
-                "cosine"
-            ]
-        )
-
-        cls._addParam(
-            "linkage_method",
-            "Метод связывания",
-            StrategyParamType.Switch,
-            """
-            Метод для связывания кластеров в иерархии:
-            
-            - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ)
-            - complete: максимальное расстояние между кластерами
-            - average: среднее расстояние между кластерами
-            - single: минимальное расстояние между кластерами
-            """,
-            "ward",
-            switches=["ward", "complete", "average", "single"]
-        )
-
-        cls._addParam(
-            "normalize",
-            "Нормализация данных",
-            StrategyParamType.Bool,
-            """
-            Нормализировать входные данные перед кластеризацией.
-            """,
-            True
-        )
-
-        cls._addParam(
-            "max_depth",
-            "Максимальная глубина VP-tree",
-            StrategyParamType.UNumber,
-            """
-            Максимальная глубина дерева VP-tree.
-            """,
-            10
-        )
-
-    def clastering_image(
+    def cluster_image(
         self,
         pixels: np.ndarray,
-        params: StrategyRunConfig
+        params: dict
     ) -> np.ndarray:
         """
         Кластеризация пикселей изображения.
@@ -397,10 +326,10 @@ class ConcreteStrategyVPTreeBregman(Strategy):
 
         return labels
 
-    def clastering_points(
+    def cluster_points(
         self,
         points: np.ndarray,
-        params: StrategyRunConfig
+        params: dict
     ) -> np.ndarray:
         """Кластеризация точек данных"""
 

@@ -21,10 +21,9 @@ from __future__ import annotations
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy, StrategyParamType, StrategyRunConfig, StrategiesManager,
-)
-from src.algorithms._validation import (
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
+from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
 )
 
@@ -248,42 +247,33 @@ def _relabel(labels):
     return result
 
 
-@StrategiesManager.registerStrategy(
-    "proclus", "PROCLUS", "Проекционная кластеризация: k медоидов, у каждого свой набор признаков",
-)
-class ConcreteStrategyPROCLUS(Strategy):
-    @classmethod
-    def _setupParams(cls):
-        cls._addParam("n_clusters", "Число кластеров (k)", StrategyParamType.UNumber,
-                      "Число кластеров, не меньше 2.", 3)
-        cls._addParam("avg_dimensions", "Среднее число признаков (l)", StrategyParamType.UNumber,
-                      "Средний размер набора признаков кластера; всего выбирается k*l, "
-                      "не меньше 2 на кластер. Не больше числа признаков данных.", 2)
-        cls._addParam("sample_factor", "Множитель выборки (A)", StrategyParamType.UNumber,
-                      "Размер случайной выборки A*k для поиска кандидатов в медоиды.", 30)
-        cls._addParam("medoid_factor", "Множитель кандидатов (B)", StrategyParamType.UNumber,
-                      "Число кандидатов в медоиды B*k, выбираемых жадно из выборки.", 10)
-        cls._addParam("min_deviation", "Мин. доля кластера", StrategyParamType.UFloating,
-                      "Медоид плохой, если в его кластере меньше N/k * min_deviation точек.", 0.1)
-        cls._addParam("max_no_improve", "Итераций без улучшения", StrategyParamType.UNumber,
-                      "Остановка второй фазы после стольких итераций без улучшения.", 30)
-        cls._addParam("n_init", "Число запусков", StrategyParamType.UNumber,
-                      "Независимые запуски с разными сидами; берётся запуск с лучшей "
-                      "целевой функцией (как n_init в KMeans).", 3)
-        cls._addParam("detect_outliers", "Выделять выбросы", StrategyParamType.Bool,
-                      "Точки, далёкие от всех медоидов в их признаках, получают метку -1.", True)
-        cls._addParam("normalize", "Нормализовать данные", StrategyParamType.Bool,
-                      "StandardScaler перед кластеризацией (признаки в разных единицах).", False)
-        cls._addParam("random_state", "Seed", StrategyParamType.UNumber,
-                      "сид генератора случайных чисел.", 0)
+@StrategiesManager.register('proclus')
+class ProclusStrategy(Strategy):
+    params = {
+        'n_clusters': StrategyParam('Число кластеров (k)', int, 3, description='Число кластеров, не меньше 2.', min=0, step=1, max=1000),
+        'avg_dimensions': StrategyParam('Среднее число признаков (l)', int, 2, description='Средний размер набора признаков кластера; всего выбирается k*l, не меньше 2 на кластер. Не больше числа признаков данных.', min=0, step=1, max=1000),
+        'sample_factor': StrategyParam('Множитель выборки (A)', int, 30, description='Размер случайной выборки A*k для поиска кандидатов в медоиды.', min=0, step=1, max=1000),
+        'medoid_factor': StrategyParam('Множитель кандидатов (B)', int, 10, description='Число кандидатов в медоиды B*k, выбираемых жадно из выборки.', min=0, step=1, max=1000),
+        'min_deviation': StrategyParam('Мин. доля кластера', float, 0.1, description='Медоид плохой, если в его кластере меньше N/k * min_deviation точек.', min=0, step=0.01, max=1.0),
+        'max_no_improve': StrategyParam('Итераций без улучшения', int, 30, description='Остановка второй фазы после стольких итераций без улучшения.', min=0, step=1, max=1000),
+        'n_init': StrategyParam('Число запусков', int, 3, description='Независимые запуски с разными сидами; берётся запуск с лучшей целевой функцией (как n_init в KMeans).', min=0, step=1, max=1000),
+        'detect_outliers': StrategyParam('Выделять выбросы', bool, True, description='Точки, далёкие от всех медоидов в их признаках, получают метку -1.'),
+        'normalize': StrategyParam('Нормализовать данные', bool, False, description='StandardScaler перед кластеризацией (признаки в разных единицах).'),
+        'random_state': StrategyParam('Seed', int, 0, description='сид генератора случайных чисел.', min=0, step=1, max=4294967295),
+    }
+
+    description = StrategyDescription(
+        name='PROCLUS', text_description='Проекционная кластеризация: k медоидов, у каждого свой набор признаков',
+        features=strategy_features('proclus'),
+    )
 
     def _cluster(self, data, params):
-        values = {name: params[name] for name in self.params()}
+        values = {name: params[name] for name in self.params}
         values["min_deviation"] = float(values["min_deviation"])
         return PROCLUS(**values).fit_predict(data)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         return self._cluster(points, params)
 
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         return self._cluster(pixels, params)

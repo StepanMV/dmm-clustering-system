@@ -12,7 +12,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "DENSTREAM"
 
 try:
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -95,7 +95,7 @@ def test_basic_2d_clustering():
     config["offline_option"] = 4.0
     
     strategy = ConcreteStrategyDENSTREAM()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred[y_pred != -1]))
     n_clusters_true = len(np.unique(y_true))
     n_noise = np.sum(y_pred == -1)
@@ -149,7 +149,7 @@ def test_parameter_sensitivity():
         config["offline_option"] = 4.0
 
         strategy = ConcreteStrategyDENSTREAM()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{param_name}={param_value}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -182,7 +182,7 @@ def test_different_datasets():
         config["offline_option"] = 4.0
 
         strategy = ConcreteStrategyDENSTREAM()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -211,7 +211,7 @@ def test_3d_clustering():
     config["offline_option"] = 4.0
 
     strategy = ConcreteStrategyDENSTREAM()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     
     n_clusters = len(np.unique(y_pred[y_pred != -1]))
     print(f"Найдено кластеров: {n_clusters}")

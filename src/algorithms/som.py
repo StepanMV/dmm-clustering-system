@@ -34,12 +34,8 @@ import numpy as np
 from pyclustering.nnet.som import som, som_parameters, type_conn, type_init
 from sklearn.preprocessing import StandardScaler
 
-from src.clustering_methods.ClasteringAlgorithms import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 _IMAGE_MAX_SAMPLES = 3000
@@ -104,7 +100,7 @@ def _maybe_normalize(features: np.ndarray, normalize: bool) -> np.ndarray:
     return StandardScaler().fit_transform(features)
 
 
-def _train_network(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+def _train_network(features: np.ndarray, params: dict) -> np.ndarray:
     """
     Обучает SOM и возвращает веса нейронов.
 
@@ -115,7 +111,7 @@ def _train_network(features: np.ndarray, params: StrategyRunConfig) -> np.ndarra
     -----------
     features : ndarray, shape (n_samples, n_features)
         Данные для обучения.
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии.
 
     Returns:
@@ -170,7 +166,7 @@ def _assign_to_neurons(features: np.ndarray, weights: np.ndarray) -> np.ndarray:
     return labels.astype(np.intp)
 
 
-def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     """
     Обучает SOM на точках и возвращает метки.
 
@@ -178,7 +174,7 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     -----------
     features : ndarray, shape (n_samples, n_features)
         Подготовленные признаки.
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии.
 
     Returns:
@@ -195,12 +191,8 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     return _assign_to_neurons(features, weights)
 
 
-@StrategiesManager.registerStrategy(
-    "som_pyc",
-    "SOM (PyClustering)",
-    "Самоорганизующаяся карта Кохонена из pyclustering"
-)
-class ConcreteStrategySOM_from_PYCLUSTERING(Strategy):
+@StrategiesManager.register('som_pyc')
+class SomStrategy(Strategy):
     """
     Стратегия кластеризации самоорганизующейся картой Кохонена (SOM).
 
@@ -235,120 +227,24 @@ class ConcreteStrategySOM_from_PYCLUSTERING(Strategy):
         Использовать C++ часть pyclustering (с откатом на Python).
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров, отображаемых в GUI."""
-        cls._addParam(
-            "rows",
-            "Строк в сетке нейронов",
-            StrategyParamType.UNumber,
-            """
-            Число строк сетки нейронов. Максимальное число кластеров
-            равно rows * cols. Для обычной кластеризации удобно rows = 1,
-            а число кластеров задавать через cols.
-            """,
-            1
-        )
+    params = {
+        'rows': StrategyParam('Строк в сетке нейронов', int, 1, description='Число строк сетки нейронов. Максимальное число кластеров равно rows * cols. Для обычной кластеризации удобно rows = 1, а число кластеров задавать через cols.', min=0, step=1, max=1000),
+        'cols': StrategyParam('Столбцов в сетке нейронов', int, 3, description='Число столбцов сетки нейронов. Максимальное число кластеров равно rows * cols.', min=0, step=1, max=1000),
+        'conn_type': StrategyParam('Тип соединения нейронов', str, 'grid_eight', description='Какие нейроны сетки считаются соседями: - grid_eight: 8 соседей (по сторонам и диагоналям) - grid_four: 4 соседа (только по сторонам) - honeycomb: 6 соседей (шестиугольная сетка) - func_neighbor: соседство по функции расстояния', choices=['grid_eight', 'grid_four', 'honeycomb', 'func_neighbor']),
+        'init_type': StrategyParam('Инициализация весов', str, 'uniform_grid', description='Начальное расположение весов нейронов: - uniform_grid: равномерная сетка в области данных (рекомендуется) - random: случайно в области [0, 1] - random_centroid: случайно около центра данных - random_surface: случайно в пределах области данных', choices=['uniform_grid', 'random', 'random_centroid', 'random_surface']),
+        'epochs': StrategyParam('Количество эпох', int, 100, description='Сколько раз сеть проходит по всем данным при обучении. Рекомендуется: 100.', min=0, step=1, max=1000),
+        'learn_rate': StrategyParam('Скорость обучения', float, 0.1, description='Начальная скорость обучения: насколько сильно веса нейрона-победителя сдвигаются к точке. Уменьшается с каждой эпохой.', min=0, step=0.01, max=100.0),
+        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
+        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
+    }
 
-        cls._addParam(
-            "cols",
-            "Столбцов в сетке нейронов",
-            StrategyParamType.UNumber,
-            """
-            Число столбцов сетки нейронов. Максимальное число кластеров
-            равно rows * cols.
-            """,
-            3
-        )
+    description = StrategyDescription(
+        name='SOM (PyClustering)', text_description='Самоорганизующаяся карта Кохонена из pyclustering',
+        features=strategy_features('som_pyc'),
+    )
 
-        cls._addParam(
-            "conn_type",
-            "Тип соединения нейронов",
-            StrategyParamType.Switch,
-            """
-            Какие нейроны сетки считаются соседями:
-
-            - grid_eight: 8 соседей (по сторонам и диагоналям)
-            - grid_four: 4 соседа (только по сторонам)
-            - honeycomb: 6 соседей (шестиугольная сетка)
-            - func_neighbor: соседство по функции расстояния
-            """,
-            "grid_eight",
-            switches=["grid_eight", "grid_four", "honeycomb", "func_neighbor"]
-        )
-
-        cls._addParam(
-            "init_type",
-            "Инициализация весов",
-            StrategyParamType.Switch,
-            """
-            Начальное расположение весов нейронов:
-
-            - uniform_grid: равномерная сетка в области данных (рекомендуется)
-            - random: случайно в области [0, 1]
-            - random_centroid: случайно около центра данных
-            - random_surface: случайно в пределах области данных
-            """,
-            "uniform_grid",
-            switches=["uniform_grid", "random", "random_centroid", "random_surface"]
-        )
-
-        cls._addParam(
-            "epochs",
-            "Количество эпох",
-            StrategyParamType.UNumber,
-            """
-            Сколько раз сеть проходит по всем данным при обучении.
-            Рекомендуется: 100.
-            """,
-            100
-        )
-
-        cls._addParam(
-            "learn_rate",
-            "Скорость обучения",
-            StrategyParamType.UFloating,
-            """
-            Начальная скорость обучения: насколько сильно веса
-            нейрона-победителя сдвигаются к точке. Уменьшается с каждой эпохой.
-            """,
-            0.1
-        )
-
-        cls._addParam(
-            "random_state",
-            "Состояние случайности",
-            StrategyParamType.UNumber,
-            """
-            Инициализация генератора случайных чисел для воспроизводимости результатов.
-            """,
-            42
-        )
-
-        cls._addParam(
-            "normalize",
-            "Нормализовать данные",
-            StrategyParamType.Bool,
-            """
-            Стандартизировать признаки перед кластеризацией.
-            Рекомендуется оставить включённым для признаков разного масштаба.
-            """,
-            True
-        )
-
-        cls._addParam(
-            "ccore",
-            "Использовать C++",
-            StrategyParamType.Bool,
-            """
-            Использовать C++ часть библиотеки pyclustering для ускорения.
-            Если она недоступна на текущей платформе, автоматически
-            используется реализация на Python.
-            """,
-            True
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения самоорганизующейся картой.
 
@@ -360,7 +256,7 @@ class ConcreteStrategySOM_from_PYCLUSTERING(Strategy):
         -----------
         pixels : ndarray
             Пиксели изображения в виде массива признаков.
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:
@@ -379,7 +275,7 @@ class ConcreteStrategySOM_from_PYCLUSTERING(Strategy):
 
         return _fit_predict(pixels_proc, params)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек самоорганизующейся картой.
 
@@ -387,7 +283,7 @@ class ConcreteStrategySOM_from_PYCLUSTERING(Strategy):
         -----------
         points : ndarray
             Точки данных в виде массива (n_samples, n_features).
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:

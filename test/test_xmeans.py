@@ -20,7 +20,7 @@ try:
     from src.algorithms.x_means import (
         ConcreteStrategyXMeans_from_PYCLUSTERING
     )
-    from src.algorithms.strategies import (
+    from util.strategy_manager import (
         Context,
         StrategiesManager
     )
@@ -95,7 +95,7 @@ def test_basic_2d_clustering():
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
     config = StrategiesManager.getStrategyRunConfigById("xmeans_pyc")
     strategy = ConcreteStrategyXMeans_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
     print(f"Количество точек: {len(X)}")
@@ -135,7 +135,7 @@ def test_parameter_sensitivity():
         config["criterion"] = criterion
         config["kmax"] = kmax
         strategy = ConcreteStrategyXMeans_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'criterion={criterion}, kmax={kmax}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -165,7 +165,7 @@ def test_different_datasets():
         X, _ = generate_test_data_2d(dataset_type, n_samples=300, **params)
         config = StrategiesManager.getStrategyRunConfigById("xmeans_pyc")
         strategy = ConcreteStrategyXMeans_from_PYCLUSTERING()
-        y_pred = strategy.clastering_points(X, config)
+        y_pred = strategy.clustering_points(X, config)
         n_found = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_found} кластеров)', fontsize=12, fontweight='bold')
@@ -188,7 +188,7 @@ def test_3d_clustering():
     X, y_true = generate_test_data_3d(n_samples=300, n_clusters=3)
     config = StrategiesManager.getStrategyRunConfigById("xmeans_pyc")
     strategy = ConcreteStrategyXMeans_from_PYCLUSTERING()
-    y_pred = strategy.clastering_points(X, config)
+    y_pred = strategy.clustering_points(X, config)
     n_clusters = len(np.unique(y_pred))
     print(f"Найдено кластеров: {n_clusters}")
     fig = plt.figure(figsize=(16, 6))
@@ -264,7 +264,7 @@ def test_auto_n_clusters():
         X, _ = make_blobs(n_samples=100 * n_true, n_features=2, centers=n_true,
                           cluster_std=0.6, center_box=(-15.0, 15.0), random_state=7)
         config = StrategiesManager.getStrategyRunConfigById("xmeans_pyc")
-        y_pred = ConcreteStrategyXMeans_from_PYCLUSTERING().clastering_points(X, config)
+        y_pred = ConcreteStrategyXMeans_from_PYCLUSTERING().clustering_points(X, config)
         n_found = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=20, edgecolors='k', linewidth=0.3)
         axes[i].set_title(f'Истинно: {n_true}, найдено: {n_found}', fontsize=12, fontweight='bold')

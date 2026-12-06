@@ -29,12 +29,8 @@ import numpy as np
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 _WARD_METRICS = {"euclidean", "l2"}
@@ -227,7 +223,7 @@ def _assign_remaining_by_centroids(
     return labels
 
 
-def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     """
     Запускает AgglomerativeClustering и возвращает метки.
 
@@ -235,7 +231,7 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     -----------
     features : ndarray, shape (n_samples, n_features)
         Подготовленные признаки.
-    params : StrategyRunConfig
+    params : dict
         Параметры стратегии (n_clusters, linkage, metric и др.).
 
     Returns:
@@ -260,12 +256,8 @@ def _fit_predict(features: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
     return model.fit_predict(features)
 
 
-@StrategiesManager.registerStrategy(
-    "agglomerative_sk",
-    "Agglomerative Clustering (SKLearn)",
-    "Иерархическая агломеративная кластеризация из sklearn"
-)
-class ConcreteStrategyAgglomerative_from_SKLEARN(Strategy):
+@StrategiesManager.register('agglomerative_sk')
+class AgglomerativeStrategy(Strategy):
     """
     Стратегия иерархической агломеративной кластеризации из sklearn.
 
@@ -301,108 +293,22 @@ class ConcreteStrategyAgglomerative_from_SKLEARN(Strategy):
         Стандартизировать признаки перед кластеризацией.
     """
 
-    @classmethod
-    def _setupParams(cls):
-        """Инициализация параметров, отображаемых в GUI."""
-        cls._addParam(
-            "n_clusters",
-            "Количество кластеров",
-            StrategyParamType.UNumber,
-            """
-            Желаемое количество кластеров.
-            Игнорируется, если задан distance_threshold больше 0.
-            Примеры: 2, 3, 4, 5...
-            """,
-            3
-        )
+    params = {
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Игнорируется, если задан distance_threshold больше 0. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'linkage': StrategyParam('Метод linkage', str, 'ward', description='Способ объединения кластеров в иерархии: - ward: минимизирует дисперсию (рекомендуется, только euclidean) - complete: максимальное расстояние между кластерами - average: среднее расстояние между кластерами - single: минимальное расстояние между кластерами', choices=['ward', 'complete', 'average', 'single']),
+        'metric': StrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчёта расстояния между объектами. Для linkage=ward автоматически используется euclidean. - euclidean: евклидово расстояние (рекомендуется) - manhattan: манхэттенское расстояние - cosine: косинусное расстояние - l1: то же, что manhattan - l2: то же, что euclidean - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'cosine', 'l1', 'l2', 'chebyshev']),
+        'compute_full_tree': StrategyParam('Строить полное дерево', str, 'auto', description='Останавливать ли построение дерева после получения n_clusters. - auto: полное дерево строится при небольшом числе кластеров - true: всегда строить полное дерево - false: останавливаться после получения n_clusters При использовании distance_threshold всегда строится полное дерево.', choices=['auto', 'true', 'false']),
+        'distance_threshold': StrategyParam('Порог расстояния', float, 0.0, description='Порог расстояния для остановки слияния кластеров. Если значение больше 0, параметр n_clusters игнорируется, а число кластеров определяется автоматически. 0 означает, что используется n_clusters.', min=0, step=0.01, max=100.0),
+        'compute_distances': StrategyParam('Вычислять расстояния', bool, False, description='Вычислять и сохранять расстояния между узлами дерева слияния. Нужно только для анализа дендрограммы, на метки кластеров не влияет.'),
+        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+    }
 
-        cls._addParam(
-            "linkage",
-            "Метод linkage",
-            StrategyParamType.Switch,
-            """
-            Способ объединения кластеров в иерархии:
+    description = StrategyDescription(
+        name='Agglomerative Clustering (SKLearn)', text_description='Иерархическая агломеративная кластеризация из sklearn',
+        features=strategy_features('agglomerative_sk'),
+    )
 
-            - ward: минимизирует дисперсию (рекомендуется, только euclidean)
-            - complete: максимальное расстояние между кластерами
-            - average: среднее расстояние между кластерами
-            - single: минимальное расстояние между кластерами
-            """,
-            "ward",
-            switches=["ward", "complete", "average", "single"]
-        )
-
-        cls._addParam(
-            "metric",
-            "Метрика расстояния",
-            StrategyParamType.Switch,
-            """
-            Метрика для расчёта расстояния между объектами.
-            Для linkage=ward автоматически используется euclidean.
-
-            - euclidean: евклидово расстояние (рекомендуется)
-            - manhattan: манхэттенское расстояние
-            - cosine: косинусное расстояние
-            - l1: то же, что manhattan
-            - l2: то же, что euclidean
-            - chebyshev: максимальная норма
-            """,
-            "euclidean",
-            switches=["euclidean", "manhattan", "cosine", "l1", "l2", "chebyshev"]
-        )
-
-        cls._addParam(
-            "compute_full_tree",
-            "Строить полное дерево",
-            StrategyParamType.Switch,
-            """
-            Останавливать ли построение дерева после получения n_clusters.
-
-            - auto: полное дерево строится при небольшом числе кластеров
-            - true: всегда строить полное дерево
-            - false: останавливаться после получения n_clusters
-            При использовании distance_threshold всегда строится полное дерево.
-            """,
-            "auto",
-            switches=["auto", "true", "false"]
-        )
-
-        cls._addParam(
-            "distance_threshold",
-            "Порог расстояния",
-            StrategyParamType.UFloating,
-            """
-            Порог расстояния для остановки слияния кластеров.
-            Если значение больше 0, параметр n_clusters игнорируется,
-            а число кластеров определяется автоматически.
-            0 означает, что используется n_clusters.
-            """,
-            0.0
-        )
-
-        cls._addParam(
-            "compute_distances",
-            "Вычислять расстояния",
-            StrategyParamType.Bool,
-            """
-            Вычислять и сохранять расстояния между узлами дерева слияния.
-            Нужно только для анализа дендрограммы, на метки кластеров не влияет.
-            """,
-            False
-        )
-
-        cls._addParam(
-            "normalize",
-            "Нормализовать данные",
-            StrategyParamType.Bool,
-            """
-            Стандартизировать признаки перед кластеризацией.
-            Рекомендуется оставить включённым для признаков разного масштаба.
-            """,
-            True
-        )
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом AgglomerativeClustering.
 
@@ -413,7 +319,7 @@ class ConcreteStrategyAgglomerative_from_SKLEARN(Strategy):
         -----------
         pixels : ndarray
             Пиксели изображения в виде массива признаков.
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:
@@ -432,7 +338,7 @@ class ConcreteStrategyAgglomerative_from_SKLEARN(Strategy):
 
         return _fit_predict(pixels_proc, params)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом AgglomerativeClustering.
 
@@ -440,7 +346,7 @@ class ConcreteStrategyAgglomerative_from_SKLEARN(Strategy):
         -----------
         points : ndarray
             Точки данных в виде массива (n_samples, n_features).
-        params : StrategyRunConfig
+        params : dict
             Параметры запуска стратегии.
 
         Returns:

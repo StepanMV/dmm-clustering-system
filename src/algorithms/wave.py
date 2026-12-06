@@ -11,12 +11,8 @@ from typing import Dict, List, Tuple
 import pywt
 from scipy import ndimage
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
 class WaveClustering:
@@ -269,50 +265,25 @@ class WaveClustering:
         return self.fit(X).labels_
 
 
-@StrategiesManager.registerStrategy(
-    "waveclustering",
-    "WaveClustering",
-    "Кластеризация на основе вейвлет-преобразования"
-)
-class ConcreteStrategyWaveClustering(Strategy):
+@StrategiesManager.register('waveclustering')
+class WaveStrategy(Strategy):
     """
     WaveClustering strategy
     """
 
-    @classmethod
-    def _setupParams(cls):
-        cls._addParam("n_grid", "Количество делений сетки", StrategyParamType.UNumber,
-                     """
-                     Количество делений каждого измерения на ячейки сетки.
-                     Большие значения дают более детальное разбиение, но требуют больше памяти.
-                     """,
-                     32)
+    params = {
+        'n_grid': StrategyParam('Количество делений сетки', int, 32, description='Количество делений каждого измерения на ячейки сетки. Большие значения дают более детальное разбиение, но требуют больше памяти.', min=0, step=1, max=1000),
+        'wavelet': StrategyParam('Тип вейвлета', str, 'haar', description='Тип вейвлет-функции для преобразования. haar - самый простой и быстрый db4 - Добеши 4-го порядка coif1 - Койфлет 1-го порядка', choices=['haar', 'db4', 'db2', 'db6', 'coif1']),
+        'n_levels': StrategyParam('Количество уровней', int, 2, description='Количество уровней вейвлет-разложения (масштабы кластеров). Большие значения дают более крупные кластеры.', min=0, step=1, max=1000),
+        'density_threshold': StrategyParam('Порог плотности', float, 0.1, description='Порог для определения плотных областей (доля от максимальной плотности). Значения от 0 до 1. Меньшие значения дают больше кластеров.', min=0, step=0.01, max=100.0),
+    }
 
-        cls._addParam("wavelet", "Тип вейвлета", StrategyParamType.Switch,
-                     """
-                     Тип вейвлет-функции для преобразования.
-                     haar - самый простой и быстрый
-                     db4 - Добеши 4-го порядка
-                     coif1 - Койфлет 1-го порядка
-                     """,
-                     "haar",
-                     switches=["haar", "db4", "db2", "db6", "coif1"])
+    description = StrategyDescription(
+        name='WaveClustering', text_description='Кластеризация на основе вейвлет-преобразования',
+        features=strategy_features('waveclustering'),
+    )
 
-        cls._addParam("n_levels", "Количество уровней", StrategyParamType.UNumber,
-                     """
-                     Количество уровней вейвлет-разложения (масштабы кластеров).
-                     Большие значения дают более крупные кластеры.
-                     """,
-                     2)
-
-        cls._addParam("density_threshold", "Порог плотности", StrategyParamType.UFloating,
-                     """
-                     Порог для определения плотных областей (доля от максимальной плотности).
-                     Значения от 0 до 1. Меньшие значения дают больше кластеров.
-                     """,
-                     0.1)
-
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом WaveClustering
 
@@ -320,7 +291,7 @@ class ConcreteStrategyWaveClustering(Strategy):
         -----------
         pixels : ndarray
             Массив пикселей (может быть в формате фреймворка)
-        params : StrategyRunConfig
+        params : dict
             Параметры алгоритма
 
         Returns:
@@ -343,7 +314,7 @@ class ConcreteStrategyWaveClustering(Strategy):
         )
         return model.fit_predict(pixels)
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация точек методом WaveClustering
 
@@ -351,7 +322,7 @@ class ConcreteStrategyWaveClustering(Strategy):
         -----------
         points : ndarray
             Массив точек (может быть в формате фреймворка)
-        params : StrategyRunConfig
+        params : dict
             Параметры алгоритма
 
         Returns:

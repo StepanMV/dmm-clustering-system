@@ -529,7 +529,7 @@ class ConcreteStrategyPreDeCon(Strategy):
         )
 
     @staticmethod
-    def _make_model(params: StrategyRunConfig) -> PreDeConClustering:
+    def _make_model(params: dict) -> PreDeConClustering:
         """
         Создаёт объект PreDeConClustering с параметрами из GUI.
 
@@ -552,7 +552,7 @@ class ConcreteStrategyPreDeCon(Strategy):
             n_jobs=int(params['n_jobs']),
         )
 
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         """
         Кластеризация изображения методом PreDeCon.
         Если количество пикселей превышает IMAGE_MAX_SAMPLES,

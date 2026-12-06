@@ -18,7 +18,7 @@ from sklearn.metrics import adjusted_rand_score
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.algorithms.strategies import Context, StrategiesManager
+from util.strategy_manager import Context, StrategiesManager
 from src.algorithms.denclue import ConcreteStrategyDENCLUE
 
 ALGORITHM_NAME = "DENCLUE"
@@ -49,7 +49,7 @@ def run_strategy(points, **overrides):
     config = StrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
     for name, value in overrides.items():
         config[name] = value
-    labels = ConcreteStrategyDENCLUE().clastering_points(points, config)
+    labels = ConcreteStrategyDENCLUE().clustering_points(points, config)
     assert labels.shape == (len(points),)
     assert np.issubdtype(labels.dtype, np.integer)
     clusters = len(set(labels) - {-1})
@@ -129,7 +129,7 @@ def test_strategy_integration():
     points, _ = generate_test_data_2d(n_samples=90)
     config = StrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
     strategy = ConcreteStrategyDENCLUE()
-    direct = strategy.clastering_points(points, config)
+    direct = strategy.clustering_points(points, config)
     contextual = Context(strategy).do_some_clustering_points(points.T, config)
     np.testing.assert_array_equal(direct, contextual)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))

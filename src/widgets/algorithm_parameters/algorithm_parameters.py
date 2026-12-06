@@ -1,0 +1,1 @@
+# should be a widget that recieves a strategy's parameters and description, creates an interface from {type}_parameter widgets and connects them to change the given object

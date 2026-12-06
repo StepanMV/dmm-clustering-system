@@ -10,56 +10,30 @@ CLIQUE (CLustering In QUEst) — density-based grid-алгоритм класт�
 import numpy as np
 from pyclustering.cluster.clique import clique
 
-from src.algorithms.strategies import (
-    Strategy,
-    StrategyParamType,
-    StrategyRunConfig,
-    StrategiesManager
-)
+from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.algorithms._features import strategy_features
 
 
-@StrategiesManager.registerStrategy(
-    "clique",
-    "CLIQUE",
-    "Grid-based density clustering (pyclustering)"
-)
-class ConcreteStrategyCLIQUE(Strategy):
+@StrategiesManager.register('clique')
+class CliqueStrategy(Strategy):
     """Метод кластеризации с использованием CLIQUE из pyclustering.
 
     CLIQUE разбивает пространство на grid-ячейки и объединяет плотные
     смежные ячейки в кластеры. Точки в разреженных ячейках помечаются как шум.
     """
 
-    @classmethod
-    def _setupParams(cls):
-        cls._addParam(
-            "amount_intervals",
-            "Количество интервалов",
-            StrategyParamType.UNumber,
-            """(Amount intervals) Количество интервалов в каждом измерении,
-            определяет количество блоков сетки CLIQUE.
-            Больше интервалов — мельче сетка, больше кластеров, меньше шума.""",
-            5
-        )
-        cls._addParam(
-            "density_threshold",
-            "Порог плотности",
-            StrategyParamType.UNumber,
-            """(Density threshold) Минимальное количество точек в блоке сетки,
-            чтобы точки не считались выбросами (шумом).
-            Больше порог — больше точек помечаются как шум.""",
-            10
-        )
-        cls._addParam(
-            "ccore",
-            "Использовать C++",
-            StrategyParamType.Bool,
-            """Если истинно, тогда используется C++ часть библиотеки для обработки.
-            Автоматически отключается, если C++ ядро недоступно.""",
-            True
-        )
+    params = {
+        'amount_intervals': StrategyParam('Количество интервалов', int, 5, description='(Amount intervals) Количество интервалов в каждом измерении, определяет количество блоков сетки CLIQUE. Больше интервалов — мельче сетка, больше кластеров, меньше шума.', min=0, step=1, max=1000),
+        'density_threshold': StrategyParam('Порог плотности', int, 10, description='(Density threshold) Минимальное количество точек в блоке сетки, чтобы точки не считались выбросами (шумом). Больше порог — больше точек помечаются как шум.', min=0, step=1, max=1000),
+        'ccore': StrategyParam('Использовать C++', bool, True, description='Если истинно, тогда используется C++ часть библиотеки для обработки. Автоматически отключается, если C++ ядро недоступно.'),
+    }
 
-    def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    description = StrategyDescription(
+        name='CLIQUE', text_description='Grid-based density clustering (pyclustering)',
+        features=strategy_features('clique'),
+    )
+
+    def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
         pixels = np.asarray(pixels, dtype=np.float64)
 
         if pixels.shape[0] < pixels.shape[1] and pixels.shape[0] <= 10:
@@ -78,7 +52,7 @@ class ConcreteStrategyCLIQUE(Strategy):
             len(pixels)
         )
 
-    def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
+    def cluster_points(self, points: np.ndarray, params: dict) -> np.ndarray:
         points = np.asarray(points, dtype=np.float64)
 
         if points.shape[0] < points.shape[1] and points.shape[0] <= 10:
