@@ -78,6 +78,22 @@ class AlgorithmSelectionTests(unittest.TestCase):
         config.parameters['n_clusters'] = 1
         self.assertEqual(dialog.selected_config().parameters['n_clusters'], 7)
 
+    def test_configuration_names(self):
+        base = StrategiesManager.get_description('kmeans_sk').name
+        self.dialog.close()
+        self.dialog = AlgorithmSelection(existing_names={base, f'{base}-1'})
+        self.dialog.show()
+        self.app.processEvents()
+        self.select('kmeans_sk')
+        edit = self.dialog.parameter_editor.name_edit
+        self.assertEqual(edit.text(), f'{base}-2')
+        edit.setText('My experiment')
+        self.select('dbscan_sk')
+        self.select('kmeans_sk')
+        self.assertEqual(edit.text(), 'My experiment')
+        self.dialog.accept()
+        self.assertEqual(self.dialog.selected_config().name, 'My experiment')
+
     def test_filter_hides_selection_and_cancel_returns_none(self):
         self.select('kmeans_sk')
         self.dialog.search.setText('no matching algorithm')

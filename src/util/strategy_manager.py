@@ -45,6 +45,7 @@ class StrategyDescription:
 class StrategyConfig:
     strategy_id: str
     parameters: dict[str, Any]
+    name: str = ""
 
 
 class Strategy(ABC):
