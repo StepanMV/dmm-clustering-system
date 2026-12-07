@@ -15,8 +15,8 @@ class SklearnBirchStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров после заключительного этапа кластеризации, на котором подкластеры из листьев рассматриваются как новые образцы', min=0, step=1, max=1000),
-        'branching_factor': StrategyParam('Коэффициент ветвления', int, 50, description='(Branching factor) Максимальное число CF подкластеров в каждом узле', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров после заключительного этапа кластеризации, на котором подкластеры из листьев рассматриваются как новые образцы', min=0, step=1, max=100),
+        'branching_factor': StrategyParam('Коэффициент ветвления', int, 50, description='(Branching factor) Максимальное число CF подкластеров в каждом узле', min=0, step=1, max=100),
         'threshold': StrategyParam('Пороговая величина', float, 0.5, description='(Threshold) Радиус подкластера, полученного путем слияния новой выборки и ближайшего подкластера, должен быть меньше порогового значения', min=0, step=0.01, max=100.0),
         'compute_labels': StrategyParam('Вычисление меток', bool, True, description='(Compute labels) Следует ли вычислять метки для каждого соответствия или нет'),
         'copy': StrategyParam('Copy data', bool, True, description='(Copy data) Следует ли делать копию предоставленных данных или нет'),
@@ -65,9 +65,9 @@ class PyclusteringBirchStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров после заключительного этапа кластеризации, на котором подкластеры из листьев рассматриваются как новые образцы', min=0, step=1, max=1000),
-        'branching_factor': StrategyParam('Коэффициент ветвления', int, 50, description='(Branching factor) Максимальное число CF подкластеров в каждом узле', min=0, step=1, max=1000),
-        'max_node_entries': StrategyParam('Максимальное количество записей в узлах', int, 200, description='(Maximum number of node entries) Максимальное количество записей, которые могут содержаться в каждом конечном узле CF-дерева', min=0, step=1, max=2000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров после заключительного этапа кластеризации, на котором подкластеры из листьев рассматриваются как новые образцы', min=0, step=1, max=100),
+        'branching_factor': StrategyParam('Коэффициент ветвления', int, 50, description='(Branching factor) Максимальное число CF подкластеров в каждом узле', min=0, step=1, max=100),
+        'max_node_entries': StrategyParam('Максимальное количество записей в узлах', int, 200, description='(Maximum number of node entries) Максимальное количество записей, которые могут содержаться в каждом конечном узле CF-дерева', min=0, step=1, max=100),
         'diameter': StrategyParam('Диаметр CF-записи', float, 0.5, description='(CF-entry diameter) Диаметр CF-записи, который используется для конструирования CF-дерева', min=0, step=0.01, max=100.0),
         'type_measurement': StrategyParam('Тип измерения', str, 'Euclidean', description='(Type measurement) Тип измерения, используемого для расчета показателей расстояния', choices=['Euclidean', 'Manhattan', 'Inter', 'Intra', 'Increase']),
         'entry_size_limit': StrategyParam('Предельный размер записей', int, 500, description='(Entry size limit) Максимальное количество записей, которое может быть сохранено в CF-дереве, если оно превышено', min=0, step=1, max=5000),

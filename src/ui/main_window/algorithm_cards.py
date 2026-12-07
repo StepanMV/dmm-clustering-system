@@ -1,57 +1,20 @@
 """Responsive, vertically scrolling cards for saved algorithm configurations."""
 from PySide6.QtCore import QEvent, Qt, Signal
 from PySide6.QtWidgets import (
-    QFrame, QGridLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
     QVBoxLayout, QWidget,
 )
 
 from src.util.strategy_manager import StrategiesManager
-
-
-class AlgorithmConfigCard(QFrame):
-    """Read-only summary of a saved configuration."""
-
-    def __init__(self, config, parent=None):
-        super().__init__(parent)
-        self.config_id = config.id
-        self.setObjectName('algorithmConfigCard')
-        self.setFrameShape(QFrame.Shape.StyledPanel)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        layout = QVBoxLayout(self)
-        name = QLabel(config.name)
-        name.setObjectName('configName')
-        name.setTextFormat(Qt.TextFormat.PlainText)
-        name.setWordWrap(True)
-        font = name.font()
-        font.setBold(True)
-        font.setPointSize(font.pointSize() + 2)
-        name.setFont(font)
-        name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        layout.addWidget(name)
-        try:
-            algorithm_name = StrategiesManager.get_description(config.definition_id).name
-        except KeyError:
-            algorithm_name = f'{config.definition_id} (unavailable)'
-        algorithm = QLabel(algorithm_name)
-        algorithm.setObjectName('algorithmName')
-        algorithm.setWordWrap(True)
-        algorithm.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        layout.addWidget(algorithm)
-        for key, value in config.parameters.items():
-            text = f'{key}: {value}'
-            label = QLabel(text)
-            label.setTextFormat(Qt.TextFormat.PlainText)
-            label.setWordWrap(True)
-            label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-            label.setToolTip(text)
-            layout.addWidget(label)
-        layout.addStretch()
-
+from src.widgets.config_card.config_card import ConfigCard
 
 class AlgorithmCards(QWidget):
     """Reflow cards into as many equally sized columns as fit the viewport."""
 
     addRequested = Signal()
+    editRequested = Signal(str)
+    deleteRequested = Signal(str)
+    enabledChangeRequested = Signal(str, bool)
     MIN_CARD_WIDTH = 220
     SPACING = 12
     MARGIN = 12
@@ -89,7 +52,17 @@ class AlgorithmCards(QWidget):
             self.grid.removeWidget(card)
             card.hide()
             card.deleteLater()
-        self.cards = [AlgorithmConfigCard(config, self.contents) for config in configs]
+        self.cards = []
+        for config in configs:
+            try:
+                name = StrategiesManager.get_description(config.definition_id).name
+            except KeyError:
+                name = f'{config.definition_id} (unavailable)'
+            self.cards.append(ConfigCard(config, name, self.contents))
+        for card in self.cards:
+            card.editRequested.connect(self.editRequested.emit)
+            card.deleteRequested.connect(self.deleteRequested.emit)
+            card.enabledChangeRequested.connect(self.enabledChangeRequested.emit)
         self._reflow(force=True)
 
     def eventFilter(self, watched, event):

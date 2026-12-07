@@ -13,8 +13,8 @@ class CureStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество выделенных кластеров', int, 50, description='(Number of allocated clusters) Количество кластеров для выделения', min=0, step=1, max=1000),
-        'number_represent_points': StrategyParam('Количество репрезентативных точек', int, 5, description='(Number of representative points) Количество репрезентативных точек для каждого кластера', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество выделенных кластеров', int, 50, description='(Number of allocated clusters) Количество кластеров для выделения', min=0, step=1, max=100),
+        'number_represent_points': StrategyParam('Количество репрезентативных точек', int, 5, description='(Number of representative points) Количество репрезентативных точек для каждого кластера', min=0, step=1, max=100),
         'compression': StrategyParam('Сжатие', float, 0.5, description='(Compression) Коэффициент определяет уровень уменьшения количества точек представления по отношению к среднему значению вновь созданного кластера после объединения на каждом шаге. Обычно находится в диапазоне от 0 до 1', step=0.01, max=1),
         'ccore': StrategyParam('Использовать C++', bool, True, description='Если истинно, тогда используется C++ часть библиотеки для обработки'),
     }

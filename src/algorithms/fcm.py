@@ -40,10 +40,10 @@ class PyclusteringFcmStrategy(Strategy):
     """Стратегия кластеризации методом FCM из pyclustering."""
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='От 1 до количества различных объектов в данных.', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='От 1 до количества различных объектов в данных.', min=0, step=1, max=100),
         'm': StrategyParam('Фаззи-фактор', float, 2.0, description='Степень нечёткости кластеров; строго больше 1.', min=0, step=0.01, max=100.0),
         'tolerance': StrategyParam('Допуск перемещения центров', float, 0.001, description='Порог максимального квадрата смещения центра; строго больше 0.', min=0, step=0.0001, max=100.0),
-        'itermax': StrategyParam('Максимальное число итераций', int, 200, description='Положительное ограничение числа итераций FCM.', min=0, step=1, max=2000),
+        'itermax': StrategyParam('Максимальное число итераций', int, 200, description='Положительное ограничение числа итераций FCM.', min=0, step=1, max=100),
         'init': StrategyParam('Инициализация центров', str, 'kmeans++', description='kmeans++ или случайный выбор различных объектов.', choices=['kmeans++', 'random']),
         'random_state': StrategyParam('Состояние случайности', int, 42, description='Seed начальных центров: целое число от 0 до 4294967295.', min=0, step=1, max=4294967295),
         'normalize': StrategyParam('Нормализовать данные', bool, False, description='StandardScaler: нулевое среднее и единичная дисперсия признаков.'),

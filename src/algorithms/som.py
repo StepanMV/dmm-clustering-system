@@ -228,11 +228,11 @@ class SomStrategy(Strategy):
     """
 
     params = {
-        'rows': StrategyParam('Строк в сетке нейронов', int, 1, description='Число строк сетки нейронов. Максимальное число кластеров равно rows * cols. Для обычной кластеризации удобно rows = 1, а число кластеров задавать через cols.', min=0, step=1, max=1000),
-        'cols': StrategyParam('Столбцов в сетке нейронов', int, 3, description='Число столбцов сетки нейронов. Максимальное число кластеров равно rows * cols.', min=0, step=1, max=1000),
+        'rows': StrategyParam('Строк в сетке нейронов', int, 1, description='Число строк сетки нейронов. Максимальное число кластеров равно rows * cols. Для обычной кластеризации удобно rows = 1, а число кластеров задавать через cols.', min=0, step=1, max=100),
+        'cols': StrategyParam('Столбцов в сетке нейронов', int, 3, description='Число столбцов сетки нейронов. Максимальное число кластеров равно rows * cols.', min=0, step=1, max=100),
         'conn_type': StrategyParam('Тип соединения нейронов', str, 'grid_eight', description='Какие нейроны сетки считаются соседями: - grid_eight: 8 соседей (по сторонам и диагоналям) - grid_four: 4 соседа (только по сторонам) - honeycomb: 6 соседей (шестиугольная сетка) - func_neighbor: соседство по функции расстояния', choices=['grid_eight', 'grid_four', 'honeycomb', 'func_neighbor']),
         'init_type': StrategyParam('Инициализация весов', str, 'uniform_grid', description='Начальное расположение весов нейронов: - uniform_grid: равномерная сетка в области данных (рекомендуется) - random: случайно в области [0, 1] - random_centroid: случайно около центра данных - random_surface: случайно в пределах области данных', choices=['uniform_grid', 'random', 'random_centroid', 'random_surface']),
-        'epochs': StrategyParam('Количество эпох', int, 100, description='Сколько раз сеть проходит по всем данным при обучении. Рекомендуется: 100.', min=0, step=1, max=1000),
+        'epochs': StrategyParam('Количество эпох', int, 100, description='Сколько раз сеть проходит по всем данным при обучении. Рекомендуется: 100.', min=0, step=1, max=100),
         'learn_rate': StrategyParam('Скорость обучения', float, 0.1, description='Начальная скорость обучения: насколько сильно веса нейрона-победителя сдвигаются к точке. Уменьшается с каждой эпохой.', min=0, step=0.01, max=100.0),
         'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
         'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),

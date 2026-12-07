@@ -25,16 +25,16 @@ class MiniBatchKMeansStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров для MiniBatchKMeans. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров для MiniBatchKMeans. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
         'init': StrategyParam('Метод инициализации', str, 'k-means++', description='Метод инициализации центроидов: - k-means++: умная инициализация (рекомендуется) - random: случайная инициализация', choices=['k-means++', 'random']),
-        'max_iter': StrategyParam('Максимум итераций', int, 100, description='Максимальное количество итераций алгоритма MiniBatchKMeans. Рекомендуется: 100-300.', min=0, step=1, max=1000),
-        'batch_size': StrategyParam('Размер батча', int, 100, description='Размер мини-батча для обработки данных. Большие значения дают более точные результаты, но медленнее. Рекомендуется: 100-1000.', min=0, step=1, max=1000),
+        'max_iter': StrategyParam('Максимум итераций', int, 100, description='Максимальное количество итераций алгоритма MiniBatchKMeans. Рекомендуется: 100-300.', min=0, step=1, max=100),
+        'batch_size': StrategyParam('Размер батча', int, 100, description='Размер мини-батча для обработки данных. Большие значения дают более точные результаты, но медленнее. Рекомендуется: 100-1000.', min=0, step=1, max=100),
         'verbose': StrategyParam('Подробный вывод', bool, False, description='Включить/выключить подробный вывод процесса кластеризации.'),
         'compute_labels': StrategyParam('Вычислять метки', bool, True, description='Вычислять метки для всех точек после обучения. Если False, метки будут вычисляться только при необходимости.'),
         'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
         'reassignment_ratio': StrategyParam('Коэффициент перераспределения', float, 0.01, description='Коэффициент перераспределения центроидов. Контролирует частоту перераспределения центров кластеров. Рекомендуется: 0.01-0.1.', min=0, step=0.01, max=1),
         'use_pca': StrategyParam('Использовать PCA', bool, True, description='Включить/выключить PCA декомпозицию перед кластеризацией. Если False, используется только стандартизация данных.'),
-        'n_components': StrategyParam('Количество компонент PCA', int, 0, description='Количество главных компонент для PCA декомпозиции. Если 0, используется автоматический выбор (min(n_samples, n_features)). Рекомендуется: 2-3 для визуализации, больше для сохранения информации.', min=0, step=1, max=1000),
+        'n_components': StrategyParam('Количество компонент PCA', int, 0, description='Количество главных компонент для PCA декомпозиции. Если 0, используется автоматический выбор (min(n_samples, n_features)). Рекомендуется: 2-3 для визуализации, больше для сохранения информации.', min=0, step=1, max=100),
     }
 
     description = StrategyDescription(

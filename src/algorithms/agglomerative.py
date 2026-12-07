@@ -294,7 +294,7 @@ class AgglomerativeStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Игнорируется, если задан distance_threshold больше 0. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Игнорируется, если задан distance_threshold больше 0. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
         'linkage': StrategyParam('Метод linkage', str, 'ward', description='Способ объединения кластеров в иерархии: - ward: минимизирует дисперсию (рекомендуется, только euclidean) - complete: максимальное расстояние между кластерами - average: среднее расстояние между кластерами - single: минимальное расстояние между кластерами', choices=['ward', 'complete', 'average', 'single']),
         'metric': StrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчёта расстояния между объектами. Для linkage=ward автоматически используется euclidean. - euclidean: евклидово расстояние (рекомендуется) - manhattan: манхэттенское расстояние - cosine: косинусное расстояние - l1: то же, что manhattan - l2: то же, что euclidean - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'cosine', 'l1', 'l2', 'chebyshev']),
         'compute_full_tree': StrategyParam('Строить полное дерево', str, 'auto', description='Останавливать ли построение дерева после получения n_clusters. - auto: полное дерево строится при небольшом числе кластеров - true: всегда строить полное дерево - false: останавливаться после получения n_clusters При использовании distance_threshold всегда строится полное дерево.', choices=['auto', 'true', 'false']),

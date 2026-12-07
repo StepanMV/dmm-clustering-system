@@ -23,7 +23,7 @@ class ConfigManagerTests(unittest.TestCase):
             path = Path(directory) / 'configs.json'
             manager.save(path)
             document = json.loads(path.read_text(encoding='utf-8'))
-            self.assertEqual(document['version'], 1)
+            self.assertEqual(document['version'], 2)
             loaded = ConfigManager.load(path)
             self.assertEqual(loaded.get(first.id).parameters['nested'], [{'$float': 'literal', '$dict': [1]}])
             self.assertEqual(loaded.get(first.id).parameters['lower'], -math.inf)
@@ -45,13 +45,24 @@ class ConfigManagerTests(unittest.TestCase):
             manager.add(SavedConfig('algorithm', 'test', 'bad', {'value': math.nan}))
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'configs.json'
-            path.write_text('{"version": 2, "configs": []}', encoding='utf-8')
+            path.write_text('{"version": 999, "configs": []}', encoding='utf-8')
             with self.assertRaises(ValueError):
                 ConfigManager.load(path)
-            self.assertEqual(json.loads(path.read_text())['version'], 2)
+            self.assertEqual(json.loads(path.read_text())['version'], 999)
             path.write_text('{"version": 1, "configs": [', encoding='utf-8')
             with self.assertRaises(ValueError):
                 ConfigManager.load(path)
+
+    def test_version_one_migrates_enabled_by_default(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'configs.json'
+            path.write_text(json.dumps({'version': 1, 'configs': [{
+                'id': 'old', 'kind': 'algorithm', 'definition_id': 'x',
+                'name': 'Old', 'parameters': {}}]}), encoding='utf-8')
+            manager = ConfigManager.load(path)
+            self.assertTrue(manager.get('old').enabled)
+            manager.save(path)
+            self.assertTrue(ConfigManager.load(path).get('old').enabled)
 
     def test_duplicate_ids_rejected(self):
         manager = ConfigManager()

@@ -141,7 +141,7 @@ class AlgorithmSelection(QDialog):
     switching between rows, and confirmation returns an independent snapshot.
     """
 
-    def __init__(self, parent=None, *, existing_names=()):
+    def __init__(self, parent=None, *, existing_names=(), initial_config=None):
         super().__init__(parent)
         self._existing_names = set(existing_names)
         ui_file = QFile(str(Path(__file__).with_suffix('.ui')))
@@ -196,6 +196,18 @@ class AlgorithmSelection(QDialog):
         self.confirm_button.clicked.connect(self.accept)
         self.cancel_button.clicked.connect(self.reject)
         self._update_count()
+        if initial_config is not None:
+            self._configs[initial_config.strategy_id] = deepcopy(initial_config)
+            for row in range(self.proxy_model.rowCount()):
+                index = self.proxy_model.index(row, 0)
+                if index.data(_ID_ROLE) == initial_config.strategy_id:
+                    self.table.setCurrentIndex(index)
+                    self.table.selectRow(row)
+                    break
+            else:
+                raise ValueError(f'Algorithm unavailable: {initial_config.strategy_id}')
+            self.table.setEnabled(False)
+            self.search.setEnabled(False)
 
     def _selection_changed(self, current, _previous):
         if not current.isValid():

@@ -10,10 +10,10 @@ from src.algorithms._features import strategy_features
 class SklearnSpectralClusteringStrategy(Strategy):
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Количество кластеров для выделения.', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Количество кластеров для выделения.', min=0, step=1, max=100),
         'affinity': StrategyParam('Функция сходства', str, 'rbf', description='Функция сходства: rbf, nearest_neighbors, precomputed, precomputed_nearest_neighbors.', choices=['rbf', 'nearest_neighbors', 'precomputed', 'precomputed_nearest_neighbors']),
-        'gamma': StrategyParam('Параметр ядра RBF', int, 1.0, description="Параметр gamma для ядра RBF. Используется, если affinity='rbf'.", min=0, step=1, max=1000),
-        'n_neighbors': StrategyParam('Количество соседей', int, 10, description="Количество соседей для affinity='nearest_neighbors'.", min=0, step=1, max=1000),
+        'gamma': StrategyParam('Параметр ядра RBF', int, 1.0, description="Параметр gamma для ядра RBF. Используется, если affinity='rbf'.", min=0, step=1, max=100),
+        'n_neighbors': StrategyParam('Количество соседей', int, 10, description="Количество соседей для affinity='nearest_neighbors'.", min=0, step=1, max=100),
         'eigen_solver': StrategyParam('Решатель собственных значений', str, 'arpack', description='Решатель собственных значений: arpack, lobpcg, amg.', choices=['arpack', 'lobpcg', 'amg', None]),
         'random_state': StrategyParam('Состояние случайности', int, 0, description='Инициализация генератора случайных чисел.', min=0, step=1, max=4294967295),
     }

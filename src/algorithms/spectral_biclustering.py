@@ -9,12 +9,12 @@ from src.algorithms._features import strategy_features
 class SklearnSpectralBiclusteringStrategy(Strategy):
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Количество кластеров для выделения.', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Количество кластеров для выделения.', min=0, step=1, max=100),
         'method': StrategyParam('Метод', str, 'bistochastic', description='Метод выбора: scale, log, logit.', choices=['scale', 'log', 'logit', 'bistochastic']),
-        'n_components': StrategyParam('Количество компонент', int, 6, description='Количество компонент для анализа.', min=0, step=1, max=1000),
-        'n_best': StrategyParam('Количество лучших компонент', int, 3, description='Количество лучших компонент для возврата.', min=0, step=1, max=1000),
+        'n_components': StrategyParam('Количество компонент', int, 6, description='Количество компонент для анализа.', min=0, step=1, max=100),
+        'n_best': StrategyParam('Количество лучших компонент', int, 3, description='Количество лучших компонент для возврата.', min=0, step=1, max=100),
         'svd_method': StrategyParam('Метод SVD', str, 'randomized', description='Метод SVD: randomized, arpack.', choices=['randomized', 'arpack']),
-        'n_svd_vecs': StrategyParam('Количество векторов SVD', int, 0, description='Максимальное число векторов для вычисления SVD.', min=0, step=1, max=1000),
+        'n_svd_vecs': StrategyParam('Количество векторов SVD', int, 0, description='Максимальное число векторов для вычисления SVD.', min=0, step=1, max=100),
         'mini_batch': StrategyParam('Мини-пакетный режим', bool, False, description='Использовать мини-пакетный режим для ускорения вычислений.'),
         'init': StrategyParam('Метод инициализации', str, 'k-means++', description='Метод инициализации: k-means++, random.', choices=['k-means++', 'random']),
         'random_state': StrategyParam('Состояние случайности', int, 0, description='Инициализация генератора случайных чисел.', min=0, step=1, max=4294967295),

@@ -264,11 +264,11 @@ class VpTreeStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров для разбиения. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров для разбиения. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
         'divergence': StrategyParam('Тип метрики расстояния', str, 'euclidean', description='Выбор метрики/дивергенции для измерения расстояния: - euclidean: евклидова дивергенция (РЕКОМЕНДУЕТСЯ) - hellinger: дивергенция Хеллингера (для вероятностей) - bhattacharyya: дивергенция Бхаттачарьи (статистическое расстояние) - manhattan: манхэттенское расстояние - chebyshev: максимальная норма - cosine: косинусное расстояние', choices=['euclidean', 'hellinger', 'bhattacharyya', 'manhattan', 'chebyshev', 'cosine']),
         'linkage_method': StrategyParam('Метод связывания', str, 'ward', description='Метод для связывания кластеров в иерархии: - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ) - complete: максимальное расстояние между кластерами - average: среднее расстояние между кластерами - single: минимальное расстояние между кластерами', choices=['ward', 'complete', 'average', 'single']),
         'normalize': StrategyParam('Нормализация данных', bool, True, description='Нормализировать входные данные перед кластеризацией.'),
-        'max_depth': StrategyParam('Максимальная глубина VP-tree', int, 10, description='Максимальная глубина дерева VP-tree.', min=0, step=1, max=1000),
+        'max_depth': StrategyParam('Максимальная глубина VP-tree', int, 10, description='Максимальная глубина дерева VP-tree.', min=0, step=1, max=100),
     }
 
     description = StrategyDescription(

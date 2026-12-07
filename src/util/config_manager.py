@@ -25,6 +25,7 @@ class SavedConfig:
     name: str
     parameters: dict[str, Any]
     id: str = field(default_factory=lambda: str(uuid4()))
+    enabled: bool = True
 
     def to_strategy(self) -> StrategyConfig:
         """Return an independent executable algorithm configuration."""
@@ -78,13 +79,17 @@ def _decode(value):
 
 class ConfigManager:
     """Manage independent named records; changes persist only when saved."""
-    VERSION = 1
+    VERSION = 2
 
     def __init__(self):
         self._configs: dict[str, SavedConfig] = {}
 
     def list(self, kind: str | None = None) -> list[SavedConfig]:
         return deepcopy([c for c in self._configs.values() if kind is None or c.kind == kind])
+
+    def enabled(self, kind: str | None = None) -> list[SavedConfig]:
+        """Return enabled records for a future execution run."""
+        return [config for config in self.list(kind) if config.enabled]
 
     def get(self, config_id: str) -> SavedConfig:
         return deepcopy(self._configs[config_id])
@@ -119,6 +124,8 @@ class ConfigManager:
             value = getattr(config, attribute)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f'{attribute} must be a non-empty string')
+        if type(config.enabled) is not bool:
+            raise ValueError('enabled must be a boolean')
         if not isinstance(config.parameters, dict):
             raise ValueError('parameters must be a dictionary')
         _encode(config.parameters)
@@ -129,7 +136,7 @@ class ConfigManager:
         for config in self._configs.values():
             self._validate(config)
             records.append({'id': config.id, 'kind': config.kind, 'definition_id': config.definition_id,
-                            'name': config.name, 'parameters': _encode(config.parameters)})
+                            'name': config.name, 'parameters': _encode(config.parameters), 'enabled': config.enabled})
         data = json.dumps({'version': self.VERSION, 'configs': records}, indent=2,
                           ensure_ascii=False, allow_nan=False) + '\n'
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -152,14 +159,18 @@ class ConfigManager:
             data = json.load(file, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f'Invalid JSON number: {value}')))
         if not isinstance(data, dict) or set(data) != {'version', 'configs'}:
             raise ValueError('Invalid configuration file')
-        if type(data['version']) is not int or data['version'] != cls.VERSION:
+        if type(data['version']) is not int or data['version'] not in (1, cls.VERSION):
             raise ValueError(f"Unsupported configuration version: {data['version']!r}")
         if not isinstance(data['configs'], list):
             raise ValueError('configs must be a list')
         manager = cls()
         for record in data['configs']:
-            if not isinstance(record, dict) or set(record) != {'id', 'kind', 'definition_id', 'name', 'parameters'}:
+            keys = {'id', 'kind', 'definition_id', 'name', 'parameters'}
+            if data['version'] == cls.VERSION:
+                keys.add('enabled')
+            if not isinstance(record, dict) or set(record) != keys:
                 raise ValueError('Invalid configuration record')
             manager.add(SavedConfig(id=record['id'], kind=record['kind'], definition_id=record['definition_id'],
-                                    name=record['name'], parameters=_decode(record['parameters'])))
+                                    name=record['name'], parameters=_decode(record['parameters']),
+                                    enabled=record.get('enabled', True)))
         return manager
