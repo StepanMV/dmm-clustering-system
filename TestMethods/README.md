@@ -49,6 +49,7 @@ DMM_ClusteringSystem/
 │   ├── test_proclus.py               # Тест PROCLUS
 │   ├── test_proclus_regression.py    # Регрессионные тесты PROCLUS
 │   ├── test_predecon.py              # Тест PreDeCon
+│   ├── test_robust_single_linkage.py # Тест Robust Single-Linkage
 │   ├── test_template.py              # Шаблон для новых тестов
 │   │
 │   └── Images/                       # Директория для результатов
