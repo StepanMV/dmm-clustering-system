@@ -23,8 +23,8 @@ class CliqueStrategy(Strategy):
     """
 
     params = {
-        'amount_intervals': StrategyParam('Количество интервалов', int, 5, description='(Amount intervals) Количество интервалов в каждом измерении, определяет количество блоков сетки CLIQUE. Больше интервалов — мельче сетка, больше кластеров, меньше шума.', min=0, step=1, max=1000),
-        'density_threshold': StrategyParam('Порог плотности', int, 10, description='(Density threshold) Минимальное количество точек в блоке сетки, чтобы точки не считались выбросами (шумом). Больше порог — больше точек помечаются как шум.', min=0, step=1, max=1000),
+        'amount_intervals': StrategyParam('Количество интервалов', int, 5, description='(Amount intervals) Количество интервалов в каждом измерении, определяет количество блоков сетки CLIQUE. Больше интервалов — мельче сетка, больше кластеров, меньше шума.', min=0, step=1, max=100),
+        'density_threshold': StrategyParam('Порог плотности', int, 10, description='(Density threshold) Минимальное количество точек в блоке сетки, чтобы точки не считались выбросами (шумом). Больше порог — больше точек помечаются как шум.', min=0, step=1, max=100),
         'ccore': StrategyParam('Использовать C++', bool, True, description='Если истинно, тогда используется C++ часть библиотеки для обработки. Автоматически отключается, если C++ ядро недоступно.'),
     }
 

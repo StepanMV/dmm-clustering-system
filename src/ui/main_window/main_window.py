@@ -1,5 +1,6 @@
 """Main window integration for saved algorithm configurations."""
 from pathlib import Path
+from copy import deepcopy
 
 from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
@@ -7,6 +8,7 @@ from PySide6.QtWidgets import QDialog, QMainWindow, QMessageBox, QScrollArea, QW
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection
 from src.ui.main_window.algorithm_cards import AlgorithmCards
+from src.util.strategy_manager import StrategiesManager
 
 
 class MainWindow(QMainWindow):
@@ -34,6 +36,56 @@ class MainWindow(QMainWindow):
         placeholder.hide()
         placeholder.deleteLater()
         self.algorithm_cards.addRequested.connect(self.add_algorithm)
+        self.algorithm_cards.editRequested.connect(self.edit_algorithm)
+        self.algorithm_cards.deleteRequested.connect(self.delete_algorithm)
+        self.algorithm_cards.enabledChangeRequested.connect(self.set_algorithm_enabled)
+        self.refresh_algorithms()
+
+    def set_algorithm_enabled(self, config_id, enabled):
+        original = self.manager.get(config_id)
+        updated = deepcopy(original)
+        updated.enabled = enabled
+        try:
+            self.manager.update(updated)
+            self.manager.save(self.config_path)
+        except (OSError, ValueError) as error:
+            self.manager.update(original)
+            QMessageBox.critical(self, 'Cannot save configuration', str(error))
+            return
+        self.refresh_algorithms()
+
+    def edit_algorithm(self, config_id):
+        original = self.manager.get(config_id)
+        if original.definition_id not in StrategiesManager.available():
+            QMessageBox.warning(self, 'Algorithm unavailable',
+                                'This configuration cannot be edited until its algorithm is available.')
+            return
+        dialog = AlgorithmSelection(self, existing_names=self.manager.names('algorithm'),
+                                    initial_config=original.to_strategy())
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        edited = dialog.selected_config()
+        updated = deepcopy(original)
+        updated.name = edited.name
+        updated.parameters = deepcopy(edited.parameters)
+        try:
+            self.manager.update(updated)
+            self.manager.save(self.config_path)
+        except (OSError, ValueError) as error:
+            self.manager.update(original)
+            QMessageBox.critical(self, 'Cannot save configuration', str(error))
+            return
+        self.refresh_algorithms()
+
+    def delete_algorithm(self, config_id):
+        original = self.manager.get(config_id)
+        self.manager.remove(config_id)
+        try:
+            self.manager.save(self.config_path)
+        except (OSError, ValueError) as error:
+            self.manager.add(original)
+            QMessageBox.critical(self, 'Cannot delete configuration', str(error))
+            return
         self.refresh_algorithms()
 
     def refresh_algorithms(self):

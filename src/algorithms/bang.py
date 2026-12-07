@@ -9,7 +9,7 @@ from src.algorithms._labels import clusters_to_labels
 @StrategiesManager.register('bang')
 class BangStrategy(Strategy):
     params = {
-        'levels': StrategyParam('Количество уровней', int, 15, description='Количество уровней в иерархии BANG.', min=0, step=1, max=1000),
+        'levels': StrategyParam('Количество уровней', int, 15, description='Количество уровней в иерархии BANG.', min=0, step=1, max=100),
     }
 
     description = StrategyDescription(

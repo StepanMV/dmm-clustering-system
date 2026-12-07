@@ -94,6 +94,18 @@ class AlgorithmSelectionTests(unittest.TestCase):
         self.dialog.accept()
         self.assertEqual(self.dialog.selected_config().name, 'My experiment')
 
+    def test_edit_existing_configuration(self):
+        from src.util.strategy_manager import StrategyConfig
+        initial = StrategyConfig('kmeans_sk', {'n_clusters': 7}, 'Original')
+        dialog = AlgorithmSelection(initial_config=initial)
+        self.assertEqual(dialog.parameter_editor.name_edit.text(), 'Original')
+        self.assertEqual(dialog.parameter_editor.parameter_widgets['n_clusters'].getValue(), 7)
+        dialog.parameter_editor.name_edit.setText('Changed')
+        dialog.accept()
+        self.assertEqual(dialog.selected_config().name, 'Changed')
+        self.assertEqual(initial.name, 'Original')
+        dialog.close()
+
     def test_filter_hides_selection_and_cancel_returns_none(self):
         self.select('kmeans_sk')
         self.dialog.search.setText('no matching algorithm')

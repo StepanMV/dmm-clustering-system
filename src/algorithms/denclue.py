@@ -209,9 +209,9 @@ class DenclueStrategy(Strategy):
         'sigma': StrategyParam('Ширина гауссовского ядра', float, 0.5, description='Положительный масштаб влияния точки в единицах признаков.', min=0, step=0.01, max=100.0),
         'xi': StrategyParam('Минимальная плотность', float, 0.01, description='От 0 до 1: порог среднего гауссовского влияния в аттракторе.', min=0, step=0.01, max=100.0),
         'tolerance': StrategyParam('Допуск сходимости', float, 0.0001, description='Положительный порог евклидова перемещения аттрактора.', min=0, step=0.0001, max=100.0),
-        'max_iter': StrategyParam('Максимальное число итераций', int, 200, description='Положительный лимит; несошедшиеся точки получают метку -1.', min=0, step=1, max=2000),
+        'max_iter': StrategyParam('Максимальное число итераций', int, 200, description='Положительный лимит; несошедшиеся точки получают метку -1.', min=0, step=1, max=100),
         'merge_radius': StrategyParam('Радиус объединения аттракторов', float, 0.5, description='Положительный радиус поиска соседних аттракторов; между ними проверяется плотность.', min=0, step=0.01, max=100.0),
-        'min_cluster_size': StrategyParam('Минимальный размер кластера', int, 1, description='Кластеры меньшего размера считаются шумом. Не меньше 1.', min=0, step=1, max=1000),
+        'min_cluster_size': StrategyParam('Минимальный размер кластера', int, 1, description='Кластеры меньшего размера считаются шумом. Не меньше 1.', min=0, step=1, max=100),
         'normalize': StrategyParam('Нормализовать данные', bool, False, description='StandardScaler перед кластеризацией; sigma и радиус задаются в новом масштабе.'),
         'batch_size': StrategyParam('Размер блока вычислений', int, 128, description='Число одновременно обрабатываемых точек; ограничивает память, не размер выборки.', min=0, step=1, max=1280),
     }

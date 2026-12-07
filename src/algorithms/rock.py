@@ -14,7 +14,7 @@ class RockStrategy(Strategy):
 
     params = {
         'eps': StrategyParam('Радиус соединения (порог сходства)', float, 2.0, description='(Connectivity radius (similarity threshold)) Радиус соединения (порог сходства), точки являются соседями, если дистанция между ними ниже радиуса соединения', step=0.01, max=100.0),
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Определяет число кластеров, которое должно быть выделено из входного набора данных', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Определяет число кластеров, которое должно быть выделено из входного набора данных', min=0, step=1, max=100),
         'threshold': StrategyParam('Пороговая величина', float, 0.5, description='(Threshold) Значение, определяющее степень нормализации, которая влияет на выбор кластеров для объединения во время обработки.', step=0.01, max=1.0),
         'ccore': StrategyParam('Использовать C++', bool, True, description='Если истинно, тогда используется C++ часть библиотеки для обработки'),
     }

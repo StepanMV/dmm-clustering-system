@@ -221,11 +221,11 @@ class KMediansStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
         'init': StrategyParam('Метод инициализации', str, 'k-means++', description='Способ выбора начальных центров: - k-means++: центры выбираются далеко друг от друга (рекомендуется) - random: случайные точки выборки', choices=['k-means++', 'random']),
         'metric': StrategyParam('Метрика расстояния', str, 'manhattan', description='Метрика для расчёта расстояния от точки до центра кластера. - manhattan: сумма модулей разностей (рекомендуется для медиан) - euclidean: евклидово расстояние - euclidean_square: квадрат евклидова расстояния - chebyshev: максимальная норма', choices=['manhattan', 'euclidean', 'euclidean_square', 'chebyshev']),
         'tolerance': StrategyParam('Точность остановки', float, 0.001, description='Алгоритм останавливается, когда максимальный сдвиг центров за итерацию меньше этого значения.', min=0, step=0.0001, max=100.0),
-        'itermax': StrategyParam('Максимум итераций', int, 200, description='Максимальное количество итераций алгоритма.', min=0, step=1, max=2000),
+        'itermax': StrategyParam('Максимум итераций', int, 200, description='Максимальное количество итераций алгоритма.', min=0, step=1, max=100),
         'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
         'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
         'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),

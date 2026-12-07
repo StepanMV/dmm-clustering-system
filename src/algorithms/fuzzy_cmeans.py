@@ -10,10 +10,10 @@ class SkfuzzyFcmStrategy(Strategy):
     """Метод кластеризации с использованием Fuzzy C-Means из библиотеки scikit-fuzzy"""
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров для разбиения', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров для разбиения', min=0, step=1, max=100),
         'm': StrategyParam('Фаззи-фактор', float, 2.0, description='(Fuzziness factor) Определяет степень размытости кластеров. Фактор должен быть строго больше 1 (m > 1)', step=0.01, max=100.0),
         'error': StrategyParam('Допустимая ошибка', float, 0.005, description='(Tolerance) Критерий остановки алгоритма', min=0, step=0.0001, max=100.0),
-        'maxiter': StrategyParam('Максимальное число итераций', int, 1000, description='(Max iterations) Максимальное количество итераций', min=0, step=1, max=10000),
+        'maxiter': StrategyParam('Максимальное число итераций', int, 1000, description='(Max iterations) Максимальное количество итераций', min=0, step=1, max=1000),
     }
 
     description = StrategyDescription(

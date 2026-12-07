@@ -101,11 +101,11 @@ class BallTreeStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=1000),
+        'n_clusters': StrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
         'linkage_method': StrategyParam('Метод linkage', str, 'ward', description='Метод объединения кластеров в иерархии: - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ) - complete: максимальное расстояние - average: среднее расстояние - single: минимальное расстояние', choices=['ward', 'complete', 'average', 'single']),
         'metric': StrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчета расстояния: - euclidean: евклидово (рекомендуется) - manhattan: манхэттенское - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'chebyshev']),
-        'n_neighbors': StrategyParam('K для k-NN', int, 5, description='Зарезервировано для совместимости.', min=0, step=1, max=1000),
-        'leaf_size': StrategyParam('Размер листа BallTree', int, 40, description='Зарезервировано для совместимости.', min=0, step=1, max=1000),
+        'n_neighbors': StrategyParam('K для k-NN', int, 5, description='Зарезервировано для совместимости.', min=0, step=1, max=100),
+        'leaf_size': StrategyParam('Размер листа BallTree', int, 40, description='Зарезервировано для совместимости.', min=0, step=1, max=100),
     }
 
     description = StrategyDescription(

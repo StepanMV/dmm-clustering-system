@@ -191,11 +191,11 @@ class HPStreamClustering:
 class HpStreamStrategy(Strategy):
     """Стратегия HPStream"""
     params = {
-        'num_clusters': StrategyParam('Количество кластеров', int, 5, description='Желаемое количество кластеров', min=0, step=1, max=1000),
+        'num_clusters': StrategyParam('Количество кластеров', int, 5, description='Желаемое количество кластеров', min=0, step=1, max=100),
         'projection_threshold': StrategyParam('Порог проекции', float, 0.1, description='Порог для определения значимых размерностей', min=0, step=0.01, max=1.0),
-        'window_size': StrategyParam('Размер окна', int, 1000, description='Размер окна для потоковых данных', min=0, step=1, max=10000),
+        'window_size': StrategyParam('Размер окна', int, 1000, description='Размер окна для потоковых данных', min=0, step=1, max=1000),
         'fade_threshold': StrategyParam('Порог затухания', float, 0.1, description='Коэффициент затухания весов размерностей', min=0, step=0.01, max=1.0),
-        'max_iterations': StrategyParam('Макс. итераций', int, 100, description='Максимальное количество итераций', min=0, step=1, max=1000),
+        'max_iterations': StrategyParam('Макс. итераций', int, 100, description='Максимальное количество итераций', min=0, step=1, max=100),
     }
 
     description = StrategyDescription(
