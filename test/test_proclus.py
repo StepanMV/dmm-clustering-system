@@ -21,7 +21,7 @@ from sklearn.metrics import adjusted_rand_score
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from util.strategy_manager import Context, StrategiesManager  # noqa: E402
+from util.algorithm_strategy_manager import Context, AlgorithmStrategiesManager  # noqa: E402
 from src.algorithms.proclus import PROCLUS, ConcreteStrategyPROCLUS  # noqa: E402
 
 ALGORITHM_NAME = "PROCLUS"
@@ -50,7 +50,7 @@ def generate_projected_3d(n_samples=900, seed=6767):
 
 
 def run_strategy(points, **overrides):
-    config = StrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
     for name, value in overrides.items():
         config[name] = value
     labels = ConcreteStrategyPROCLUS().clustering_points(points, config)
@@ -130,13 +130,13 @@ def test_3d_clustering():
 
 def test_strategy_integration():
     points, _ = generate_test_data_2d(n_samples=300)
-    config = StrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
     strategy = ConcreteStrategyPROCLUS()
     direct = strategy.clustering_points(points, config)
     contextual = Context(strategy).do_some_clustering_points(points.T, config)
     np.testing.assert_array_equal(direct, contextual)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    scatter(axes[0], points, direct, "Strategy")
+    scatter(axes[0], points, direct, "AlgorithmStrategy")
     scatter(axes[1], points, np.asarray(contextual), "Context")
     save_figure(fig, "test_strategy.png")
 

@@ -11,28 +11,28 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 from src.algorithms._features import strategy_features
-from src.util.strategy_manager import (
-    Strategy, StrategyParam, StrategyDescription, StrategiesManager,
+from src.util.algorithm_strategy_manager import (
+    AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager,
 )
 
 
-@StrategiesManager.register("kmeans_sk")
-class KMeansStrategy(Strategy):
+@AlgorithmStrategiesManager.register("kmeans_sk")
+class KMeansStrategy(AlgorithmStrategy):
     """
     Использует KMeans из sklearn
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров для KMeans. Примеры: 2, 3, 4, 5...' , min=0, max=100, step=1),
-        'init': StrategyParam('Метод инициализации', str, 'k-means++', description='Метод инициализации центроидов: - k-means++: умная инициализация (рекомендуется) - random: случайная инициализация' , choices=['k-means++', 'random']),
-        'n_init': StrategyParam('Количество инициализаций', int, 10, description='Количество различных инициализаций для выбора лучшего результата. Больше значений = лучше результат, но медленнее. Рекомендуется: 10-20.' , min=0, max=100, step=1),
-        'max_iter': StrategyParam('Максимум итераций', int, 300, description='Максимальное количество итераций алгоритма KMeans. Рекомендуется: 300-500.' , min=0, max=100, step=1),
-        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.' , min=0, max=4294967295, step=1),
-        'use_pca': StrategyParam('Использовать PCA', bool, True, description='Включить/выключить PCA декомпозицию перед кластеризацией. Если False, используется только стандартизация данных.'),
-        'n_components': StrategyParam('Количество компонент PCA', int, 0, description='Количество главных компонент для PCA декомпозиции. Если 0, используется автоматический выбор (min(n_samples, n_features)). Рекомендуется: 2-3 для визуализации, больше для сохранения информации.' , min=0, max=100, step=1),
+        'n_clusters': AlgorithmStrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров для KMeans. Примеры: 2, 3, 4, 5...' , min=0, max=100, step=1),
+        'init': AlgorithmStrategyParam('Метод инициализации', str, 'k-means++', description='Метод инициализации центроидов: - k-means++: умная инициализация (рекомендуется) - random: случайная инициализация' , choices=['k-means++', 'random']),
+        'n_init': AlgorithmStrategyParam('Количество инициализаций', int, 10, description='Количество различных инициализаций для выбора лучшего результата. Больше значений = лучше результат, но медленнее. Рекомендуется: 10-20.' , min=0, max=100, step=1),
+        'max_iter': AlgorithmStrategyParam('Максимум итераций', int, 300, description='Максимальное количество итераций алгоритма KMeans. Рекомендуется: 300-500.' , min=0, max=100, step=1),
+        'random_state': AlgorithmStrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.' , min=0, max=4294967295, step=1),
+        'use_pca': AlgorithmStrategyParam('Использовать PCA', bool, True, description='Включить/выключить PCA декомпозицию перед кластеризацией. Если False, используется только стандартизация данных.'),
+        'n_components': AlgorithmStrategyParam('Количество компонент PCA', int, 0, description='Количество главных компонент для PCA декомпозиции. Если 0, используется автоматический выбор (min(n_samples, n_features)). Рекомендуется: 2-3 для визуализации, больше для сохранения информации.' , min=0, max=100, step=1),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name="K-Means (scikit-learn)",
         text_description="Кластеризация KMeans из sklearn",
         features=strategy_features('kmeans_sk')

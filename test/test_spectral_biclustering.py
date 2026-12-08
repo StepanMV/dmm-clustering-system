@@ -17,10 +17,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "SpectralBiclustering"
 
 try:
-    from util.strategy_manager import (
+    from util.algorithm_strategy_manager import (
         ConcreteStrategySpectralBiclustering_from_SKLEARN,
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
@@ -91,7 +91,7 @@ def test_basic_2d_clustering():
     # Для визуализации используем только первые 2 признака
     X_2d = X_full[:, :2]
     
-    config = StrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
     config["n_clusters"] = 3
     strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
     y_pred = strategy.clustering_points(X_full, config)
@@ -137,7 +137,7 @@ def test_parameter_sensitivity():
             axes[i].text(0.5, 0.5, f'Недостаточно\nпризнаков', ha='center', va='center', transform=axes[i].transAxes)
             axes[i].set_title(f'n_clusters={n_clust}\n(пропущен)', fontsize=12, fontweight='bold')
             continue
-        config = StrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
         config["n_clusters"] = n_clust
         strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
         y_pred = strategy.clustering_points(X_full, config)
@@ -166,7 +166,7 @@ def test_different_datasets():
     for i, (name, dataset_type, params) in enumerate(datasets):
         X_full, _ = generate_test_data_2d(dataset_type, n_samples=300, **params)
         X_2d = X_full[:, :2]  # Для визуализации
-        config = StrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
         config["n_clusters"] = 3
         strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
         y_pred = strategy.clustering_points(X_full, config)
@@ -189,7 +189,7 @@ def test_3d_clustering():
         print("❌ Алгоритм не доступен. Пропускаем тест.")
         return
     X, y_true = generate_test_data_3d(n_samples=300, n_clusters=3)
-    config = StrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
     config["n_clusters"] = 3
     strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
     y_pred = strategy.clustering_points(X, config)
@@ -224,15 +224,15 @@ def test_3d_clustering():
 
 def test_strategy_integration():
     print("="*80)
-    print("ТЕСТ 5: Интеграция с Фреймворком (Strategy Pattern)")
+    print("ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
     if not STRATEGY_AVAILABLE:
-        print("❌ Strategy Pattern не доступен. Пропускаем тест.")
+        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
         return
     X_full, y_true = generate_test_data_2d('blobs', n_samples=200, centers=2)
     X_2d = X_full[:, :2]  # Для визуализации
     try:
-        config = StrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
         config["n_clusters"] = 2
         strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
         context = Context(strategy)
@@ -242,7 +242,7 @@ def test_strategy_integration():
         print("✅ Интеграция с фреймворком работает!")
         fig, ax = plt.subplots(figsize=(8, 6))
         scatter = ax.scatter(X_2d[:, 0], X_2d[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через Strategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
+        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
         ax.set_xlabel('X₁', fontsize=12)
         ax.set_ylabel('X₂', fontsize=12)
         ax.grid(True, alpha=0.3)

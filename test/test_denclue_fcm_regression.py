@@ -11,14 +11,14 @@ from numpy.testing import assert_allclose, assert_array_equal
 from sklearn.datasets import make_blobs
 from sklearn.metrics import adjusted_rand_score
 
-from util.strategy_manager import Context, StrategiesManager
+from util.algorithm_strategy_manager import Context, AlgorithmStrategiesManager
 from src.algorithms.denclue import DENCLUE, ConcreteStrategyDENCLUE
 from src.algorithms.fcm import ConcreteStrategyFCM_from_PYCLUSTERING
 
 
 def configuration(strategy_id, **values):
     """Получить настоящую конфигурацию реестра с указанными параметрами."""
-    config = StrategiesManager.getStrategyRunConfigById(strategy_id)
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById(strategy_id)
     for key, value in values.items():
         config[key] = value
     return config
@@ -180,7 +180,7 @@ class StrategyIntegrationTests(unittest.TestCase):
 
     def test_registry(self):
         """Оба FCM и DENCLUE зарегистрированы с независимыми параметрами."""
-        registry = StrategiesManager.strategies()
+        registry = AlgorithmStrategiesManager.strategies()
         for key in ("denclue", "fcm_pyc", "fuzzy_cmeans"):
             self.assertIn(key, registry)
         self.assertNotIn("ccore", configuration("fuzzy_cmeans").params)

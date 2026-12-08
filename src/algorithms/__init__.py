@@ -5,7 +5,7 @@ Optional implementations whose top-level dependency is missing are recorded in
 """
 from importlib import import_module
 
-from src.util.strategy_manager import StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 _MODULES = (
     'agglomerative', 'ball_tree', 'bang', 'birch', 'clarans', 'clique',
@@ -29,4 +29,4 @@ for _module, _dependency in _OPTIONAL.items():
             raise
         unavailable[_module] = _dependency
 
-__all__ = ['StrategiesManager', 'unavailable']
+__all__ = ['AlgorithmStrategiesManager', 'unavailable']

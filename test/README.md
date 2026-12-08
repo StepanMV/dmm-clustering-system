@@ -140,7 +140,7 @@ python -m unittest TestMethods.test_proclus_regression -v
 - `test_parameters.png` - чувствительность к параметрам (4 варианта)
 - `test_datasets.png` - тестирование на разных типах датасетов (blobs, moons, circles)
 - `test_3d.png` - 3D кластеризация с проекциями
-- `test_strategy.png` - тест интеграции с фреймворком через Strategy Pattern
+- `test_strategy.png` - тест интеграции с фреймворком через AlgorithmStrategy Pattern
 
 ---
 
@@ -168,7 +168,7 @@ try:
     from ClusteringMethods.ClusteringAlgorithms import (
         ConcreteStrategyYourAlgorithm,  # Замените на ваш класс стратегии
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
@@ -181,7 +181,7 @@ except ImportError as e:
 В каждой тестовой функции замените:
 
 ```python
-config = StrategiesManager.getStrategyRunConfigById("youralgorithm")  # Замените на ID вашего алгоритма
+config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")  # Замените на ID вашего алгоритма
 ```
 
 ID стратегии обычно соответствует имени в нижнем регистре (например, `"dbscan_sk"`, `"waveclustering"`, `"spectral_biclustering_sk"`).
@@ -224,7 +224,7 @@ python TestMethods/test_your_algorithm.py
    - Сохраняет: `test_3d.png`
 
 5. **`test_strategy_integration()`** - интеграция с фреймворком
-   - Тестирует через Strategy Pattern
+   - Тестирует через AlgorithmStrategy Pattern
    - Использует `Context` и `do_some_clustering_points()`
    - Сохраняет: `test_strategy.png`
 
@@ -253,7 +253,7 @@ try:
     from ClusteringMethods.ClusteringAlgorithms import (
         ConcreteStrategyYourAlgorithm,
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
@@ -311,7 +311,7 @@ def test_basic_2d_clustering():
     
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
     
-    config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
     # Настройте параметры вашего алгоритма
     # config["param1"] = value1
     
@@ -396,7 +396,7 @@ cp test_template.py test_myalgorithm.py
 # 2. Отредактируйте test_myalgorithm.py
 # - Замените ALGORITHM_NAME = "YourAlgorithm" на имя вашего алгоритма
 # - Замените импорты на ваши классы
-# - Замените "youralgorithm" на ID вашей стратегии в StrategiesManager
+# - Замените "youralgorithm" на ID вашей стратегии в AlgorithmStrategiesManager
 # - Настройте параметры в тестовых функциях
 
 # 3. Запустите
@@ -634,7 +634,7 @@ plt.savefig(output, dpi=150, bbox_inches='tight', metadata=metadata)
 from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
     ConcreteStrategyDBSCAN_from_SKLEARN,
-    StrategiesManager
+    AlgorithmStrategiesManager
 )
 
 # Генерация данных
@@ -649,7 +649,7 @@ algorithms = [
 fig, axes = plt.subplots(1, len(algorithms), figsize=(5*len(algorithms), 5))
 
 for i, (name, strategy_id, strategy) in enumerate(algorithms):
-    config = StrategiesManager.getStrategyRunConfigById(strategy_id)
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById(strategy_id)
     # Настройте параметры
     y_pred = strategy.clustering_points(X, config)
     
@@ -670,7 +670,7 @@ plt.savefig(IMAGES_DIR / "comparison.png", dpi=150, bbox_inches='tight')
 1. Проверьте примеры в существующих тестах (`test_wave.py`, `test_dbscan.py`, `test_spectral_biclustering.py`)
 2. Используйте шаблон `test_template.py` - он содержит полную структуру стандартного теста
 3. Убедитесь, что ваш алгоритм правильно интегрирован в `ClusteringMethods.ClusteringAlgorithms`
-4. Проверьте, что ID стратегии в `StrategiesManager` соответствует используемому в тесте
+4. Проверьте, что ID стратегии в `AlgorithmStrategiesManager` соответствует используемому в тесте
 
 ## Важные Замечания
 
@@ -680,7 +680,7 @@ plt.savefig(IMAGES_DIR / "comparison.png", dpi=150, bbox_inches='tight')
 - ✅ Одинаковая структура файлов
 - ✅ Одинаковые имена тестовых функций
 - ✅ Одинаковые имена выходных изображений
-- ✅ Использование `StrategiesManager` и `clustering_points()`
+- ✅ Использование `AlgorithmStrategiesManager` и `clustering_points()`
 - ✅ Единый стиль визуализации
 
 Это обеспечивает:
@@ -688,10 +688,10 @@ plt.savefig(IMAGES_DIR / "comparison.png", dpi=150, bbox_inches='tight')
 - Простоту добавления новых тестов
 - Консистентность документации
 
-### Использование Strategy Pattern
+### Использование AlgorithmStrategy Pattern
 
-Все тесты должны использовать паттерн Strategy через:
-- `StrategiesManager.getStrategyRunConfigById(strategy_id)` - получение конфигурации
+Все тесты должны использовать паттерн AlgorithmStrategy через:
+- `AlgorithmStrategiesManager.getStrategyRunConfigById(strategy_id)` - получение конфигурации
 - `strategy.clustering_points(X, config)` - кластеризация точек
 - `Context(strategy).do_some_clustering_points(X.T, config)` - для теста интеграции
 

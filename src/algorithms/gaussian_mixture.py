@@ -1,28 +1,28 @@
 from __future__ import annotations
 import numpy as np
 from sklearn.mixture import GaussianMixture
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
-@StrategiesManager.register('gaussian_mixture_sk')
-class SklearnGaussianMixtureStrategy(Strategy):
+@AlgorithmStrategiesManager.register('gaussian_mixture_sk')
+class SklearnGaussianMixtureStrategy(AlgorithmStrategy):
 
     params = {
-        'n_components': StrategyParam('Количество компонент', int, 3, description='Количество компонент (кластеров).', min=0, step=1, max=100),
-        'covariance_type': StrategyParam('Тип ковариации', str, 'full', description='Тип ковариации: full, tied, diag, spherical.', choices=['full', 'tied', 'diag', 'spherical']),
-        'tol': StrategyParam('Допустимая ошибка сходимости', float, 0.001, description='Минимальная ошибка сходимости для остановки EM алгоритма.', min=0, step=0.0001, max=100.0),
-        'reg_covar': StrategyParam('Регуляризация ковариации', float, 1e-06, description='Добавочная ковариация для обеспечения численной стабильности.', min=0, step=0.000001, max=100.0),
-        'max_iter': StrategyParam('Максимальное количество итераций', int, 100, description='Максимальное количество итераций EM алгоритма.', min=0, step=1, max=100),
-        'n_init': StrategyParam('Количество инициализаций', int, 1, description='Число начальных запусков алгоритма.', min=0, step=1, max=100),
-        'init_params': StrategyParam('Метод инициализации', str, 'kmeans', description='Метод инициализации: kmeans, k-means++, random, random_from_data.', choices=['kmeans', 'k-means++', 'random', 'random_from_data']),
-        'random_state': StrategyParam('Состояние случайности', int, 0, description='Инициализация генератора случайных чисел.', min=0, step=1, max=4294967295),
-        'warm_start': StrategyParam('Теплый старт', bool, False, description='Рестарт алгоритма с текущих параметров модели.'),
-        'verbose': StrategyParam('Уровень логирования', int, 0, description='Уровень логирования.', min=0, step=1, max=100),
-        'verbose_interval': StrategyParam('Интервал логирования', int, 10, description='Частота логирования.', min=0, step=1, max=100),
+        'n_components': AlgorithmStrategyParam('Количество компонент', int, 3, description='Количество компонент (кластеров).', min=0, step=1, max=100),
+        'covariance_type': AlgorithmStrategyParam('Тип ковариации', str, 'full', description='Тип ковариации: full, tied, diag, spherical.', choices=['full', 'tied', 'diag', 'spherical']),
+        'tol': AlgorithmStrategyParam('Допустимая ошибка сходимости', float, 0.001, description='Минимальная ошибка сходимости для остановки EM алгоритма.', min=0, step=0.0001, max=100.0),
+        'reg_covar': AlgorithmStrategyParam('Регуляризация ковариации', float, 1e-06, description='Добавочная ковариация для обеспечения численной стабильности.', min=0, step=0.000001, max=100.0),
+        'max_iter': AlgorithmStrategyParam('Максимальное количество итераций', int, 100, description='Максимальное количество итераций EM алгоритма.', min=0, step=1, max=100),
+        'n_init': AlgorithmStrategyParam('Количество инициализаций', int, 1, description='Число начальных запусков алгоритма.', min=0, step=1, max=100),
+        'init_params': AlgorithmStrategyParam('Метод инициализации', str, 'kmeans', description='Метод инициализации: kmeans, k-means++, random, random_from_data.', choices=['kmeans', 'k-means++', 'random', 'random_from_data']),
+        'random_state': AlgorithmStrategyParam('Состояние случайности', int, 0, description='Инициализация генератора случайных чисел.', min=0, step=1, max=4294967295),
+        'warm_start': AlgorithmStrategyParam('Теплый старт', bool, False, description='Рестарт алгоритма с текущих параметров модели.'),
+        'verbose': AlgorithmStrategyParam('Уровень логирования', int, 0, description='Уровень логирования.', min=0, step=1, max=100),
+        'verbose_interval': AlgorithmStrategyParam('Интервал логирования', int, 10, description='Частота логирования.', min=0, step=1, max=100),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='Gaussian Mixture (SKLearn)', text_description='',
         features=strategy_features('gaussian_mixture_sk'),
     )

@@ -17,10 +17,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "BIRCH_PyClustering"
 
 try:
-    from util.strategy_manager import (
+    from util.algorithm_strategy_manager import (
         ConcreteStrategyBIRCH_from_PYCLUSTERING,
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
@@ -67,7 +67,7 @@ def test_basic_2d_clustering():
         print("❌ Алгоритм не доступен. Пропускаем тест.")
         return
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
-    config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("birch_pyc")
     config["n_clusters"] = 3
     strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
     y_pred = strategy.clustering_points(X, config)
@@ -105,7 +105,7 @@ def test_parameter_sensitivity():
     fig, axes = plt.subplots(2, 2, figsize=(14, 14))
     axes = axes.ravel()
     for i, n_clust in enumerate(n_clusters_values):
-        config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("birch_pyc")
         config["n_clusters"] = n_clust
         strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
         y_pred = strategy.clustering_points(X, config)
@@ -133,7 +133,7 @@ def test_different_datasets():
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))
     for i, (name, dataset_type, params) in enumerate(datasets):
         X, _ = generate_test_data_2d(dataset_type, n_samples=300, **params)
-        config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("birch_pyc")
         config["n_clusters"] = 3
         strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
         y_pred = strategy.clustering_points(X, config)
@@ -156,7 +156,7 @@ def test_3d_clustering():
         print("❌ Алгоритм не доступен. Пропускаем тест.")
         return
     X, y_true = generate_test_data_3d(n_samples=300, n_clusters=3)
-    config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("birch_pyc")
     config["n_clusters"] = 3
     strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
     y_pred = strategy.clustering_points(X, config)
@@ -190,14 +190,14 @@ def test_3d_clustering():
 
 def test_strategy_integration():
     print("="*80)
-    print("ТЕСТ 5: Интеграция с Фреймворком (Strategy Pattern)")
+    print("ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
     if not STRATEGY_AVAILABLE:
-        print("❌ Strategy Pattern не доступен. Пропускаем тест.")
+        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
         return
     X, y_true = generate_test_data_2d('blobs', n_samples=200, centers=2)
     try:
-        config = StrategiesManager.getStrategyRunConfigById("birch_pyc")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("birch_pyc")
         config["n_clusters"] = 2
         strategy = ConcreteStrategyBIRCH_from_PYCLUSTERING()
         context = Context(strategy)
@@ -207,7 +207,7 @@ def test_strategy_integration():
         print("✅ Интеграция с фреймворком работает!")
         fig, ax = plt.subplots(figsize=(8, 6))
         scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через Strategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
+        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
         ax.set_xlabel('X₁', fontsize=12)
         ax.set_ylabel('X₂', fontsize=12)
         ax.grid(True, alpha=0.3)

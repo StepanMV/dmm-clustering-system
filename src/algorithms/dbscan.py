@@ -1,24 +1,24 @@
 from __future__ import annotations
 import numpy as np
 from sklearn.cluster import DBSCAN
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
-@StrategiesManager.register('dbscan_sk')
-class SklearnDbscanStrategy(Strategy):
+@AlgorithmStrategiesManager.register('dbscan_sk')
+class SklearnDbscanStrategy(AlgorithmStrategy):
 
     params = {
-        'eps': StrategyParam('Максимальное расстояние между объектами', float, 0.5, description='Максимальное расстояние между двумя объектами выборки, при котором один из них считается соседом другого.', min=0, step=0.01, max=100.0),
-        'min_samples': StrategyParam('Минимальное количество объектов', int, 5, description='Минимальное количество объектов в окрестности для того, чтобы точка считалась ядром.', min=0, step=1, max=100),
-        'metric': StrategyParam('Метрика', str, 'euclidean', description='Метрика для расчета расстояния между объектами. Выбор: euclidean, manhattan, chebyshev, etc.', choices=['euclidean', 'manhattan', 'chebyshev']),
-        'algorithm': StrategyParam('Алгоритм', str, 'auto', description='Алгоритм вычисления расстояний: auto, ball_tree, kd_tree, brute.', choices=['auto', 'ball_tree', 'kd_tree', 'brute']),
-        'leaf_size': StrategyParam('Размер листа', int, 30, description='Параметр, влияющий на скорость построения и запросов к дереву.', min=0, step=1, max=100),
-        'p': StrategyParam('Степень Minkowski', float, 2.0, description='Степень для метрики Minkowski.', step=0.01, max=100.0),
-        'n_jobs': StrategyParam('Количество потоков', int, 1, description='Число потоков для выполнения задачи (-1 для использования всех доступных).', min=-1, step=1, max=256),
+        'eps': AlgorithmStrategyParam('Максимальное расстояние между объектами', float, 0.5, description='Максимальное расстояние между двумя объектами выборки, при котором один из них считается соседом другого.', min=0, step=0.01, max=100.0),
+        'min_samples': AlgorithmStrategyParam('Минимальное количество объектов', int, 5, description='Минимальное количество объектов в окрестности для того, чтобы точка считалась ядром.', min=0, step=1, max=100),
+        'metric': AlgorithmStrategyParam('Метрика', str, 'euclidean', description='Метрика для расчета расстояния между объектами. Выбор: euclidean, manhattan, chebyshev, etc.', choices=['euclidean', 'manhattan', 'chebyshev']),
+        'algorithm': AlgorithmStrategyParam('Алгоритм', str, 'auto', description='Алгоритм вычисления расстояний: auto, ball_tree, kd_tree, brute.', choices=['auto', 'ball_tree', 'kd_tree', 'brute']),
+        'leaf_size': AlgorithmStrategyParam('Размер листа', int, 30, description='Параметр, влияющий на скорость построения и запросов к дереву.', min=0, step=1, max=100),
+        'p': AlgorithmStrategyParam('Степень Minkowski', float, 2.0, description='Степень для метрики Minkowski.', step=0.01, max=100.0),
+        'n_jobs': AlgorithmStrategyParam('Количество потоков', int, 1, description='Число потоков для выполнения задачи (-1 для использования всех доступных).', min=-1, step=1, max=256),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='DBSCAN (SKLearn)', text_description='',
         features=strategy_features('dbscan_sk'),
     )

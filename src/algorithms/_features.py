@@ -1,9 +1,9 @@
 """Characteristics from the user-supplied comparison tables.
 
 Parameter counts are literature characteristics, not UI option counts. The
-separate scalable-method flag is not represented by StrategyFeatures.
+separate scalable-method flag is not represented by AlgorithmStrategyFeatures.
 """
-from src.util.strategy_manager import StrategyFeatures
+from src.util.algorithm_strategy_manager import AlgorithmStrategyFeatures
 
 _ROWS = {
     'birch_sk': ('Hierarchical', 1996, 'High', 2, 'O(n)', 'Low', 'Numerical'),
@@ -30,10 +30,10 @@ _ROWS = {
 }
 
 
-def strategy_features(strategy_id: str) -> StrategyFeatures:
+def strategy_features(strategy_id: str) -> AlgorithmStrategyFeatures:
     """Create independent metadata; fields not transcribed remain unknown."""
     category, year, scalability, parameters, complexity, complexity_class, data_type = _ROWS.get(strategy_id, (None,) * 7)
-    return StrategyFeatures(
+    return AlgorithmStrategyFeatures(
         category=category, publication_year=year, large_dataset=None,
         high_dimensional=None, stream_data=None, spatial_data=None,
         handling_noise=None, arbitrary_shape=None, sequence_independent=None,

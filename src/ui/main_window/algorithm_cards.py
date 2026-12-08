@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from src.util.strategy_manager import StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
 from src.widgets.config_card.config_card import ConfigCard
 
 class AlgorithmCards(QWidget):
@@ -55,7 +55,7 @@ class AlgorithmCards(QWidget):
         self.cards = []
         for config in configs:
             try:
-                name = StrategiesManager.get_description(config.definition_id).name
+                name = AlgorithmStrategiesManager.get_description(config.definition_id).name
             except KeyError:
                 name = f'{config.definition_id} (unavailable)'
             self.cards.append(ConfigCard(config, name, self.contents))

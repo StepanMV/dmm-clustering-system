@@ -25,9 +25,9 @@ ALGORITHM_NAME = "CLARANS"
 
 try:
     from src.algorithms.clarans import ConcreteStrategyCLARANS
-    from util.strategy_manager import (
+    from util.algorithm_strategy_manager import (
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
@@ -102,7 +102,7 @@ def test_basic_2d_clustering():
 
     X, y_true = generate_test_data_2d('blobs', n_samples=150, centers=3, cluster_std=0.5)
 
-    config = StrategiesManager.getStrategyRunConfigById("clarans")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
     config["number_clusters"] = 3
     config["numlocal"] = 2
     config["maxneighbor"] = 5
@@ -150,7 +150,7 @@ def test_parameter_sensitivity():
     fig, axes = plt.subplots(2, 2, figsize=(14, 14))
     axes = axes.ravel()
     for i, param_value in enumerate(param_values):
-        config = StrategiesManager.getStrategyRunConfigById("clarans")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
         config["number_clusters"] = 3
         config[param_name] = param_value
         config["maxneighbor"] = 5
@@ -184,7 +184,7 @@ def test_maxneighbor_sensitivity():
     fig, axes = plt.subplots(2, 2, figsize=(14, 14))
     axes = axes.ravel()
     for i, param_value in enumerate(param_values):
-        config = StrategiesManager.getStrategyRunConfigById("clarans")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
         config["number_clusters"] = 3
         config["numlocal"] = 2
         config[param_name] = param_value
@@ -216,7 +216,7 @@ def test_different_datasets():
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))
     for i, (name, dataset_type, params) in enumerate(datasets):
         X, _ = generate_test_data_2d(dataset_type, n_samples=150, **params)
-        config = StrategiesManager.getStrategyRunConfigById("clarans")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
         config["number_clusters"] = 3
         config["numlocal"] = 2
         config["maxneighbor"] = 5
@@ -244,7 +244,7 @@ def test_3d_clustering():
 
     X, y_true = generate_test_data_3d(n_samples=150, n_clusters=3)
 
-    config = StrategiesManager.getStrategyRunConfigById("clarans")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
     config["number_clusters"] = 3
     config["numlocal"] = 2
     config["maxneighbor"] = 5
@@ -287,15 +287,15 @@ def test_3d_clustering():
 
 def test_strategy_integration():
     print("="*80)
-    print("ТЕСТ 6: Интеграция с Фреймворком (Strategy Pattern)")
+    print("ТЕСТ 6: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
     if not STRATEGY_AVAILABLE:
-        print("❌ Strategy Pattern не доступен. Пропускаем тест.")
+        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
         return
 
     X, y_true = generate_test_data_2d('blobs', n_samples=100, centers=2)
     try:
-        config = StrategiesManager.getStrategyRunConfigById("clarans")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
         config["number_clusters"] = 2
         config["numlocal"] = 2
         config["maxneighbor"] = 5
@@ -307,7 +307,7 @@ def test_strategy_integration():
         print("✅ Интеграция с фреймворком работает!")
         fig, ax = plt.subplots(figsize=(8, 6))
         scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через Strategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
+        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
         ax.set_xlabel('X₁', fontsize=12)
         ax.set_ylabel('X₂', fontsize=12)
         ax.grid(True, alpha=0.3)
@@ -336,7 +336,7 @@ def test_image_clustering():
     pixels[100:150] = np.random.normal([0, 0, 255], 10, (50, 3))
     pixels = np.clip(pixels, 0, 255)
 
-    config = StrategiesManager.getStrategyRunConfigById("clarans")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
     config["number_clusters"] = 3
     config["numlocal"] = 2
     config["maxneighbor"] = 5

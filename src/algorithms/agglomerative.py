@@ -29,7 +29,7 @@ import numpy as np
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -256,8 +256,8 @@ def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     return model.fit_predict(features)
 
 
-@StrategiesManager.register('agglomerative_sk')
-class AgglomerativeStrategy(Strategy):
+@AlgorithmStrategiesManager.register('agglomerative_sk')
+class AgglomerativeStrategy(AlgorithmStrategy):
     """
     Стратегия иерархической агломеративной кластеризации из sklearn.
 
@@ -294,16 +294,16 @@ class AgglomerativeStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Игнорируется, если задан distance_threshold больше 0. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
-        'linkage': StrategyParam('Метод linkage', str, 'ward', description='Способ объединения кластеров в иерархии: - ward: минимизирует дисперсию (рекомендуется, только euclidean) - complete: максимальное расстояние между кластерами - average: среднее расстояние между кластерами - single: минимальное расстояние между кластерами', choices=['ward', 'complete', 'average', 'single']),
-        'metric': StrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчёта расстояния между объектами. Для linkage=ward автоматически используется euclidean. - euclidean: евклидово расстояние (рекомендуется) - manhattan: манхэттенское расстояние - cosine: косинусное расстояние - l1: то же, что manhattan - l2: то же, что euclidean - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'cosine', 'l1', 'l2', 'chebyshev']),
-        'compute_full_tree': StrategyParam('Строить полное дерево', str, 'auto', description='Останавливать ли построение дерева после получения n_clusters. - auto: полное дерево строится при небольшом числе кластеров - true: всегда строить полное дерево - false: останавливаться после получения n_clusters При использовании distance_threshold всегда строится полное дерево.', choices=['auto', 'true', 'false']),
-        'distance_threshold': StrategyParam('Порог расстояния', float, 0.0, description='Порог расстояния для остановки слияния кластеров. Если значение больше 0, параметр n_clusters игнорируется, а число кластеров определяется автоматически. 0 означает, что используется n_clusters.', min=0, step=0.01, max=100.0),
-        'compute_distances': StrategyParam('Вычислять расстояния', bool, False, description='Вычислять и сохранять расстояния между узлами дерева слияния. Нужно только для анализа дендрограммы, на метки кластеров не влияет.'),
-        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+        'n_clusters': AlgorithmStrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Игнорируется, если задан distance_threshold больше 0. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
+        'linkage': AlgorithmStrategyParam('Метод linkage', str, 'ward', description='Способ объединения кластеров в иерархии: - ward: минимизирует дисперсию (рекомендуется, только euclidean) - complete: максимальное расстояние между кластерами - average: среднее расстояние между кластерами - single: минимальное расстояние между кластерами', choices=['ward', 'complete', 'average', 'single']),
+        'metric': AlgorithmStrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчёта расстояния между объектами. Для linkage=ward автоматически используется euclidean. - euclidean: евклидово расстояние (рекомендуется) - manhattan: манхэттенское расстояние - cosine: косинусное расстояние - l1: то же, что manhattan - l2: то же, что euclidean - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'cosine', 'l1', 'l2', 'chebyshev']),
+        'compute_full_tree': AlgorithmStrategyParam('Строить полное дерево', str, 'auto', description='Останавливать ли построение дерева после получения n_clusters. - auto: полное дерево строится при небольшом числе кластеров - true: всегда строить полное дерево - false: останавливаться после получения n_clusters При использовании distance_threshold всегда строится полное дерево.', choices=['auto', 'true', 'false']),
+        'distance_threshold': AlgorithmStrategyParam('Порог расстояния', float, 0.0, description='Порог расстояния для остановки слияния кластеров. Если значение больше 0, параметр n_clusters игнорируется, а число кластеров определяется автоматически. 0 означает, что используется n_clusters.', min=0, step=0.01, max=100.0),
+        'compute_distances': AlgorithmStrategyParam('Вычислять расстояния', bool, False, description='Вычислять и сохранять расстояния между узлами дерева слияния. Нужно только для анализа дендрограммы, на метки кластеров не влияет.'),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='Agglomerative Clustering (SKLearn)', text_description='Иерархическая агломеративная кластеризация из sklearn',
         features=strategy_features('agglomerative_sk'),
     )

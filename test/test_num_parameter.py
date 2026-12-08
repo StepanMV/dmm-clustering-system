@@ -9,8 +9,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from src.util.strategy_manager import StrategyParam
-from widgets.strategy_parameters.strategy_parameters import StrategyParameters
+from src.util.algorithm_strategy_manager import AlgorithmStrategyParam
+from src.widgets.strategy_parameters.strategy_parameters import StrategyParameters
 from src.widgets.num_parameter.num_parameter import NumParameter
 
 
@@ -35,7 +35,7 @@ class NumParameterTests(unittest.TestCase):
         widget.close()
 
     def test_infinity_preserves_value_and_updates_config(self):
-        param = StrategyParam('Limit', float, math.inf, min=0, max=10, step=1)
+        param = AlgorithmStrategyParam('Limit', float, math.inf, min=0, max=10, step=1)
         config = {'limit': math.inf}
         form = StrategyParameters({'limit': param}, config=config)
         form.show()
@@ -56,8 +56,8 @@ class NumParameterTests(unittest.TestCase):
 
     def test_parameter_controls_stay_compact_when_resized(self):
         params = {
-            'count': StrategyParam('Count', int, 2, min=0, max=10, step=1),
-            'enabled': StrategyParam('Enabled', bool, True),
+            'count': AlgorithmStrategyParam('Count', int, 2, min=0, max=10, step=1),
+            'enabled': AlgorithmStrategyParam('Enabled', bool, True),
         }
         form = StrategyParameters(params)
         form.resize(500, 400)

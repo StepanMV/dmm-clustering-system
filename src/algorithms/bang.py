@@ -1,18 +1,18 @@
 from __future__ import annotations
 import numpy as np
 from pyclustering.cluster.bang import bang
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 from src.algorithms._labels import clusters_to_labels
 
 
-@StrategiesManager.register('bang')
-class BangStrategy(Strategy):
+@AlgorithmStrategiesManager.register('bang')
+class BangStrategy(AlgorithmStrategy):
     params = {
-        'levels': StrategyParam('Количество уровней', int, 15, description='Количество уровней в иерархии BANG.', min=0, step=1, max=100),
+        'levels': AlgorithmStrategyParam('Количество уровней', int, 15, description='Количество уровней в иерархии BANG.', min=0, step=1, max=100),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='BANG', text_description='',
         features=strategy_features('bang'),
     )

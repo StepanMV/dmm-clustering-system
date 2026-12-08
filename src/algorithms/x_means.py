@@ -38,7 +38,7 @@ from pyclustering.cluster.xmeans import xmeans, splitting_type
 from sklearn.cluster import kmeans_plusplus
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -171,8 +171,8 @@ def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     return _labels_from_clusters(model.get_clusters(), n_samples)
 
 
-@StrategiesManager.register('xmeans_pyc')
-class XMeansStrategy(Strategy):
+@AlgorithmStrategiesManager.register('xmeans_pyc')
+class XMeansStrategy(AlgorithmStrategy):
     """
     Стратегия кластеризации X-Means из pyclustering.
 
@@ -206,17 +206,17 @@ class XMeansStrategy(Strategy):
     """
 
     params = {
-        'kmin': StrategyParam('Начальное количество кластеров', int, 2, description='С какого числа кластеров начинается поиск. Дальше алгоритм сам делит кластеры, пока это улучшает критерий. Рекомендуется: 1-2.', min=0, step=1, max=100),
-        'kmax': StrategyParam('Максимальное количество кластеров', int, 20, description='Верхняя граница числа кластеров. Алгоритм не создаст больше.', min=0, step=1, max=100),
-        'criterion': StrategyParam('Критерий разделения', str, 'bic', description='Критерий, по которому решается, делить ли кластер на два: - bic: байесовский информационный критерий (рекомендуется) - mndl: минимальная длина описания без шума (обычно находит меньше кластеров)', choices=['bic', 'mndl']),
-        'tolerance': StrategyParam('Точность остановки', float, 0.001, description='Внутренний KMeans останавливается, когда максимальный сдвиг центров за итерацию меньше этого значения.', min=0, step=0.0001, max=100.0),
-        'repeat': StrategyParam('Число повторов KMeans', int, 1, description='Сколько раз запускать KMeans при попытке разделить кластер. Больше — надёжнее, но медленнее.', min=0, step=1, max=100),
-        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
-        'normalize': StrategyParam('Нормализовать данные', bool, False, description='Стандартизировать признаки перед кластеризацией. Включайте только для признаков разного масштаба: стандартизация сжимает оси по-разному, круглые кластеры становятся вытянутыми, и X-Means (критерий рассчитан на круглые кластеры) дробит их.'),
-        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
+        'kmin': AlgorithmStrategyParam('Начальное количество кластеров', int, 2, description='С какого числа кластеров начинается поиск. Дальше алгоритм сам делит кластеры, пока это улучшает критерий. Рекомендуется: 1-2.', min=0, step=1, max=100),
+        'kmax': AlgorithmStrategyParam('Максимальное количество кластеров', int, 20, description='Верхняя граница числа кластеров. Алгоритм не создаст больше.', min=0, step=1, max=100),
+        'criterion': AlgorithmStrategyParam('Критерий разделения', str, 'bic', description='Критерий, по которому решается, делить ли кластер на два: - bic: байесовский информационный критерий (рекомендуется) - mndl: минимальная длина описания без шума (обычно находит меньше кластеров)', choices=['bic', 'mndl']),
+        'tolerance': AlgorithmStrategyParam('Точность остановки', float, 0.001, description='Внутренний KMeans останавливается, когда максимальный сдвиг центров за итерацию меньше этого значения.', min=0, step=0.0001, max=100.0),
+        'repeat': AlgorithmStrategyParam('Число повторов KMeans', int, 1, description='Сколько раз запускать KMeans при попытке разделить кластер. Больше — надёжнее, но медленнее.', min=0, step=1, max=100),
+        'random_state': AlgorithmStrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, False, description='Стандартизировать признаки перед кластеризацией. Включайте только для признаков разного масштаба: стандартизация сжимает оси по-разному, круглые кластеры становятся вытянутыми, и X-Means (критерий рассчитан на круглые кластеры) дробит их.'),
+        'ccore': AlgorithmStrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='X-Means (PyClustering)', text_description='KMeans с автоматическим подбором числа кластеров из pyclustering',
         features=strategy_features('xmeans_pyc'),
     )

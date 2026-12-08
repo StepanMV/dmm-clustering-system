@@ -27,7 +27,7 @@ import numpy as np
 from sklearn.cluster import MeanShift, estimate_bandwidth
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -174,8 +174,8 @@ def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     return _create_model(features, params).fit_predict(features)
 
 
-@StrategiesManager.register('meanshift_sk')
-class MeanShiftStrategy(Strategy):
+@AlgorithmStrategiesManager.register('meanshift_sk')
+class MeanShiftStrategy(AlgorithmStrategy):
     """
     Стратегия кластеризации MeanShift из sklearn.
 
@@ -207,16 +207,16 @@ class MeanShiftStrategy(Strategy):
     """
 
     params = {
-        'bandwidth': StrategyParam('Радиус окна (bandwidth)', float, 0.0, description='Радиус окна, в котором считается среднее при сдвиге точки. Меньше радиус — больше мелких кластеров, больше радиус — меньше крупных кластеров. 0 означает автоматическую оценку по квантилю.', min=0, step=0.01, max=100.0),
-        'quantile': StrategyParam('Квантиль для оценки радиуса', float, 0.2, description='Используется, если bandwidth равен 0. Радиус оценивается как среднее расстояние до соседей, попадающих в данную долю выборки. Допустимо от 0 до 1. Рекомендуется: 0.1-0.3.', min=0, step=0.01, max=1.0),
-        'bin_seeding': StrategyParam('Стартовые точки по сетке', bool, False, description='Запускать сдвиги не из каждой точки, а из узлов сетки с шагом bandwidth. Сильно ускоряет работу на больших данных.'),
-        'min_bin_freq': StrategyParam('Минимум точек в ячейке', int, 1, description='Минимальное число точек в ячейке сетки, чтобы она стала стартовой. Используется только при включённой сетке.', min=0, step=1, max=100),
-        'cluster_all': StrategyParam('Кластеризовать все точки', bool, True, description='Если включено, каждая точка относится к ближайшему кластеру. Если выключено, точки вне всех окон получают метку -1 (шум).'),
-        'max_iter': StrategyParam('Максимум итераций', int, 300, description='Максимальное число сдвигов для одной стартовой точки. Рекомендуется: 300.', min=0, step=1, max=3000),
-        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+        'bandwidth': AlgorithmStrategyParam('Радиус окна (bandwidth)', float, 0.0, description='Радиус окна, в котором считается среднее при сдвиге точки. Меньше радиус — больше мелких кластеров, больше радиус — меньше крупных кластеров. 0 означает автоматическую оценку по квантилю.', min=0, step=0.01, max=100.0),
+        'quantile': AlgorithmStrategyParam('Квантиль для оценки радиуса', float, 0.2, description='Используется, если bandwidth равен 0. Радиус оценивается как среднее расстояние до соседей, попадающих в данную долю выборки. Допустимо от 0 до 1. Рекомендуется: 0.1-0.3.', min=0, step=0.01, max=1.0),
+        'bin_seeding': AlgorithmStrategyParam('Стартовые точки по сетке', bool, False, description='Запускать сдвиги не из каждой точки, а из узлов сетки с шагом bandwidth. Сильно ускоряет работу на больших данных.'),
+        'min_bin_freq': AlgorithmStrategyParam('Минимум точек в ячейке', int, 1, description='Минимальное число точек в ячейке сетки, чтобы она стала стартовой. Используется только при включённой сетке.', min=0, step=1, max=100),
+        'cluster_all': AlgorithmStrategyParam('Кластеризовать все точки', bool, True, description='Если включено, каждая точка относится к ближайшему кластеру. Если выключено, точки вне всех окон получают метку -1 (шум).'),
+        'max_iter': AlgorithmStrategyParam('Максимум итераций', int, 300, description='Максимальное число сдвигов для одной стартовой точки. Рекомендуется: 300.', min=0, step=1, max=3000),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='MeanShift (SKLearn)', text_description='Кластеризация методом сдвига среднего из sklearn',
         features=strategy_features('meanshift_sk'),
     )

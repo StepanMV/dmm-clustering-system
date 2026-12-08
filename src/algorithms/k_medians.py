@@ -30,7 +30,7 @@ from pyclustering.utils.metric import distance_metric, type_metric
 from sklearn.cluster import kmeans_plusplus
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -188,8 +188,8 @@ def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     return _labels_from_clusters(model.get_clusters(), n_samples)
 
 
-@StrategiesManager.register('kmedians_pyc')
-class KMediansStrategy(Strategy):
+@AlgorithmStrategiesManager.register('kmedians_pyc')
+class KMediansStrategy(AlgorithmStrategy):
     """
     Стратегия кластеризации K-Medians из pyclustering.
 
@@ -221,17 +221,17 @@ class KMediansStrategy(Strategy):
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
-        'init': StrategyParam('Метод инициализации', str, 'k-means++', description='Способ выбора начальных центров: - k-means++: центры выбираются далеко друг от друга (рекомендуется) - random: случайные точки выборки', choices=['k-means++', 'random']),
-        'metric': StrategyParam('Метрика расстояния', str, 'manhattan', description='Метрика для расчёта расстояния от точки до центра кластера. - manhattan: сумма модулей разностей (рекомендуется для медиан) - euclidean: евклидово расстояние - euclidean_square: квадрат евклидова расстояния - chebyshev: максимальная норма', choices=['manhattan', 'euclidean', 'euclidean_square', 'chebyshev']),
-        'tolerance': StrategyParam('Точность остановки', float, 0.001, description='Алгоритм останавливается, когда максимальный сдвиг центров за итерацию меньше этого значения.', min=0, step=0.0001, max=100.0),
-        'itermax': StrategyParam('Максимум итераций', int, 200, description='Максимальное количество итераций алгоритма.', min=0, step=1, max=100),
-        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
-        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
-        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
+        'n_clusters': AlgorithmStrategyParam('Количество кластеров', int, 3, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
+        'init': AlgorithmStrategyParam('Метод инициализации', str, 'k-means++', description='Способ выбора начальных центров: - k-means++: центры выбираются далеко друг от друга (рекомендуется) - random: случайные точки выборки', choices=['k-means++', 'random']),
+        'metric': AlgorithmStrategyParam('Метрика расстояния', str, 'manhattan', description='Метрика для расчёта расстояния от точки до центра кластера. - manhattan: сумма модулей разностей (рекомендуется для медиан) - euclidean: евклидово расстояние - euclidean_square: квадрат евклидова расстояния - chebyshev: максимальная норма', choices=['manhattan', 'euclidean', 'euclidean_square', 'chebyshev']),
+        'tolerance': AlgorithmStrategyParam('Точность остановки', float, 0.001, description='Алгоритм останавливается, когда максимальный сдвиг центров за итерацию меньше этого значения.', min=0, step=0.0001, max=100.0),
+        'itermax': AlgorithmStrategyParam('Максимум итераций', int, 200, description='Максимальное количество итераций алгоритма.', min=0, step=1, max=100),
+        'random_state': AlgorithmStrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+        'ccore': AlgorithmStrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='K-Medians (PyClustering)', text_description='Кластеризация K-Medians из pyclustering',
         features=strategy_features('kmedians_pyc'),
     )

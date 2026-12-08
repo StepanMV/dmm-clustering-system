@@ -24,7 +24,7 @@ import sklearn.cluster
 from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -112,8 +112,8 @@ def _prepare_features(data: np.ndarray) -> np.ndarray:
     return features
 
 
-@StrategiesManager.register('denstream')
-class DenStreamStrategy(Strategy):
+@AlgorithmStrategiesManager.register('denstream')
+class DenStreamStrategy(AlgorithmStrategy):
     """Метод кластеризации с использованием DENSTREAM из pyDenStream
     DENSTREAM распределяет точки по микрокластерам если в eps-окрестности есть микрокластеры, иначе создает новый o-micro-cluster.
     При уменьшении eps данные дробятся на множество отдельных микрокластеров, при увеличении - микрокластеры сливаются в один микрокластер
@@ -123,14 +123,14 @@ class DenStreamStrategy(Strategy):
     """
 
     params = {
-        'lambd': StrategyParam('Коэффициент затухания', float, 0.001, description='(Decaying factor) Параметр, контролирующий важность исторических данных для текущего кластера. Коэффициента затухания должен быть строго больше 0.', min=0, step=0.0001, max=100.0),
-        'beta': StrategyParam('Коэффициент толерантности к шуму', float, 0.75, description='(Beta factor) Параметр, регулирующий границу между потенциальными микрокластерами и шумом. Значение бета должно быть в интеравале (0,1]. Чем больше beta, тем меньше число ложноположительных кластеров.', min=0, step=0.01, max=1.0),
-        'mu': StrategyParam('Параметр минимальной плотности потенциального микрокластера', int, 8, description='(mu) Параметр, определяющий порог выбросов (o-micro-cluster) относительно потенциального микрокластера (p-micro-clusters). Должен находится в интервале (1/beta, inf]. Чем больше, тем меньше будет выделено потенциальных микрокластеров и тем больше будет их плотность', min=0, step=1, max=100),
-        'epsilon': StrategyParam('Радиус окрестности микрокластера', float, 0.8, description='(epsilon) Определяет epsilon-окрестность микрокластеров. Чем больше, тем более грубой будет финальная кластеризация, p-micro-clustres станут крупнее.', min=0, step=0.0001, max=100.0),
-        'offline_option': StrategyParam('Множитель для epsilon на оффлайн фазе', float, 1.7, description='(offline_option) Расстояние между центрами p-micro-clusters <= epsilon*offline_option Чем больше, тем более грубой будет финальная кластеризация, кластеры станут крупнее, более отдаленные p-micro-clusters будут объединяться в один кластер.', min=0, step=0.01, max=100.0),
+        'lambd': AlgorithmStrategyParam('Коэффициент затухания', float, 0.001, description='(Decaying factor) Параметр, контролирующий важность исторических данных для текущего кластера. Коэффициента затухания должен быть строго больше 0.', min=0, step=0.0001, max=100.0),
+        'beta': AlgorithmStrategyParam('Коэффициент толерантности к шуму', float, 0.75, description='(Beta factor) Параметр, регулирующий границу между потенциальными микрокластерами и шумом. Значение бета должно быть в интеравале (0,1]. Чем больше beta, тем меньше число ложноположительных кластеров.', min=0, step=0.01, max=1.0),
+        'mu': AlgorithmStrategyParam('Параметр минимальной плотности потенциального микрокластера', int, 8, description='(mu) Параметр, определяющий порог выбросов (o-micro-cluster) относительно потенциального микрокластера (p-micro-clusters). Должен находится в интервале (1/beta, inf]. Чем больше, тем меньше будет выделено потенциальных микрокластеров и тем больше будет их плотность', min=0, step=1, max=100),
+        'epsilon': AlgorithmStrategyParam('Радиус окрестности микрокластера', float, 0.8, description='(epsilon) Определяет epsilon-окрестность микрокластеров. Чем больше, тем более грубой будет финальная кластеризация, p-micro-clustres станут крупнее.', min=0, step=0.0001, max=100.0),
+        'offline_option': AlgorithmStrategyParam('Множитель для epsilon на оффлайн фазе', float, 1.7, description='(offline_option) Расстояние между центрами p-micro-clusters <= epsilon*offline_option Чем больше, тем более грубой будет финальная кластеризация, кластеры станут крупнее, более отдаленные p-micro-clusters будут объединяться в один кластер.', min=0, step=0.01, max=100.0),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='DENSTREAM', text_description='Density-Based Clustering over an Evolving Data Stream with Noise (pyDenStream)',
         features=strategy_features('denstream'),
     )
