@@ -11,6 +11,7 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QLabel, QLineEdit, QVBoxLayout, QWidget
 
 from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig, AlgorithmStrategyDescription, AlgorithmStrategyParam
+from src.util.generation_strategy_manager import GenerationStrategyConfig
 from src.widgets.bool_parameter.bool_parameter import BoolParameter
 from src.widgets.num_parameter.num_parameter import NumParameter
 from src.widgets.string_parameter.string_parameter import StringParameter
@@ -62,11 +63,11 @@ class StrategyParameters(QWidget):
         self._clear_parameters()
         self.config = config if config is not None else {}
         self.parameters = (self.config.parameters
-                           if isinstance(self.config, AlgorithmStrategyConfig) else self.config)
+                           if isinstance(self.config, (AlgorithmStrategyConfig, GenerationStrategyConfig)) else self.config)
         self._name.setText(description.name if description else '')
         self._description.setText(description.text_description if description else '')
         with QSignalBlocker(self.name_edit):
-            self.name_edit.setText(self.config.name if isinstance(self.config, AlgorithmStrategyConfig) else '')
+            self.name_edit.setText(self.config.name if isinstance(self.config, (AlgorithmStrategyConfig, GenerationStrategyConfig)) else '')
 
         for key, param in params.items():
             value = self.parameters.setdefault(key, param.default)
@@ -96,7 +97,7 @@ class StrategyParameters(QWidget):
         self.parameter_widgets.clear()
 
     def _name_changed(self, name: str) -> None:
-        if isinstance(self.config, AlgorithmStrategyConfig):
+        if isinstance(self.config, (AlgorithmStrategyConfig, GenerationStrategyConfig)):
             self.config.name = name
             self.configChanged.emit(self.config)
 
