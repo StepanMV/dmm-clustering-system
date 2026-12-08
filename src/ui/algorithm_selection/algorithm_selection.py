@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 
 import src.algorithms  # Register the available strategies in the shared registry.
 from src.util.strategy_manager import StrategiesManager, StrategyConfig
-from src.widgets.algorithm_parameters.algorithm_parameters import AlgorithmParameters
+from src.widgets.strategy_parameters.strategy_parameters import StrategyParameters
 
 
 # The parameter count is a literature characteristic, not the number of controls.
@@ -160,7 +160,7 @@ class AlgorithmSelection(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(9, 9, 9, 9)
         self.splitter = QSplitter(Qt.Orientation.Horizontal, self)
-        self.parameter_editor = AlgorithmParameters(parent=self.splitter)
+        self.parameter_editor = StrategyParameters(parent=self.splitter)
         self.splitter.addWidget(self.parameter_editor)
         self.splitter.addWidget(self.ui)
         self.splitter.setStretchFactor(0, 1)

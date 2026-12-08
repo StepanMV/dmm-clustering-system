@@ -16,7 +16,7 @@ from src.widgets.num_parameter.num_parameter import NumParameter
 from src.widgets.string_parameter.string_parameter import StringParameter
 
 
-class AlgorithmParameters(QWidget):
+class StrategyParameters(QWidget):
     """Display parameters and write edits into the supplied configuration.
 
     ``config`` may be a StrategyConfig or its mutable parameters dictionary.
@@ -44,7 +44,7 @@ class AlgorithmParameters(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.ui)
-        self._name = self.ui.findChild(QLabel, 'label_algorithm_name')
+        self._name = self.ui.findChild(QLabel, 'label_strategy_name')
         self._description = self.ui.findChild(QLabel, 'label_description')
         self.name_edit = self.ui.findChild(QLineEdit, 'edit_config_name')
         self.name_edit.textChanged.connect(self._name_changed)

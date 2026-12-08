@@ -75,7 +75,7 @@
     </layout>
    </item>
    <item>
-    <widget class="ElidedLabel" name="label_algorithm_name">
+    <widget class="ElidedLabel" name="label_strategy_name">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
        <horstretch>0</horstretch>
