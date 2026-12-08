@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>AlgorithmParameters</class>
- <widget class="QWidget" name="AlgorithmParameters">
+ <class>StrategyParameters</class>
+ <widget class="QWidget" name="StrategyParameters">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -15,7 +15,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
-    <widget class="QLabel" name="label_algorithm_name">
+    <widget class="QLabel" name="label_strategy_name">
      <property name="font">
       <font>
        <pointsize>14</pointsize>

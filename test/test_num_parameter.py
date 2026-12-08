@@ -10,7 +10,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from src.util.strategy_manager import StrategyParam
-from src.widgets.algorithm_parameters.algorithm_parameters import AlgorithmParameters
+from widgets.strategy_parameters.strategy_parameters import StrategyParameters
 from src.widgets.num_parameter.num_parameter import NumParameter
 
 
@@ -37,7 +37,7 @@ class NumParameterTests(unittest.TestCase):
     def test_infinity_preserves_value_and_updates_config(self):
         param = StrategyParam('Limit', float, math.inf, min=0, max=10, step=1)
         config = {'limit': math.inf}
-        form = AlgorithmParameters({'limit': param}, config=config)
+        form = StrategyParameters({'limit': param}, config=config)
         form.show()
         editor = form.parameter_widgets['limit']
         self.assertTrue(editor.isInfinite())
@@ -59,7 +59,7 @@ class NumParameterTests(unittest.TestCase):
             'count': StrategyParam('Count', int, 2, min=0, max=10, step=1),
             'enabled': StrategyParam('Enabled', bool, True),
         }
-        form = AlgorithmParameters(params)
+        form = StrategyParameters(params)
         form.resize(500, 400)
         form.show()
         self.app.processEvents()

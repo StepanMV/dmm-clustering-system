@@ -48,7 +48,7 @@ class CardTests(unittest.TestCase):
         index = cards.grid.indexOf(cards.add_button)
         row, column, _, _ = cards.grid.getItemPosition(index)
         self.assertEqual((row, column), divmod(len(cards.cards), narrow_columns))
-        self.assertIn('unavailable', cards.cards[0].findChild(QLabel, 'label_algorithm_name').toolTip())
+        self.assertIn('unavailable', cards.cards[0].findChild(QLabel, 'label_strategy_name').toolTip())
 
     @patch('src.ui.main_window.main_window.AlgorithmSelection')
     def test_add_saves_and_cancel_does_not(self, dialog_class):

@@ -31,7 +31,7 @@ class ConfigCard(QFrame):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.ui)
         self.name_label = self.ui.findChild(ElidedLabel, 'label_config_name')
-        self.definition_label = self.ui.findChild(ElidedLabel, 'label_algorithm_name')
+        self.definition_label = self.ui.findChild(ElidedLabel, 'label_strategy_name')
         self.parameters_layout = self.ui.findChild(QVBoxLayout, 'layout_parameters')
         self.edit_button = self.ui.findChild(QPushButton, 'button_edit')
         self.delete_button = self.ui.findChild(QPushButton, 'button_delete')

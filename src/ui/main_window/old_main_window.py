@@ -884,7 +884,7 @@ class MainWindow(QMainWindow):
                                       0, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)
                 gl1_fr3.addWidget(QLabel("Выберите алгоритмы кластеризации: ", objectName='lb1_fr3'),
                                   0, 0, 1, 2, Qt.AlignmentFlag.AlignLeft)
-                tw3_fr3 = self.__create_algorithm_parameters_table()
+                tw3_fr3 = self.__create_strategy_parameters_table()
                 gl1_fr3.addWidget(tw3_fr3, 1, 0, 1, 2,
                                   Qt.AlignmentFlag.AlignCenter)
                 # -----------------------------------------------------------------------------------------------------#
@@ -910,7 +910,7 @@ class MainWindow(QMainWindow):
         @brief  Настраивает таблицу выбора и настройки алгоритмов кластеризации
     """
 
-    def __create_algorithm_parameters_table(self) -> QTableWidget:
+    def __create_strategy_parameters_table(self) -> QTableWidget:
         # Создаём таблицу
         tw3_fr3 = QTableWidget(visible=True, objectName='tw3_fr3', columnCount=3, rowCount=StrategiesManager.strategiesCount(),
                                minimumSize=QSize(300, 350),
@@ -955,7 +955,7 @@ class MainWindow(QMainWindow):
             tw3_fr3.setCellWidget(idx, 2, optionsButton)
             idx += 1
 
-        self.__algorithm_parameters_table = tw3_fr3
+        self.__strategy_parameters_table = tw3_fr3
 
         return tw3_fr3
 
@@ -1282,7 +1282,7 @@ class MainWindow(QMainWindow):
     '''
 
     def clickStartClustering(self):
-        rowCount = self.__algorithm_parameters_table.rowCount()
+        rowCount = self.__strategy_parameters_table.rowCount()
 
         # Находим нужные виджеты для определения типа кластеризации
         # TODO: Найти где они создаются и добавить как переменную у класса окна, чтобы вот так не
@@ -1310,7 +1310,7 @@ class MainWindow(QMainWindow):
         # Формируем очередь методов для обработки
         self.__clustering_queue = []
         for idx in range(rowCount):
-            checkBox: QCheckBox = self.__algorithm_parameters_table.cellWidget(idx, 0)
+            checkBox: QCheckBox = self.__strategy_parameters_table.cellWidget(idx, 0)
             stratId: str = checkBox.property("__stratId")
             if not checkBox.isChecked():
                 self._mdiarea.findChild(
