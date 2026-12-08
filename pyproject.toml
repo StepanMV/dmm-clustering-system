@@ -27,6 +27,7 @@ files = [
     "src/widgets/string_parameter/string_parameter.py",
     "src/widgets/string_parameter/string_parameter.ui",
     "src/widgets/elided_lable/elided_lable.py",
+    "src/widgets/square_graphics_view/square_graphics_view.py",
     "src/widgets/config_card/config_card.py",
     "src/widgets/config_card/config_card.ui",
     "resources/resource.qrc",
