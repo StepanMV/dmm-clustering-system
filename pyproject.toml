@@ -17,6 +17,8 @@ files = [
     "src/ui/main_window/algorithm_cards.py",
     "src/ui/algorithm_selection/algorithm_selection.py",
     "src/ui/algorithm_selection/algorithm_selection.ui",
+    "src/ui/generator_selection/generator_selection.py",
+    "src/ui/generator_selection/generator_selection.ui",
     "src/widgets/strategy_parameters/strategy_parameters.py",
     "src/widgets/strategy_parameters/strategy_parameters.ui",
     "src/widgets/no_wheel_slider/no_wheel_slider.py",
