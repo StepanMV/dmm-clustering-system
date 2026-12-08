@@ -15,7 +15,8 @@ import tempfile
 from typing import Any
 from uuid import uuid4
 
-from src.util.strategy_manager import StrategyConfig
+from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
+from src.util.generation_strategy_manager import GenerationStrategyConfig
 
 
 @dataclass
@@ -27,11 +28,17 @@ class SavedConfig:
     id: str = field(default_factory=lambda: str(uuid4()))
     enabled: bool = True
 
-    def to_strategy(self) -> StrategyConfig:
+    def to_strategy(self) -> AlgorithmStrategyConfig:
         """Return an independent executable algorithm configuration."""
         if self.kind != 'algorithm':
             raise ValueError('Not an algorithm configuration')
-        return StrategyConfig(self.definition_id, deepcopy(self.parameters), self.name)
+        return AlgorithmStrategyConfig(self.definition_id, deepcopy(self.parameters), self.name)
+
+    def to_generation(self) -> GenerationStrategyConfig:
+        """Return an independent generation configuration."""
+        if self.kind != 'dataset':
+            raise ValueError('Not a dataset configuration')
+        return GenerationStrategyConfig(self.definition_id, deepcopy(self.parameters), self.name)
 
 
 def _encode(value):
@@ -110,8 +117,11 @@ class ConfigManager:
     def remove(self, config_id: str) -> None:
         del self._configs[config_id]
 
-    def add_strategy(self, config: StrategyConfig) -> SavedConfig:
+    def add_strategy(self, config: AlgorithmStrategyConfig) -> SavedConfig:
         return self.add(SavedConfig('algorithm', config.strategy_id, config.name, config.parameters))
+
+    def add_generation(self, config: GenerationStrategyConfig) -> SavedConfig:
+        return self.add(SavedConfig('dataset', config.strategy_id, config.name, config.parameters))
 
     def names(self, kind: str | None = None) -> set[str]:
         return {config.name for config in self.list(kind)}

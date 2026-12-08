@@ -21,7 +21,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
@@ -247,22 +247,22 @@ def _relabel(labels):
     return result
 
 
-@StrategiesManager.register('proclus')
-class ProclusStrategy(Strategy):
+@AlgorithmStrategiesManager.register('proclus')
+class ProclusStrategy(AlgorithmStrategy):
     params = {
-        'n_clusters': StrategyParam('Число кластеров (k)', int, 3, description='Число кластеров, не меньше 2.', min=0, step=1, max=100),
-        'avg_dimensions': StrategyParam('Среднее число признаков (l)', int, 2, description='Средний размер набора признаков кластера; всего выбирается k*l, не меньше 2 на кластер. Не больше числа признаков данных.', min=0, step=1, max=100),
-        'sample_factor': StrategyParam('Множитель выборки (A)', int, 30, description='Размер случайной выборки A*k для поиска кандидатов в медоиды.', min=0, step=1, max=100),
-        'medoid_factor': StrategyParam('Множитель кандидатов (B)', int, 10, description='Число кандидатов в медоиды B*k, выбираемых жадно из выборки.', min=0, step=1, max=100),
-        'min_deviation': StrategyParam('Мин. доля кластера', float, 0.1, description='Медоид плохой, если в его кластере меньше N/k * min_deviation точек.', min=0, step=0.01, max=1.0),
-        'max_no_improve': StrategyParam('Итераций без улучшения', int, 30, description='Остановка второй фазы после стольких итераций без улучшения.', min=0, step=1, max=100),
-        'n_init': StrategyParam('Число запусков', int, 3, description='Независимые запуски с разными сидами; берётся запуск с лучшей целевой функцией (как n_init в KMeans).', min=0, step=1, max=100),
-        'detect_outliers': StrategyParam('Выделять выбросы', bool, True, description='Точки, далёкие от всех медоидов в их признаках, получают метку -1.'),
-        'normalize': StrategyParam('Нормализовать данные', bool, False, description='StandardScaler перед кластеризацией (признаки в разных единицах).'),
-        'random_state': StrategyParam('Seed', int, 0, description='сид генератора случайных чисел.', min=0, step=1, max=4294967295),
+        'n_clusters': AlgorithmStrategyParam('Число кластеров (k)', int, 3, description='Число кластеров, не меньше 2.', min=0, step=1, max=100),
+        'avg_dimensions': AlgorithmStrategyParam('Среднее число признаков (l)', int, 2, description='Средний размер набора признаков кластера; всего выбирается k*l, не меньше 2 на кластер. Не больше числа признаков данных.', min=0, step=1, max=100),
+        'sample_factor': AlgorithmStrategyParam('Множитель выборки (A)', int, 30, description='Размер случайной выборки A*k для поиска кандидатов в медоиды.', min=0, step=1, max=100),
+        'medoid_factor': AlgorithmStrategyParam('Множитель кандидатов (B)', int, 10, description='Число кандидатов в медоиды B*k, выбираемых жадно из выборки.', min=0, step=1, max=100),
+        'min_deviation': AlgorithmStrategyParam('Мин. доля кластера', float, 0.1, description='Медоид плохой, если в его кластере меньше N/k * min_deviation точек.', min=0, step=0.01, max=1.0),
+        'max_no_improve': AlgorithmStrategyParam('Итераций без улучшения', int, 30, description='Остановка второй фазы после стольких итераций без улучшения.', min=0, step=1, max=100),
+        'n_init': AlgorithmStrategyParam('Число запусков', int, 3, description='Независимые запуски с разными сидами; берётся запуск с лучшей целевой функцией (как n_init в KMeans).', min=0, step=1, max=100),
+        'detect_outliers': AlgorithmStrategyParam('Выделять выбросы', bool, True, description='Точки, далёкие от всех медоидов в их признаках, получают метку -1.'),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, False, description='StandardScaler перед кластеризацией (признаки в разных единицах).'),
+        'random_state': AlgorithmStrategyParam('Seed', int, 0, description='сид генератора случайных чисел.', min=0, step=1, max=4294967295),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='PROCLUS', text_description='Проекционная кластеризация: k медоидов, у каждого свой набор признаков',
         features=strategy_features('proclus'),
     )

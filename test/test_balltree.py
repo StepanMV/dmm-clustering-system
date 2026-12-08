@@ -21,11 +21,11 @@ ALGORITHM_NAME = "BallTree"
 try:
     from src.algorithms.ball_tree import (
         ConcreteStrategyBallTree,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
-    from util.strategy_manager import (
+    from util.algorithm_strategy_manager import (
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
 
     ALGORITHM_AVAILABLE = True
@@ -86,7 +86,7 @@ def test_basic_2d_clustering():
 
     X, y_true = generate_test_data_2d('blobs', n_samples=200, centers=3, cluster_std=0.5)
 
-    config = StrategiesManager.getStrategyRunConfigById("balltree")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("balltree")
     config["n_clusters"] = 3
     config["linkage_method"] = "ward"
     config["metric"] = "euclidean"
@@ -140,7 +140,7 @@ def test_parameter_sensitivity():
     axes = axes.ravel()
 
     for i, n_clust in enumerate(n_clusters_values):
-        config = StrategiesManager.getStrategyRunConfigById("balltree")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("balltree")
         config["n_clusters"] = n_clust
         config["linkage_method"] = "ward"
         config["metric"] = "euclidean"
@@ -182,7 +182,7 @@ def test_different_datasets():
     for i, (name, dataset_type, params) in enumerate(datasets):
         X, _ = generate_test_data_2d(dataset_type, n_samples=200, **params)
 
-        config = StrategiesManager.getStrategyRunConfigById("balltree")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("balltree")
         config["n_clusters"] = 3
         config["linkage_method"] = "ward"
         config["metric"] = "euclidean"
@@ -217,7 +217,7 @@ def test_3d_clustering():
 
     X, y_true = generate_test_data_3d(n_samples=200, n_clusters=3)
 
-    config = StrategiesManager.getStrategyRunConfigById("balltree")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("balltree")
     config["n_clusters"] = 3
     config["linkage_method"] = "ward"
     config["metric"] = "euclidean"
@@ -261,19 +261,19 @@ def test_3d_clustering():
 
 
 def test_strategy_integration():
-    """ТЕСТ 5: Интеграция с фреймворком (Strategy Pattern)"""
+    """ТЕСТ 5: Интеграция с фреймворком (AlgorithmStrategy Pattern)"""
     print("="*80)
-    print("ТЕСТ 5: Интеграция с Фреймворком (Strategy Pattern)")
+    print("ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
 
     if not STRATEGY_AVAILABLE:
-        print("❌ Strategy Pattern не доступен. Пропускаем тест.")
+        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
         return
 
     X, y_true = generate_test_data_2d('blobs', n_samples=150, centers=2)
 
     try:
-        config = StrategiesManager.getStrategyRunConfigById("balltree")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("balltree")
         config["n_clusters"] = 2
         config["linkage_method"] = "ward"
         config["metric"] = "euclidean"
@@ -291,7 +291,7 @@ def test_strategy_integration():
         fig, ax = plt.subplots(figsize=(8, 6))
 
         scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через Strategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
+        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
         ax.set_xlabel('X₁', fontsize=12)
         ax.set_ylabel('X₂', fontsize=12)
         ax.grid(True, alpha=0.3)

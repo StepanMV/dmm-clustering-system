@@ -6,15 +6,15 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from src.util.config_manager import ConfigManager, SavedConfig
-from src.util.strategy_manager import StrategyConfig
+from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
 
 
 class ConfigManagerTests(unittest.TestCase):
     def test_round_trip_multiple_configs_and_special_values(self):
         manager = ConfigManager()
-        first = manager.add_strategy(StrategyConfig('unknown_algorithm', {'limit': math.inf, 'lower': -math.inf,
+        first = manager.add_strategy(AlgorithmStrategyConfig('unknown_algorithm', {'limit': math.inf, 'lower': -math.inf,
                                       'nested': [{'$float': 'literal', '$dict': [1]}]}, 'Trial'))
-        second = manager.add_strategy(StrategyConfig('unknown_algorithm', {'limit': 5}, 'Trial'))
+        second = manager.add_strategy(AlgorithmStrategyConfig('unknown_algorithm', {'limit': 5}, 'Trial'))
         manager.add(SavedConfig('dataset', 'future_generator', 'Data', {'offset': [0, 1]}))
         self.assertNotEqual(first.id, second.id)
         first.parameters['limit'] = 10

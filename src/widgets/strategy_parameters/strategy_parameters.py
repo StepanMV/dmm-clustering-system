@@ -10,7 +10,7 @@ from PySide6.QtCore import QFile, QIODevice, QObject, QSignalBlocker, Signal
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QLabel, QLineEdit, QVBoxLayout, QWidget
 
-from src.util.strategy_manager import StrategyConfig, StrategyDescription, StrategyParam
+from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig, AlgorithmStrategyDescription, AlgorithmStrategyParam
 from src.widgets.bool_parameter.bool_parameter import BoolParameter
 from src.widgets.num_parameter.num_parameter import NumParameter
 from src.widgets.string_parameter.string_parameter import StringParameter
@@ -19,7 +19,7 @@ from src.widgets.string_parameter.string_parameter import StringParameter
 class StrategyParameters(QWidget):
     """Display parameters and write edits into the supplied configuration.
 
-    ``config`` may be a StrategyConfig or its mutable parameters dictionary.
+    ``config`` may be a AlgorithmStrategyConfig or its mutable parameters dictionary.
     Call :meth:`set_strategy` to reuse the widget for another strategy. Numeric
     bounds describe the initial slider range, not algorithm validation rules.
     """
@@ -27,9 +27,9 @@ class StrategyParameters(QWidget):
     parameterChanged = Signal(str, object)
     configChanged = Signal(object)
 
-    def __init__(self, params: Mapping[str, StrategyParam] | None = None,
-                 description: StrategyDescription | None = None,
-                 config: StrategyConfig | dict | None = None, parent=None):
+    def __init__(self, params: Mapping[str, AlgorithmStrategyParam] | None = None,
+                 description: AlgorithmStrategyDescription | None = None,
+                 config: AlgorithmStrategyConfig | dict | None = None, parent=None):
         super().__init__(parent)
         ui_file = QFile(str(Path(__file__).with_suffix('.ui')))
         if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
@@ -51,22 +51,22 @@ class StrategyParameters(QWidget):
         contents = self.ui.findChild(QWidget, 'scroll_parameters_contents')
         self._parameter_layout = contents.layout()
         self.parameter_widgets: dict[str, QWidget] = {}
-        self.config: StrategyConfig | dict = {}
+        self.config: AlgorithmStrategyConfig | dict = {}
         self.parameters: dict = {}
         self.set_strategy(params or {}, description, config)
 
-    def set_strategy(self, params: Mapping[str, StrategyParam],
-                     description: StrategyDescription | None,
-                     config: StrategyConfig | dict | None = None) -> None:
+    def set_strategy(self, params: Mapping[str, AlgorithmStrategyParam],
+                     description: AlgorithmStrategyDescription | None,
+                     config: AlgorithmStrategyConfig | dict | None = None) -> None:
         """Replace the form contents and bind them to ``config``."""
         self._clear_parameters()
         self.config = config if config is not None else {}
         self.parameters = (self.config.parameters
-                           if isinstance(self.config, StrategyConfig) else self.config)
+                           if isinstance(self.config, AlgorithmStrategyConfig) else self.config)
         self._name.setText(description.name if description else '')
         self._description.setText(description.text_description if description else '')
         with QSignalBlocker(self.name_edit):
-            self.name_edit.setText(self.config.name if isinstance(self.config, StrategyConfig) else '')
+            self.name_edit.setText(self.config.name if isinstance(self.config, AlgorithmStrategyConfig) else '')
 
         for key, param in params.items():
             value = self.parameters.setdefault(key, param.default)
@@ -96,7 +96,7 @@ class StrategyParameters(QWidget):
         self.parameter_widgets.clear()
 
     def _name_changed(self, name: str) -> None:
-        if isinstance(self.config, StrategyConfig):
+        if isinstance(self.config, AlgorithmStrategyConfig):
             self.config.name = name
             self.configChanged.emit(self.config)
 
@@ -107,14 +107,14 @@ class StrategyParameters(QWidget):
         self.parameterChanged.emit(key, value)
         self.configChanged.emit(self.config)
 
-    def _bool_editor(self, key: str, param: StrategyParam, value: object) -> BoolParameter:
+    def _bool_editor(self, key: str, param: AlgorithmStrategyParam, value: object) -> BoolParameter:
         editor = BoolParameter(self)
         editor.ui.label_value.setText(param.name)
         editor.ui.check_value.setChecked(bool(value))
         editor.ui.check_value.toggled.connect(lambda checked: self._set_value(key, checked))
         return editor
 
-    def _string_editor(self, key: str, param: StrategyParam, value: object) -> StringParameter:
+    def _string_editor(self, key: str, param: AlgorithmStrategyParam, value: object) -> StringParameter:
         editor = StringParameter(self)
         editor.ui.label_value.setText(param.name)
         combo = editor.ui.combo_value
@@ -133,7 +133,7 @@ class StrategyParameters(QWidget):
             combo.editTextChanged.connect(lambda text: self._set_value(key, text))
         return editor
 
-    def _number_editor(self, key: str, param: StrategyParam, value: object) -> NumParameter:
+    def _number_editor(self, key: str, param: AlgorithmStrategyParam, value: object) -> NumParameter:
         editor = NumParameter(self)
         editor.ui.label_value.setText(param.name)
         number = float(value)

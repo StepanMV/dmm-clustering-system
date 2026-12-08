@@ -9,7 +9,7 @@ import numpy as np
 from typing import Dict, List, Tuple, Optional
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -186,19 +186,19 @@ class HPStreamClustering:
         return self.fit(X).labels_
 
 
-@StrategiesManager.register('hpstream')
+@AlgorithmStrategiesManager.register('hpstream')
 
-class HpStreamStrategy(Strategy):
+class HpStreamStrategy(AlgorithmStrategy):
     """Стратегия HPStream"""
     params = {
-        'num_clusters': StrategyParam('Количество кластеров', int, 5, description='Желаемое количество кластеров', min=0, step=1, max=100),
-        'projection_threshold': StrategyParam('Порог проекции', float, 0.1, description='Порог для определения значимых размерностей', min=0, step=0.01, max=1.0),
-        'window_size': StrategyParam('Размер окна', int, 1000, description='Размер окна для потоковых данных', min=0, step=1, max=1000),
-        'fade_threshold': StrategyParam('Порог затухания', float, 0.1, description='Коэффициент затухания весов размерностей', min=0, step=0.01, max=1.0),
-        'max_iterations': StrategyParam('Макс. итераций', int, 100, description='Максимальное количество итераций', min=0, step=1, max=100),
+        'num_clusters': AlgorithmStrategyParam('Количество кластеров', int, 5, description='Желаемое количество кластеров', min=0, step=1, max=100),
+        'projection_threshold': AlgorithmStrategyParam('Порог проекции', float, 0.1, description='Порог для определения значимых размерностей', min=0, step=0.01, max=1.0),
+        'window_size': AlgorithmStrategyParam('Размер окна', int, 1000, description='Размер окна для потоковых данных', min=0, step=1, max=1000),
+        'fade_threshold': AlgorithmStrategyParam('Порог затухания', float, 0.1, description='Коэффициент затухания весов размерностей', min=0, step=0.01, max=1.0),
+        'max_iterations': AlgorithmStrategyParam('Макс. итераций', int, 100, description='Максимальное количество итераций', min=0, step=1, max=100),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='HPStream Projected Clustering', text_description='Проекционная кластеризация потоковых данных высоких размерностей',
         features=strategy_features('hpstream'),
     )

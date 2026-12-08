@@ -28,7 +28,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
@@ -201,22 +201,22 @@ class DENCLUE:
         return self.fit(data).labels_
 
 
-@StrategiesManager.register('denclue')
-class DenclueStrategy(Strategy):
+@AlgorithmStrategiesManager.register('denclue')
+class DenclueStrategy(AlgorithmStrategy):
     """Стратегия кластеризации методом DENCLUE."""
 
     params = {
-        'sigma': StrategyParam('Ширина гауссовского ядра', float, 0.5, description='Положительный масштаб влияния точки в единицах признаков.', min=0, step=0.01, max=100.0),
-        'xi': StrategyParam('Минимальная плотность', float, 0.01, description='От 0 до 1: порог среднего гауссовского влияния в аттракторе.', min=0, step=0.01, max=100.0),
-        'tolerance': StrategyParam('Допуск сходимости', float, 0.0001, description='Положительный порог евклидова перемещения аттрактора.', min=0, step=0.0001, max=100.0),
-        'max_iter': StrategyParam('Максимальное число итераций', int, 200, description='Положительный лимит; несошедшиеся точки получают метку -1.', min=0, step=1, max=100),
-        'merge_radius': StrategyParam('Радиус объединения аттракторов', float, 0.5, description='Положительный радиус поиска соседних аттракторов; между ними проверяется плотность.', min=0, step=0.01, max=100.0),
-        'min_cluster_size': StrategyParam('Минимальный размер кластера', int, 1, description='Кластеры меньшего размера считаются шумом. Не меньше 1.', min=0, step=1, max=100),
-        'normalize': StrategyParam('Нормализовать данные', bool, False, description='StandardScaler перед кластеризацией; sigma и радиус задаются в новом масштабе.'),
-        'batch_size': StrategyParam('Размер блока вычислений', int, 128, description='Число одновременно обрабатываемых точек; ограничивает память, не размер выборки.', min=0, step=1, max=1280),
+        'sigma': AlgorithmStrategyParam('Ширина гауссовского ядра', float, 0.5, description='Положительный масштаб влияния точки в единицах признаков.', min=0, step=0.01, max=100.0),
+        'xi': AlgorithmStrategyParam('Минимальная плотность', float, 0.01, description='От 0 до 1: порог среднего гауссовского влияния в аттракторе.', min=0, step=0.01, max=100.0),
+        'tolerance': AlgorithmStrategyParam('Допуск сходимости', float, 0.0001, description='Положительный порог евклидова перемещения аттрактора.', min=0, step=0.0001, max=100.0),
+        'max_iter': AlgorithmStrategyParam('Максимальное число итераций', int, 200, description='Положительный лимит; несошедшиеся точки получают метку -1.', min=0, step=1, max=100),
+        'merge_radius': AlgorithmStrategyParam('Радиус объединения аттракторов', float, 0.5, description='Положительный радиус поиска соседних аттракторов; между ними проверяется плотность.', min=0, step=0.01, max=100.0),
+        'min_cluster_size': AlgorithmStrategyParam('Минимальный размер кластера', int, 1, description='Кластеры меньшего размера считаются шумом. Не меньше 1.', min=0, step=1, max=100),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, False, description='StandardScaler перед кластеризацией; sigma и радиус задаются в новом масштабе.'),
+        'batch_size': AlgorithmStrategyParam('Размер блока вычислений', int, 128, description='Число одновременно обрабатываемых точек; ограничивает память, не размер выборки.', min=0, step=1, max=1280),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='DENCLUE', text_description='Гауссовская плотность, аттракторы и выделение шума',
         features=strategy_features('denclue'),
     )

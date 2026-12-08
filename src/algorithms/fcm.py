@@ -28,29 +28,29 @@ from pyclustering.cluster.fcm import fcm
 from sklearn.cluster import kmeans_plusplus
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
 )
 
 
-@StrategiesManager.register('fcm_pyc')
-class PyclusteringFcmStrategy(Strategy):
+@AlgorithmStrategiesManager.register('fcm_pyc')
+class PyclusteringFcmStrategy(AlgorithmStrategy):
     """Стратегия кластеризации методом FCM из pyclustering."""
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='От 1 до количества различных объектов в данных.', min=0, step=1, max=100),
-        'm': StrategyParam('Фаззи-фактор', float, 2.0, description='Степень нечёткости кластеров; строго больше 1.', min=0, step=0.01, max=100.0),
-        'tolerance': StrategyParam('Допуск перемещения центров', float, 0.001, description='Порог максимального квадрата смещения центра; строго больше 0.', min=0, step=0.0001, max=100.0),
-        'itermax': StrategyParam('Максимальное число итераций', int, 200, description='Положительное ограничение числа итераций FCM.', min=0, step=1, max=100),
-        'init': StrategyParam('Инициализация центров', str, 'kmeans++', description='kmeans++ или случайный выбор различных объектов.', choices=['kmeans++', 'random']),
-        'random_state': StrategyParam('Состояние случайности', int, 42, description='Seed начальных центров: целое число от 0 до 4294967295.', min=0, step=1, max=4294967295),
-        'normalize': StrategyParam('Нормализовать данные', bool, False, description='StandardScaler: нулевое среднее и единичная дисперсия признаков.'),
-        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать CCORE, если доступно; иначе перейти на Python.'),
+        'n_clusters': AlgorithmStrategyParam('Количество кластеров', int, 3, description='От 1 до количества различных объектов в данных.', min=0, step=1, max=100),
+        'm': AlgorithmStrategyParam('Фаззи-фактор', float, 2.0, description='Степень нечёткости кластеров; строго больше 1.', min=0, step=0.01, max=100.0),
+        'tolerance': AlgorithmStrategyParam('Допуск перемещения центров', float, 0.001, description='Порог максимального квадрата смещения центра; строго больше 0.', min=0, step=0.0001, max=100.0),
+        'itermax': AlgorithmStrategyParam('Максимальное число итераций', int, 200, description='Положительное ограничение числа итераций FCM.', min=0, step=1, max=100),
+        'init': AlgorithmStrategyParam('Инициализация центров', str, 'kmeans++', description='kmeans++ или случайный выбор различных объектов.', choices=['kmeans++', 'random']),
+        'random_state': AlgorithmStrategyParam('Состояние случайности', int, 42, description='Seed начальных центров: целое число от 0 до 4294967295.', min=0, step=1, max=4294967295),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, False, description='StandardScaler: нулевое среднее и единичная дисперсия признаков.'),
+        'ccore': AlgorithmStrategyParam('Использовать C++', bool, True, description='Использовать CCORE, если доступно; иначе перейти на Python.'),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='FCM (PyClustering)', text_description='Расширенный Fuzzy C-Means: выбор начальных центров и нормализация',
         features=strategy_features('fcm_pyc'),
     )

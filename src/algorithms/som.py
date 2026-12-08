@@ -34,7 +34,7 @@ import numpy as np
 from pyclustering.nnet.som import som, som_parameters, type_conn, type_init
 from sklearn.preprocessing import StandardScaler
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -191,8 +191,8 @@ def _fit_predict(features: np.ndarray, params: dict) -> np.ndarray:
     return _assign_to_neurons(features, weights)
 
 
-@StrategiesManager.register('som_pyc')
-class SomStrategy(Strategy):
+@AlgorithmStrategiesManager.register('som_pyc')
+class SomStrategy(AlgorithmStrategy):
     """
     Стратегия кластеризации самоорганизующейся картой Кохонена (SOM).
 
@@ -228,18 +228,18 @@ class SomStrategy(Strategy):
     """
 
     params = {
-        'rows': StrategyParam('Строк в сетке нейронов', int, 1, description='Число строк сетки нейронов. Максимальное число кластеров равно rows * cols. Для обычной кластеризации удобно rows = 1, а число кластеров задавать через cols.', min=0, step=1, max=100),
-        'cols': StrategyParam('Столбцов в сетке нейронов', int, 3, description='Число столбцов сетки нейронов. Максимальное число кластеров равно rows * cols.', min=0, step=1, max=100),
-        'conn_type': StrategyParam('Тип соединения нейронов', str, 'grid_eight', description='Какие нейроны сетки считаются соседями: - grid_eight: 8 соседей (по сторонам и диагоналям) - grid_four: 4 соседа (только по сторонам) - honeycomb: 6 соседей (шестиугольная сетка) - func_neighbor: соседство по функции расстояния', choices=['grid_eight', 'grid_four', 'honeycomb', 'func_neighbor']),
-        'init_type': StrategyParam('Инициализация весов', str, 'uniform_grid', description='Начальное расположение весов нейронов: - uniform_grid: равномерная сетка в области данных (рекомендуется) - random: случайно в области [0, 1] - random_centroid: случайно около центра данных - random_surface: случайно в пределах области данных', choices=['uniform_grid', 'random', 'random_centroid', 'random_surface']),
-        'epochs': StrategyParam('Количество эпох', int, 100, description='Сколько раз сеть проходит по всем данным при обучении. Рекомендуется: 100.', min=0, step=1, max=100),
-        'learn_rate': StrategyParam('Скорость обучения', float, 0.1, description='Начальная скорость обучения: насколько сильно веса нейрона-победителя сдвигаются к точке. Уменьшается с каждой эпохой.', min=0, step=0.01, max=100.0),
-        'random_state': StrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
-        'normalize': StrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
-        'ccore': StrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
+        'rows': AlgorithmStrategyParam('Строк в сетке нейронов', int, 1, description='Число строк сетки нейронов. Максимальное число кластеров равно rows * cols. Для обычной кластеризации удобно rows = 1, а число кластеров задавать через cols.', min=0, step=1, max=100),
+        'cols': AlgorithmStrategyParam('Столбцов в сетке нейронов', int, 3, description='Число столбцов сетки нейронов. Максимальное число кластеров равно rows * cols.', min=0, step=1, max=100),
+        'conn_type': AlgorithmStrategyParam('Тип соединения нейронов', str, 'grid_eight', description='Какие нейроны сетки считаются соседями: - grid_eight: 8 соседей (по сторонам и диагоналям) - grid_four: 4 соседа (только по сторонам) - honeycomb: 6 соседей (шестиугольная сетка) - func_neighbor: соседство по функции расстояния', choices=['grid_eight', 'grid_four', 'honeycomb', 'func_neighbor']),
+        'init_type': AlgorithmStrategyParam('Инициализация весов', str, 'uniform_grid', description='Начальное расположение весов нейронов: - uniform_grid: равномерная сетка в области данных (рекомендуется) - random: случайно в области [0, 1] - random_centroid: случайно около центра данных - random_surface: случайно в пределах области данных', choices=['uniform_grid', 'random', 'random_centroid', 'random_surface']),
+        'epochs': AlgorithmStrategyParam('Количество эпох', int, 100, description='Сколько раз сеть проходит по всем данным при обучении. Рекомендуется: 100.', min=0, step=1, max=100),
+        'learn_rate': AlgorithmStrategyParam('Скорость обучения', float, 0.1, description='Начальная скорость обучения: насколько сильно веса нейрона-победителя сдвигаются к точке. Уменьшается с каждой эпохой.', min=0, step=0.01, max=100.0),
+        'random_state': AlgorithmStrategyParam('Состояние случайности', int, 42, description='Инициализация генератора случайных чисел для воспроизводимости результатов.', min=0, step=1, max=4294967295),
+        'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
+        'ccore': AlgorithmStrategyParam('Использовать C++', bool, True, description='Использовать C++ часть библиотеки pyclustering для ускорения. Если она недоступна на текущей платформе, автоматически используется реализация на Python.'),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='SOM (PyClustering)', text_description='Самоорганизующаяся карта Кохонена из pyclustering',
         features=strategy_features('som_pyc'),
     )

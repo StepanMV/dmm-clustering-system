@@ -1,22 +1,22 @@
 from __future__ import annotations
 import numpy as np
 from skfuzzy.cluster import cmeans
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
-@StrategiesManager.register('fuzzy_cmeans')
-class SkfuzzyFcmStrategy(Strategy):
+@AlgorithmStrategiesManager.register('fuzzy_cmeans')
+class SkfuzzyFcmStrategy(AlgorithmStrategy):
     """Метод кластеризации с использованием Fuzzy C-Means из библиотеки scikit-fuzzy"""
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров для разбиения', min=0, step=1, max=100),
-        'm': StrategyParam('Фаззи-фактор', float, 2.0, description='(Fuzziness factor) Определяет степень размытости кластеров. Фактор должен быть строго больше 1 (m > 1)', step=0.01, max=100.0),
-        'error': StrategyParam('Допустимая ошибка', float, 0.005, description='(Tolerance) Критерий остановки алгоритма', min=0, step=0.0001, max=100.0),
-        'maxiter': StrategyParam('Максимальное число итераций', int, 1000, description='(Max iterations) Максимальное количество итераций', min=0, step=1, max=1000),
+        'n_clusters': AlgorithmStrategyParam('Количество кластеров', int, 3, description='(Number of clusters) Количество кластеров для разбиения', min=0, step=1, max=100),
+        'm': AlgorithmStrategyParam('Фаззи-фактор', float, 2.0, description='(Fuzziness factor) Определяет степень размытости кластеров. Фактор должен быть строго больше 1 (m > 1)', step=0.01, max=100.0),
+        'error': AlgorithmStrategyParam('Допустимая ошибка', float, 0.005, description='(Tolerance) Критерий остановки алгоритма', min=0, step=0.0001, max=100.0),
+        'maxiter': AlgorithmStrategyParam('Максимальное число итераций', int, 1000, description='(Max iterations) Максимальное количество итераций', min=0, step=1, max=1000),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='Fuzzy C-Means', text_description='',
         features=strategy_features('fuzzy_cmeans'),
     )

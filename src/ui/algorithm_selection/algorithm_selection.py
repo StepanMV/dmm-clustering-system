@@ -1,4 +1,4 @@
-"""Strategy selection dialog with a feature table and parameter editor."""
+"""AlgorithmStrategy selection dialog with a feature table and parameter editor."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 import src.algorithms  # Register the available strategies in the shared registry.
-from src.util.strategy_manager import StrategiesManager, StrategyConfig
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager, AlgorithmStrategyConfig
 from src.widgets.strategy_parameters.strategy_parameters import StrategyParameters
 
 
@@ -50,7 +50,7 @@ class StrategyTableModel(QAbstractTableModel):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._ids = list(StrategiesManager.available())
+        self._ids = list(AlgorithmStrategiesManager.available())
 
     def rowCount(self, parent=QModelIndex()):
         return 0 if parent.isValid() else len(self._ids)
@@ -71,7 +71,7 @@ class StrategyTableModel(QAbstractTableModel):
         if not index.isValid() or not 0 <= index.row() < len(self._ids):
             return None
         strategy_id = self._ids[index.row()]
-        description = StrategiesManager.get_description(strategy_id)
+        description = AlgorithmStrategiesManager.get_description(strategy_id)
         field = _COLUMNS[index.column()][1]
         value = description.name if field is None else getattr(description.features, field)
         if role == _ID_ROLE:
@@ -186,9 +186,9 @@ class AlgorithmSelection(QDialog):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.table.verticalHeader().hide()
 
-        self._configs: dict[str, StrategyConfig] = {}
+        self._configs: dict[str, AlgorithmStrategyConfig] = {}
         self._selected_id: str | None = None
-        self._result_config: StrategyConfig | None = None
+        self._result_config: AlgorithmStrategyConfig | None = None
         self._parameter_pane_initialized = False
         self.confirm_button.setEnabled(False)
         self.table.selectionModel().currentRowChanged.connect(self._selection_changed)
@@ -217,8 +217,8 @@ class AlgorithmSelection(QDialog):
             return
         strategy_id = current.data(_ID_ROLE)
         if strategy_id not in self._configs:
-            config = StrategiesManager.create_config(strategy_id)
-            base_name = StrategiesManager.get_description(strategy_id).name
+            config = AlgorithmStrategiesManager.create_config(strategy_id)
+            base_name = AlgorithmStrategiesManager.get_description(strategy_id).name
             used = self._existing_names | {item.name for item in self._configs.values()}
             config.name = base_name
             suffix = 1
@@ -228,8 +228,8 @@ class AlgorithmSelection(QDialog):
             self._configs[strategy_id] = config
         self._selected_id = strategy_id
         self.parameter_editor.set_strategy(
-            StrategiesManager.get_params(strategy_id),
-            StrategiesManager.get_description(strategy_id),
+            AlgorithmStrategiesManager.get_params(strategy_id),
+            AlgorithmStrategiesManager.get_description(strategy_id),
             self._configs[strategy_id],
         )
         self.parameter_editor.show()
@@ -266,6 +266,6 @@ class AlgorithmSelection(QDialog):
         self._result_config = None
         super().reject()
 
-    def selected_config(self) -> StrategyConfig | None:
+    def selected_config(self) -> AlgorithmStrategyConfig | None:
         """Return an independent selected configuration after confirmation."""
         return deepcopy(self._result_config)

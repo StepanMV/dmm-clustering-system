@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox
 
 from src.ui.main_window.main_window import MainWindow
 from src.util.config_manager import ConfigManager, SavedConfig
-from src.util.strategy_manager import StrategyConfig
+from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
 
 
 class CardTests(unittest.TestCase):
@@ -57,7 +57,7 @@ class CardTests(unittest.TestCase):
         self.window.algorithm_cards.add_button.click()
         self.assertFalse(self.path.exists())
         dialog.exec.return_value = QDialog.DialogCode.Accepted
-        dialog.selected_config.return_value = StrategyConfig('kmeans_sk', {'n_clusters': 4}, 'New config')
+        dialog.selected_config.return_value = AlgorithmStrategyConfig('kmeans_sk', {'n_clusters': 4}, 'New config')
         self.window.algorithm_cards.add_button.click()
         self.assertEqual(len(self.window.algorithm_cards.cards), 7)
         self.assertIn('New config', ConfigManager.load(self.path).names('algorithm'))
@@ -85,7 +85,7 @@ class CardTests(unittest.TestCase):
         self.window.refresh_algorithms()
         dialog = dialog_class.return_value
         dialog.exec.return_value = QDialog.DialogCode.Accepted
-        dialog.selected_config.return_value = StrategyConfig('kmeans_sk', {'n_clusters': 9}, 'Edited')
+        dialog.selected_config.return_value = AlgorithmStrategyConfig('kmeans_sk', {'n_clusters': 9}, 'Edited')
         self.window.algorithm_cards.cards[-1].edit_button.click()
         self.assertEqual(ConfigManager.load(self.path).get(saved.id).name, 'Edited')
         self.assertEqual(self.manager.get(saved.id).parameters['n_clusters'], 9)
@@ -130,7 +130,7 @@ class CardTests(unittest.TestCase):
     def test_failed_save_rolls_back(self, dialog_class, critical):
         dialog = dialog_class.return_value
         dialog.exec.return_value = QDialog.DialogCode.Accepted
-        dialog.selected_config.return_value = StrategyConfig('kmeans_sk', {}, 'Not saved')
+        dialog.selected_config.return_value = AlgorithmStrategyConfig('kmeans_sk', {}, 'Not saved')
         with patch.object(self.manager, 'save', side_effect=OSError('failed')):
             self.window.algorithm_cards.add_button.click()
         self.assertNotIn('Not saved', self.manager.names())

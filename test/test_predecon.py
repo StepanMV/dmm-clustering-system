@@ -24,7 +24,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = 'PreDeCon'
 try:
     from src.algorithms.pre_de_con import ConcreteStrategyPreDeCon
-    from src.algorithms import Context, StrategiesManager
+    from src.algorithms import Context, AlgorithmStrategiesManager
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
     print(f'⚠️ Предупреждение: {e}')
@@ -81,7 +81,7 @@ def run_predecon(X, eps=0.9, min_samples=5, max_dimensions=2, variance_thres=0.0
     kappa=10.0, normalize=True, n_jobs=1):
     '''Запускает алгоритм с заданными параметрами'''
     X = np.asarray(X, dtype=np.float64)
-    config = StrategiesManager.getStrategyRunConfigById('predecon')
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById('predecon')
     config['eps'] = eps
     config['min_samples'] = min_samples
     config['max_dimensions'] = max_dimensions
@@ -267,16 +267,16 @@ def test_3d_clustering():
 # ТЕСТ 5: ИНТЕГРАЦИЯ СО STRATEGY PATTERN
 
 def test_strategy_integration():
-    '''Проверяет интеграцию PreDeCon через Strategy и Context'''
+    '''Проверяет интеграцию PreDeCon через AlgorithmStrategy и Context'''
     print('=' * 80)
-    print('ТЕСТ 5: Интеграция с Фреймворком (Strategy Pattern)')
+    print('ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)')
     print('=' * 80)
     if not STRATEGY_AVAILABLE:
-        print('❌ Strategy Pattern не доступен. Пропускаем тест')
+        print('❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест')
         return
     X, y_true = generate_test_data_2d('blobs', n_samples=500, centers=2, cluster_std=0.5)
     try:
-        config = StrategiesManager.getStrategyRunConfigById('predecon')
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById('predecon')
         config['eps'] = 0.9
         config['min_samples'] = 5
         config['max_dimensions'] = 2
@@ -298,7 +298,7 @@ def test_strategy_integration():
         fig, ax = plt.subplots(1, 1, figsize=(10, 7))
         scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='brg', alpha=0.6,
             s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через Strategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
+        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
         ax.set_xlabel('X₁', fontsize=12)
         ax.set_ylabel('X₂', fontsize=12)
         ax.grid(True, alpha=0.3)

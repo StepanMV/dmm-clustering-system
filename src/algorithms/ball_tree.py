@@ -11,7 +11,7 @@ from sklearn.preprocessing import StandardScaler
 from scipy.cluster.hierarchy import linkage, fcluster
 from scipy.spatial.distance import pdist
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
@@ -94,21 +94,21 @@ class BallTreeClustering:
         return self.fit(X).labels_
 
 
-@StrategiesManager.register('balltree')
-class BallTreeStrategy(Strategy):
+@AlgorithmStrategiesManager.register('balltree')
+class BallTreeStrategy(AlgorithmStrategy):
     """
     BallTree strategy.
     """
 
     params = {
-        'n_clusters': StrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
-        'linkage_method': StrategyParam('Метод linkage', str, 'ward', description='Метод объединения кластеров в иерархии: - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ) - complete: максимальное расстояние - average: среднее расстояние - single: минимальное расстояние', choices=['ward', 'complete', 'average', 'single']),
-        'metric': StrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчета расстояния: - euclidean: евклидово (рекомендуется) - manhattan: манхэттенское - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'chebyshev']),
-        'n_neighbors': StrategyParam('K для k-NN', int, 5, description='Зарезервировано для совместимости.', min=0, step=1, max=100),
-        'leaf_size': StrategyParam('Размер листа BallTree', int, 40, description='Зарезервировано для совместимости.', min=0, step=1, max=100),
+        'n_clusters': AlgorithmStrategyParam('Количество кластеров', int, 4, description='Желаемое количество кластеров. Примеры: 2, 3, 4, 5...', min=0, step=1, max=100),
+        'linkage_method': AlgorithmStrategyParam('Метод linkage', str, 'ward', description='Метод объединения кластеров в иерархии: - ward: минимизирует дисперсию (РЕКОМЕНДУЕТСЯ) - complete: максимальное расстояние - average: среднее расстояние - single: минимальное расстояние', choices=['ward', 'complete', 'average', 'single']),
+        'metric': AlgorithmStrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчета расстояния: - euclidean: евклидово (рекомендуется) - manhattan: манхэттенское - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'chebyshev']),
+        'n_neighbors': AlgorithmStrategyParam('K для k-NN', int, 5, description='Зарезервировано для совместимости.', min=0, step=1, max=100),
+        'leaf_size': AlgorithmStrategyParam('Размер листа BallTree', int, 40, description='Зарезервировано для совместимости.', min=0, step=1, max=100),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='BallTree Hierarchical Clustering', text_description='Иерархическая кластеризация с использованием BallTree и linkage',
         features=strategy_features('balltree'),
     )

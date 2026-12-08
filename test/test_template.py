@@ -6,7 +6,7 @@
 1. Скопируйте этот файл: test_template.py -> test_your_algorithm.py
 2. Замените все "YourAlgorithm" на название вашего алгоритма
 3. Настройте параметры в разделе импортов и тестовых функций
-4. Замените "youralgorithm" на ID вашего алгоритма в StrategiesManager
+4. Замените "youralgorithm" на ID вашего алгоритма в AlgorithmStrategiesManager
 5. Запустите: python TestMethods/test_your_algorithm.py
 """
 
@@ -24,10 +24,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "YourAlgorithm"
 
 try:
-    from util.strategy_manager import (
+    from util.algorithm_strategy_manager import (
         ConcreteStrategyYourAlgorithm,
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
@@ -103,8 +103,8 @@ def test_basic_2d_clustering():
         return
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
     
-    # ЗАМЕНИТЕ "youralgorithm" на ID вашего алгоритма в StrategiesManager
-    config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
+    # ЗАМЕНИТЕ "youralgorithm" на ID вашего алгоритма в AlgorithmStrategiesManager
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
     # ЗАМЕНИТЕ на параметры вашего алгоритма
     # config["parameter1"] = value1
     # config["parameter2"] = value2
@@ -157,7 +157,7 @@ def test_parameter_sensitivity():
     fig, axes = plt.subplots(2, 2, figsize=(14, 14))
     axes = axes.ravel()
     for i, param_value in enumerate(param_values):
-        config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
         config[param_name] = param_value
         # Добавьте другие параметры если нужно
         strategy = ConcreteStrategyYourAlgorithm()
@@ -186,7 +186,7 @@ def test_different_datasets():
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))
     for i, (name, dataset_type, params) in enumerate(datasets):
         X, _ = generate_test_data_2d(dataset_type, n_samples=300, **params)
-        config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
         # Настройте параметры для вашего алгоритма
         strategy = ConcreteStrategyYourAlgorithm()
         y_pred = strategy.clustering_points(X, config)
@@ -212,12 +212,12 @@ def test_3d_clustering():
     
     # Если ваш алгоритм работает только с 2D, используйте проекцию:
     # X_2d = X[:, :2]
-    # config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
+    # config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
     # strategy = ConcreteStrategyYourAlgorithm()
     # y_pred = strategy.clustering_points(X_2d, config)
     
     # Если ваш алгоритм поддерживает 3D, используйте напрямую:
-    config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
     # Настройте параметры
     strategy = ConcreteStrategyYourAlgorithm()
     y_pred = strategy.clustering_points(X, config)
@@ -253,14 +253,14 @@ def test_3d_clustering():
 
 def test_strategy_integration():
     print("="*80)
-    print("ТЕСТ 5: Интеграция с Фреймворком (Strategy Pattern)")
+    print("ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
     if not STRATEGY_AVAILABLE:
-        print("❌ Strategy Pattern не доступен. Пропускаем тест.")
+        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
         return
     X, y_true = generate_test_data_2d('blobs', n_samples=200, centers=2)
     try:
-        config = StrategiesManager.getStrategyRunConfigById("youralgorithm")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
         # Настройте параметры
         strategy = ConcreteStrategyYourAlgorithm()
         context = Context(strategy)
@@ -270,7 +270,7 @@ def test_strategy_integration():
         print("✅ Интеграция с фреймворком работает!")
         fig, ax = plt.subplots(figsize=(8, 6))
         scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через Strategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
+        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
         ax.set_xlabel('X₁', fontsize=12)
         ax.set_ylabel('X₂', fontsize=12)
         ax.grid(True, alpha=0.3)

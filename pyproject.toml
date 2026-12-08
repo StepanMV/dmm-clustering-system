@@ -5,7 +5,10 @@ name = "ClustSystem"
 files = [
     "src/util/analysis_algorithms.py",
     "src/util/feature_validation.py",
-    "src/util/strategy_manager.py",
+    "src/util/algorithm_strategy_manager.py",
+    "src/util/generation_strategy_manager.py",
+    "src/generation/__init__.py",
+    "src/generation/strategies.py",
     "src/util/config_manager.py",
     "src/generation/make_dna.py",
     "src/generation/make_spheres.py",

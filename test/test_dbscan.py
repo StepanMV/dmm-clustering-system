@@ -5,7 +5,7 @@
 Описание:
 Этот скрипт проверяет работу алгоритма DBSCAN и создает
 визуализации для 2D и 3D данных, а также тестирует интеграцию
-с паттерном Strategy из основного фреймворка.
+с паттерном AlgorithmStrategy из основного фреймворка.
 """
 
 import os
@@ -27,10 +27,10 @@ sys.path.insert(0, str(PROJECT_ROOT))
 ALGORITHM_NAME = "DBSCAN"
 
 try:
-    from util.strategy_manager import (
+    from util.algorithm_strategy_manager import (
         ConcreteStrategyDBSCAN_from_SKLEARN,
         Context,
-        StrategiesManager
+        AlgorithmStrategiesManager
     )
     ALGORITHM_AVAILABLE = True
 except ImportError as e:
@@ -114,7 +114,7 @@ def test_basic_2d_clustering():
     
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
     
-    config = StrategiesManager.getStrategyRunConfigById("dbscan_sk")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("dbscan_sk")
     config["eps"] = 0.5
     config["min_samples"] = 5
     
@@ -170,7 +170,7 @@ def test_parameter_sensitivity():
     axes = axes.ravel()
     
     for i, eps_val in enumerate(eps_values):
-        config = StrategiesManager.getStrategyRunConfigById("dbscan_sk")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("dbscan_sk")
         config["eps"] = eps_val
         config["min_samples"] = 5
         
@@ -213,7 +213,7 @@ def test_different_datasets():
     for i, (name, dataset_type, params) in enumerate(datasets):
         X, _ = generate_test_data_2d(dataset_type, n_samples=300, **params)
         
-        config = StrategiesManager.getStrategyRunConfigById("dbscan_sk")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("dbscan_sk")
         config["eps"] = 0.3 if dataset_type != 'blobs' else 0.5
         config["min_samples"] = 5
         
@@ -247,7 +247,7 @@ def test_3d_clustering():
     
     X, y_true = generate_test_data_3d(n_samples=300, n_clusters=3)
     
-    config = StrategiesManager.getStrategyRunConfigById("dbscan_sk")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("dbscan_sk")
     config["eps"] = 0.7
     config["min_samples"] = 5
     
@@ -294,17 +294,17 @@ def test_3d_clustering():
 
 def test_strategy_integration():
     print("="*80)
-    print("ТЕСТ 5: Интеграция с Фреймворком (Strategy Pattern)")
+    print("ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
     
     if not STRATEGY_AVAILABLE:
-        print("❌ Strategy Pattern не доступен. Пропускаем тест.")
+        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
         return
     
     X, y_true = generate_test_data_2d('blobs', n_samples=200, centers=2)
     
     try:
-        config = StrategiesManager.getStrategyRunConfigById("dbscan_sk")
+        config = AlgorithmStrategiesManager.getStrategyRunConfigById("dbscan_sk")
         config["eps"] = 0.5
         config["min_samples"] = 5
         
@@ -321,7 +321,7 @@ def test_strategy_integration():
         fig, ax = plt.subplots(figsize=(8, 6))
         scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10',
                            alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через Strategy Pattern\n({n_clusters} кластеров)',
+        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров)',
                     fontsize=14, fontweight='bold')
         ax.set_xlabel('X₁', fontsize=12)
         ax.set_ylabel('X₂', fontsize=12)

@@ -299,3 +299,20 @@
 	
 	Справка:
 		Данные методы подключены к проекту и используются в функции [handler_tw2_fr1], класса [mainwindow], в файле [mainwindow.py]
+
+## Generation strategy API
+
+Import `src.generation` to register the built-in generation strategies. Use
+`GenerationStrategiesManager` from `src.util.generation_strategy_manager` to
+list definitions, create default configurations, and instantiate generators.
+`generate(config.parameters)` returns a `GenerationResult`: `points` has shape
+(samples, dimensions), `labels` is optional and aligned with its rows, and
+`guides` contains optional arrays for visualizing shapes such as DNA helices.
+Results are returned to the caller rather than stored in the registry or the
+configuration file. Named dataset configurations can be persisted with
+`ConfigManager.add_generation` and restored with `SavedConfig.to_generation`.
+
+DNA's sample count is per strand, and its current generator does not expose a
+random seed. The spheres implementation needs at least 50 samples; the
+strategy's parameter metadata reflects this limitation. The other built-in
+strategies expose a fixed default seed for reproducible generation.

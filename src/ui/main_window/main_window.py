@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QDialog, QMainWindow, QMessageBox, QScrollArea, QW
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection
 from src.ui.main_window.algorithm_cards import AlgorithmCards
-from src.util.strategy_manager import StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 
 class MainWindow(QMainWindow):
@@ -56,7 +56,7 @@ class MainWindow(QMainWindow):
 
     def edit_algorithm(self, config_id):
         original = self.manager.get(config_id)
-        if original.definition_id not in StrategiesManager.available():
+        if original.definition_id not in AlgorithmStrategiesManager.available():
             QMessageBox.warning(self, 'Algorithm unavailable',
                                 'This configuration cannot be edited until its algorithm is available.')
             return

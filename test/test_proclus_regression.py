@@ -16,7 +16,7 @@ from sklearn.metrics import adjusted_rand_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from util.strategy_manager import Context, StrategiesManager  # noqa: E402
+from util.algorithm_strategy_manager import Context, AlgorithmStrategiesManager  # noqa: E402
 from src.algorithms.proclus import PROCLUS, ConcreteStrategyPROCLUS  # noqa: E402
 
 
@@ -36,7 +36,7 @@ def projected_data(n=3000, d=20, k=5, l=5, seed=0, noise=0.05):
 
 
 def configuration(**values):
-    config = StrategiesManager.getStrategyRunConfigById("proclus")
+    config = AlgorithmStrategiesManager.getStrategyRunConfigById("proclus")
     for key, value in values.items():
         config[key] = value
     return config
@@ -164,7 +164,7 @@ class ResultTests(unittest.TestCase):
 
 class StrategyTests(unittest.TestCase):
     def test_registered_with_defaults(self):
-        self.assertIn("proclus", StrategiesManager.strategies())
+        self.assertIn("proclus", AlgorithmStrategiesManager.strategies())
         config = configuration()
         self.assertEqual(config["n_clusters"], 3)
         self.assertEqual(config["avg_dimensions"], 2)

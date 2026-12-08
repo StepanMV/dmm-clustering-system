@@ -10,7 +10,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QDialog
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection, _ID_ROLE
-from src.util.strategy_manager import StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 
 class AlgorithmSelectionTests(unittest.TestCase):
@@ -60,7 +60,7 @@ class AlgorithmSelectionTests(unittest.TestCase):
 
     def test_selection_preserves_edits_and_returns_snapshot(self):
         dialog = self.dialog
-        self.assertEqual(dialog.proxy_model.rowCount(), len(StrategiesManager.available()))
+        self.assertEqual(dialog.proxy_model.rowCount(), len(AlgorithmStrategiesManager.available()))
         self.assertFalse(dialog.confirm_button.isEnabled())
         self.select('kmeans_sk')
         dialog.parameter_editor.parameter_widgets['n_clusters'].setValue(7)
@@ -79,7 +79,7 @@ class AlgorithmSelectionTests(unittest.TestCase):
         self.assertEqual(dialog.selected_config().parameters['n_clusters'], 7)
 
     def test_configuration_names(self):
-        base = StrategiesManager.get_description('kmeans_sk').name
+        base = AlgorithmStrategiesManager.get_description('kmeans_sk').name
         self.dialog.close()
         self.dialog = AlgorithmSelection(existing_names={base, f'{base}-1'})
         self.dialog.show()
@@ -95,8 +95,8 @@ class AlgorithmSelectionTests(unittest.TestCase):
         self.assertEqual(self.dialog.selected_config().name, 'My experiment')
 
     def test_edit_existing_configuration(self):
-        from src.util.strategy_manager import StrategyConfig
-        initial = StrategyConfig('kmeans_sk', {'n_clusters': 7}, 'Original')
+        from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
+        initial = AlgorithmStrategyConfig('kmeans_sk', {'n_clusters': 7}, 'Original')
         dialog = AlgorithmSelection(initial_config=initial)
         self.assertEqual(dialog.parameter_editor.name_edit.text(), 'Original')
         self.assertEqual(dialog.parameter_editor.parameter_widgets['n_clusters'].getValue(), 7)
@@ -117,7 +117,7 @@ class AlgorithmSelectionTests(unittest.TestCase):
         self.assertIsNone(self.dialog.selected_config())
 
     def test_feature_booleans_and_unknown_values(self):
-        strategy = StrategiesManager.available()['kmeans_sk']
+        strategy = AlgorithmStrategiesManager.available()['kmeans_sk']
         original = strategy.description
         try:
             strategy.description = replace(

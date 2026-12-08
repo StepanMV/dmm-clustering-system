@@ -28,7 +28,7 @@
 
 - **18+ алгоритмов кластеризации** из различных библиотек (scikit-learn, pyclustering) и собственные реализации
 - **Графический интерфейс** для удобной настройки параметров и визуализации результатов
-- **Гибкая архитектура** на основе паттерна Strategy, позволяющая легко добавлять новые методы
+- **Гибкая архитектура** на основе паттерна AlgorithmStrategy, позволяющая легко добавлять новые методы
 - **Поддержка различных типов данных**: точки в многомерном пространстве, изображения, синтетические датасеты
 - **Визуализация результатов** в 2D и 3D с возможностью экспорта
 - **Методы анализа качества** кластеризации для оценки результатов
@@ -40,7 +40,7 @@
 
 ### Архитектура системы
 
-Система построена на основе **паттерна Strategy**, который обеспечивает гибкость и расширяемость:
+Система построена на основе **паттерна AlgorithmStrategy**, который обеспечивает гибкость и расширяемость:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -55,7 +55,7 @@
                    │
 ┌──────────────────▼──────────────────────────────────────┐
 │           ClusteringMethods                              │
-│  (Алгоритмы кластеризации через Strategy Pattern)        │
+│  (Алгоритмы кластеризации через AlgorithmStrategy Pattern)        │
 └──────────────────┬──────────────────────────────────────┘
                    │
 ┌──────────────────▼──────────────────────────────────────┐
@@ -69,7 +69,7 @@
 ```
 DMM_ClusteringSystem/
 ├── ClusteringMethods/          # Методы кластеризации
-│   ├── ClusteringAlgorithms.py # Базовые классы (Strategy, Context, StrategiesManager)
+│   ├── ClusteringAlgorithms.py # Базовые классы (AlgorithmStrategy, Context, AlgorithmStrategiesManager)
 │   ├── WaveClusteringAlgorithm.py
 │   ├── BallTreeClustering.py
 │   ├── HPStreamClusteringAlgorithm.py
@@ -150,7 +150,7 @@ DMM_ClusteringSystem/
 
 | Компонент | Назначение |
 |-----------|------------|
-| `ClusteringMethods/` | Содержит все алгоритмы кластеризации, реализованные через паттерн Strategy |
+| `ClusteringMethods/` | Содержит все алгоритмы кластеризации, реализованные через паттерн AlgorithmStrategy |
 | `Frameworks_ccore/` | Ядро системы: управление стратегиями, загрузка настроек |
 | `Frameworks_interface/` | Графический интерфейс на PySide6 для взаимодействия с пользователем |
 | `AnalysisMethods/` | Методы оценки качества кластеризации (метрики, визуализация) |
@@ -161,9 +161,9 @@ DMM_ClusteringSystem/
 
 ## Как устроены методы кластеризации
 
-### Паттерн Strategy
+### Паттерн AlgorithmStrategy
 
-Все методы кластеризации реализованы через **паттерн Strategy**, что обеспечивает:
+Все методы кластеризации реализованы через **паттерн AlgorithmStrategy**, что обеспечивает:
 
 - **Единый интерфейс** для всех алгоритмов
 - **Легкое добавление** новых методов без изменения основного кода
@@ -174,22 +174,22 @@ DMM_ClusteringSystem/
 
 Каждый метод кластеризации должен:
 
-1. **Наследоваться от класса `Strategy`** из `ClusteringMethods.ClusteringAlgorithms`
+1. **Наследоваться от класса `AlgorithmStrategy`** из `ClusteringMethods.ClusteringAlgorithms`
 2. **Реализовать метод `_setupParams(cls)`** — описание параметров алгоритма
 3. **Реализовать методы кластеризации**:
    - `clustering_points()` — для кластеризации точек
    - `clustering_image()` — для кластеризации изображений
-4. **Зарегистрироваться через декоратор** `@StrategiesManager.registerStrategy()`
+4. **Зарегистрироваться через декоратор** `@AlgorithmStrategiesManager.registerStrategy()`
 
 ### Пример структуры метода
 
 ```python
-@StrategiesManager.registerStrategy(
+@AlgorithmStrategiesManager.registerStrategy(
     "algorithm_id",           # Уникальный ID
     "Algorithm Name",          # Отображаемое имя
     "Описание алгоритма"      # Описание (опционально)
 )
-class ConcreteStrategyAlgorithm(Strategy):
+class ConcreteStrategyAlgorithm(AlgorithmStrategy):
     
     @classmethod
     def _setupParams(cls):
@@ -409,7 +409,7 @@ pyside6-project run ClustSystem.pyproject
 import numpy as np
 from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
-    StrategiesManager,
+    AlgorithmStrategiesManager,
     Context
 )
 
@@ -418,7 +418,7 @@ from sklearn.datasets import make_blobs
 X, y_true = make_blobs(n_samples=300, n_features=2, centers=3, random_state=42)
 
 # Получение конфигурации стратегии
-config = StrategiesManager.getStrategyRunConfigById("waveclustering")
+config = AlgorithmStrategiesManager.getStrategyRunConfigById("waveclustering")
 config["n_grid"] = 32
 config["wavelet"] = "haar"
 config["n_levels"] = 2
@@ -445,14 +445,14 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
-    StrategiesManager
+    AlgorithmStrategiesManager
 )
 
 # Генерация данных
 X, y_true = make_blobs(n_samples=300, n_features=2, centers=3, random_state=42)
 
 # Настройка и запуск
-config = StrategiesManager.getStrategyRunConfigById("waveclustering")
+config = AlgorithmStrategiesManager.getStrategyRunConfigById("waveclustering")
 strategy = ConcreteStrategyWaveClustering()
 labels = strategy.clustering_points(X, config)
 
@@ -521,7 +521,7 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 
 | Автор | Роль/Вклад | Контакты |
 |-------|------------|----------|
-| **Асанов Ярослав Владимирович** | Архитектура Strategy Pattern, методы кластеризации | 📧 [yaroslav.asanov@yandex.ru](mailto:yaroslav.asanov@yandex.ru) |
+| **Асанов Ярослав Владимирович** | Архитектура AlgorithmStrategy Pattern, методы кластеризации | 📧 [yaroslav.asanov@yandex.ru](mailto:yaroslav.asanov@yandex.ru) |
 | **Козлов Алексей Игоревич** | Методы кластеризации, документация | 📧 [alex_kozlov15@mail.ru](mailto:alex_kozlov15@mail.ru) |
 | **Воронцов Павел Аркадьевич** | Разработка, тестирование | 📧 [exidna2002@yandex.ru](mailto:exidna2002@yandex.ru) |
 
@@ -583,9 +583,9 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 
 **Ответ:** Процесс добавления нового метода описан в подробной документации:
 
-1. Создайте класс, наследующийся от `Strategy` в `ClusteringMethods/`
+1. Создайте класс, наследующийся от `AlgorithmStrategy` в `ClusteringMethods/`
 2. Реализуйте методы `_setupParams()`, `clustering_points()` и `clustering_image()`
-3. Зарегистрируйте метод через декоратор `@StrategiesManager.registerStrategy()`
+3. Зарегистрируйте метод через декоратор `@AlgorithmStrategiesManager.registerStrategy()`
 4. Добавьте зависимости в `requirements.txt`, если используются новые библиотеки
 
 Подробная инструкция: [`Documentation/Programming documentation/Как добавить новый метод кластеризации.md`](Documentation/Programming%20documentation/Как%20добавить%20новый%20метод%20кластеризации.md)
@@ -651,12 +651,12 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 
 Подробная инструкция: [`TestMethods/README.md`](TestMethods/README.md)
 
-#### Как работает Strategy Pattern в системе?
+#### Как работает AlgorithmStrategy Pattern в системе?
 
-**Ответ:** Паттерн Strategy обеспечивает:
+**Ответ:** Паттерн AlgorithmStrategy обеспечивает:
 
 - **Единый интерфейс**: все алгоритмы реализуют методы `clustering_points()` и `clustering_image()`
-- **Автоматическую регистрацию**: через декоратор `@StrategiesManager.registerStrategy()` алгоритм автоматически появляется в GUI
+- **Автоматическую регистрацию**: через декоратор `@AlgorithmStrategiesManager.registerStrategy()` алгоритм автоматически появляется в GUI
 - **Гибкую настройку**: параметры каждого алгоритма настраиваются через `_setupParams()` и отображаются в диалоге настроек
 - **Изоляцию кода**: добавление нового алгоритма не требует изменения основного кода системы
 
@@ -697,10 +697,10 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 ```python
 from ClusteringMethods.ClusteringAlgorithms import (
     ConcreteStrategyWaveClustering,
-    StrategiesManager
+    AlgorithmStrategiesManager
 )
 
-config = StrategiesManager.getStrategyRunConfigById("waveclustering")
+config = AlgorithmStrategiesManager.getStrategyRunConfigById("waveclustering")
 strategy = ConcreteStrategyWaveClustering()
 labels = strategy.clustering_points(data, config)
 ```

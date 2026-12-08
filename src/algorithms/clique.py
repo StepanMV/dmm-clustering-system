@@ -10,12 +10,12 @@ CLIQUE (CLustering In QUEst) — density-based grid-алгоритм класт�
 import numpy as np
 from pyclustering.cluster.clique import clique
 
-from src.util.strategy_manager import Strategy, StrategyParam, StrategyDescription, StrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
 from src.algorithms._features import strategy_features
 
 
-@StrategiesManager.register('clique')
-class CliqueStrategy(Strategy):
+@AlgorithmStrategiesManager.register('clique')
+class CliqueStrategy(AlgorithmStrategy):
     """Метод кластеризации с использованием CLIQUE из pyclustering.
 
     CLIQUE разбивает пространство на grid-ячейки и объединяет плотные
@@ -23,12 +23,12 @@ class CliqueStrategy(Strategy):
     """
 
     params = {
-        'amount_intervals': StrategyParam('Количество интервалов', int, 5, description='(Amount intervals) Количество интервалов в каждом измерении, определяет количество блоков сетки CLIQUE. Больше интервалов — мельче сетка, больше кластеров, меньше шума.', min=0, step=1, max=100),
-        'density_threshold': StrategyParam('Порог плотности', int, 10, description='(Density threshold) Минимальное количество точек в блоке сетки, чтобы точки не считались выбросами (шумом). Больше порог — больше точек помечаются как шум.', min=0, step=1, max=100),
-        'ccore': StrategyParam('Использовать C++', bool, True, description='Если истинно, тогда используется C++ часть библиотеки для обработки. Автоматически отключается, если C++ ядро недоступно.'),
+        'amount_intervals': AlgorithmStrategyParam('Количество интервалов', int, 5, description='(Amount intervals) Количество интервалов в каждом измерении, определяет количество блоков сетки CLIQUE. Больше интервалов — мельче сетка, больше кластеров, меньше шума.', min=0, step=1, max=100),
+        'density_threshold': AlgorithmStrategyParam('Порог плотности', int, 10, description='(Density threshold) Минимальное количество точек в блоке сетки, чтобы точки не считались выбросами (шумом). Больше порог — больше точек помечаются как шум.', min=0, step=1, max=100),
+        'ccore': AlgorithmStrategyParam('Использовать C++', bool, True, description='Если истинно, тогда используется C++ часть библиотеки для обработки. Автоматически отключается, если C++ ядро недоступно.'),
     }
 
-    description = StrategyDescription(
+    description = AlgorithmStrategyDescription(
         name='CLIQUE', text_description='Grid-based density clustering (pyclustering)',
         features=strategy_features('clique'),
     )
