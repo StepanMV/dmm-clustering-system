@@ -75,6 +75,8 @@ class GenerationStrategiesManager:
 
     @classmethod
     def create(cls, id: str) -> GenerationStrategy:
+        if id == MERGED_DATASET_ID:
+            return _MergedGenerationStrategy()
         return cls._strategies[id]()
 
     @classmethod
@@ -93,3 +95,47 @@ class GenerationStrategiesManager:
     @classmethod
     def available(cls) -> dict[str, type[GenerationStrategy]]:
         return dict(cls._strategies)
+
+
+MERGED_DATASET_ID = '__merged_dataset__'
+
+
+def generate_merged_dataset(parameters, *, sample_limit=None):
+    """Generate members with non-overlapping labels and matching feature counts."""
+    members = parameters.get('members')
+    if not isinstance(members, list) or len(members) < 2:
+        raise ValueError('A merged dataset requires at least two members')
+    points, labels, guides, guide_labels = [], [], [], []
+    next_label = 0
+    dimensions = None
+    for member in members:
+        if not isinstance(member, dict) or member.get('definition_id') not in GenerationStrategiesManager.available():
+            raise ValueError('A merged dataset generator is unavailable')
+        args = deepcopy(member.get('parameters', {}))
+        if sample_limit is not None and args.get('n_samples', 0) > sample_limit:
+            args['n_samples'] = sample_limit
+        result = GenerationStrategiesManager.create(member['definition_id']).generate(args)
+        if dimensions is None:
+            dimensions = result.points.shape[1]
+        if result.points.shape[1] != dimensions:
+            raise ValueError('Datasets must have the same number of dimensions')
+        if result.labels is None:
+            local = np.zeros(len(result.points), dtype=int)
+            count = 1
+        else:
+            _, local = np.unique(result.labels, return_inverse=True)
+            count = int(local.max()) + 1 if local.size else 0
+        points.append(result.points)
+        labels.append(local + next_label)
+        for index, guide in enumerate(result.guides):
+            guides.append(guide)
+            guide_labels.append(next_label + min(index, max(count - 1, 0)))
+        next_label += count
+    result = GenerationResult(np.concatenate(points), np.concatenate(labels), tuple(guides))
+    result.guide_labels = tuple(guide_labels)
+    return result
+
+
+class _MergedGenerationStrategy(GenerationStrategy):
+    def generate(self, config):
+        return generate_merged_dataset(config)

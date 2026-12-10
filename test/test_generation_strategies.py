@@ -9,19 +9,23 @@ class GenerationStrategyTests(unittest.TestCase):
     def test_registered_defaults_produce_aligned_datasets(self):
         expected = {'make_blobs': (100, 2), 'make_circles': (100, 2),
                     'make_moons': (100, 2), 'make_dna': (600, 3),
-                    'make_spheres': (100, 3)}
+                    'make_spheres': (100, 3), 'normal': (100, 2),
+                    'exponential': (100, 2), 'binomial': (100, 2)}
         self.assertEqual(set(Manager.available()), set(expected))
         for strategy_id, shape in expected.items():
             with self.subTest(strategy_id=strategy_id):
                 result = Manager.create(strategy_id).generate(Manager.create_config(strategy_id).parameters)
                 self.assertEqual(result.points.shape, shape)
-                self.assertEqual(result.labels.shape, (shape[0],))
+                if strategy_id in ('normal', 'exponential', 'binomial'):
+                    self.assertIsNone(result.labels)
+                else:
+                    self.assertEqual(result.labels.shape, (shape[0],))
                 self.assertEqual(Manager.get_description(strategy_id).dimensions,
-                                 None if strategy_id == 'make_blobs' else shape[1])
+                                 None if strategy_id in ('make_blobs', 'normal', 'exponential', 'binomial') else shape[1])
 
     def test_dna_labels_and_guides(self):
         config = Manager.create_config('make_dna')
-        config.parameters.update(n_samples=4, center_low=0, center_high=0)
+        config.parameters.update(n_samples=4, center_low=0, center_high=0, noise=0)
         result = Manager.create('make_dna').generate(config.parameters)
         np.testing.assert_array_equal(result.labels, [0, 0, 0, 0, 1, 1, 1, 1])
         np.testing.assert_array_equal(result.points[:4], result.guides[0])
@@ -76,3 +80,28 @@ class GenerationStrategyTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class GeometryRegressionTests(unittest.TestCase):
+    def test_dna_seed_defaults_and_legacy_parameters(self):
+        config = Manager.create_config('make_dna').parameters
+        first = Manager.create('make_dna').generate(config)
+        second = Manager.create('make_dna').generate(config)
+        np.testing.assert_array_equal(first.points, second.points)
+        self.assertLess(np.std(first.points - np.concatenate(first.guides)), config['width'] / 3)
+        np.testing.assert_allclose(first.guides[0][:, :2], -first.guides[1][:, :2])
+        legacy = {k: v for k, v in config.items() if k not in ('noise', 'random_state')}
+        self.assertEqual(Manager.create('make_dna').generate(legacy).points.shape, first.points.shape)
+
+    def test_spheres_shells_counts_shuffle_and_seed(self):
+        from src.generation.make_spheres import make_spheres
+        for count in (2, 51, 100):
+            points, labels = make_spheres(count, shuffle=False, factor=.4, random_state=7)
+            points, labels = np.asarray(points).T, np.asarray(labels)
+            self.assertEqual(len(points), count)
+            np.testing.assert_allclose(np.linalg.norm(points, axis=1), np.where(labels == 0, 1, .4))
+            self.assertTrue(np.all(np.diff(labels) >= 0))
+            shuffled, shuffled_labels = make_spheres(count, shuffle=True, factor=.4, random_state=7)
+            again, again_labels = make_spheres(count, shuffle=True, factor=.4, random_state=7)
+            np.testing.assert_array_equal(shuffled, again)
+            np.testing.assert_array_equal(shuffled_labels, again_labels)
+            self.assertEqual(sorted(shuffled_labels), sorted(labels.tolist()))
