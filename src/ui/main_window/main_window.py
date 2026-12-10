@@ -1,13 +1,20 @@
 """Main window integration for saved algorithm configurations."""
 from pathlib import Path
 from copy import deepcopy
+from dataclasses import asdict
 
 from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QDialog, QMainWindow, QMessageBox, QScrollArea, QWidget
+from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMainWindow, QMessageBox, QScrollArea, QVBoxLayout, QWidget
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection
 from src.ui.main_window.algorithm_cards import AlgorithmCards
+from src.ui.main_window.image_dataset import IMAGE_ID, image_pixmap, load_image
+from src.util.config_manager import SavedConfig
+from src.ui.generator_selection.generator_selection import GeneratorSelection
+from src.ui.generator_selection.preview import PREVIEW_SAMPLE_LIMIT
+from src.util.generation_strategy_manager import (GenerationStrategiesManager, MERGED_DATASET_ID,
+                                                  generate_merged_dataset)
 from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 
@@ -40,6 +47,210 @@ class MainWindow(QMainWindow):
         self.algorithm_cards.deleteRequested.connect(self.delete_algorithm)
         self.algorithm_cards.enabledChangeRequested.connect(self.set_algorithm_enabled)
         self.refresh_algorithms()
+        self._dataset_previews = {}
+        generation_tab = self.findChild(QWidget, 'tab_2_generation')
+        generation_layout = generation_tab.layout() or QVBoxLayout(generation_tab)
+        generation_layout.setContentsMargins(0, 0, 0, 0)
+        self.dataset_cards = AlgorithmCards(generation_tab, registry=GenerationStrategiesManager,
+                                            kind='dataset', picture_factory=self._dataset_picture,
+                                            preview_factory=self._dataset_result)
+        generation_layout.addWidget(self.dataset_cards)
+        self.dataset_cards.addRequested.connect(self.add_dataset)
+        self.dataset_cards.addImageRequested.connect(self.add_image)
+        self.dataset_cards.mergeRequested.connect(self.merge_datasets)
+        self.dataset_cards.splitRequested.connect(self.split_dataset)
+        self.dataset_cards.editRequested.connect(self.edit_dataset)
+        self.dataset_cards.deleteRequested.connect(self.delete_dataset)
+        self.dataset_cards.enabledChangeRequested.connect(self.set_dataset_enabled)
+        self.refresh_datasets()
+
+    def _dataset_picture(self, config):
+        if config.definition_id != IMAGE_ID:
+            return None
+        key = (config.definition_id, repr(config.parameters))
+        cached = self._dataset_previews.get(config.id)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        try:
+            pixmap = image_pixmap(deepcopy(config.parameters))
+        except (KeyError, ValueError, TypeError, OverflowError, MemoryError):
+            pixmap = None
+        self._dataset_previews[config.id] = (key, pixmap)
+        return pixmap
+
+    def _dataset_result(self, config):
+        parameters = deepcopy(config.parameters)
+        if config.definition_id == MERGED_DATASET_ID:
+            return generate_merged_dataset(parameters, sample_limit=PREVIEW_SAMPLE_LIMIT)
+        if parameters.get('n_samples', 0) > PREVIEW_SAMPLE_LIMIT:
+            parameters['n_samples'] = PREVIEW_SAMPLE_LIMIT
+        return GenerationStrategiesManager.create(config.definition_id).generate(parameters)
+
+    def refresh_datasets(self):
+        configs = self.manager.list('dataset')
+        ids = {config.id for config in configs}
+        self._dataset_previews = {key: value for key, value in self._dataset_previews.items() if key in ids}
+        self.dataset_cards.set_configs(configs)
+
+    def add_dataset(self):
+        dialog = GeneratorSelection(self, existing_names=self.manager.names('dataset'))
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        saved = None
+        try:
+            saved = self.manager.add_generation(dialog.selected_config())
+            self.manager.save(self.config_path)
+        except (OSError, ValueError) as error:
+            if saved is not None:
+                self.manager.remove(saved.id)
+            QMessageBox.critical(self, 'Cannot save configuration', str(error))
+            return
+        self.refresh_datasets()
+
+    def add_image(self):
+        path, _ = QFileDialog.getOpenFileName(self, 'Add image dataset', '', 'Images (*.png *.jpg *.jpeg *.bmp *.webp)')
+        if not path:
+            return
+        try:
+            parameters = load_image(path)
+            base = Path(path).stem or 'Image'
+            name = base
+            suffix = 1
+            names = self.manager.names('dataset')
+            while name in names:
+                name = f'{base}-{suffix}'
+                suffix += 1
+            saved = self.manager.add(SavedConfig('dataset', IMAGE_ID, name, parameters))
+            try:
+                self.manager.save(self.config_path)
+            except (OSError, ValueError):
+                self.manager.remove(saved.id)
+                raise
+        except (OSError, ValueError) as error:
+            QMessageBox.critical(self, 'Cannot add image', str(error))
+            return
+        self.refresh_datasets()
+
+    def edit_image(self, original):
+        name, accepted = QInputDialog.getText(self, 'Edit image dataset', 'Name:', text=original.name)
+        if not accepted:
+            return
+        if not name.strip():
+            QMessageBox.warning(self, 'Invalid name', 'The name cannot be empty.')
+            return
+        updated = deepcopy(original)
+        updated.name = name.strip()
+        replace = QMessageBox.question(self, 'Replace image', 'Choose a replacement image?')
+        if replace == QMessageBox.StandardButton.Yes:
+            path, _ = QFileDialog.getOpenFileName(self, 'Replace image', '', 'Images (*.png *.jpg *.jpeg *.bmp *.webp)')
+            if not path:
+                return
+            try:
+                updated.parameters = load_image(path)
+            except (OSError, ValueError) as error:
+                QMessageBox.critical(self, 'Cannot load image', str(error))
+                return
+        self._update_dataset(original, updated)
+
+    def edit_dataset(self, config_id):
+        original = self.manager.get(config_id)
+        if original.definition_id == MERGED_DATASET_ID:
+            name, accepted = QInputDialog.getText(self, 'Rename merged dataset', 'Name:', text=original.name)
+            if accepted and name.strip():
+                updated = deepcopy(original)
+                updated.name = name.strip()
+                self._update_dataset(original, updated)
+            elif accepted:
+                QMessageBox.warning(self, 'Invalid name', 'The name cannot be empty.')
+            return
+        if original.definition_id == IMAGE_ID:
+            self.edit_image(original)
+            return
+        if original.definition_id not in GenerationStrategiesManager.available():
+            QMessageBox.warning(self, 'Generator unavailable',
+                                'This configuration cannot be edited until its generator is available.')
+            return
+        dialog = GeneratorSelection(self, existing_names=self.manager.names('dataset'),
+                                    initial_config=original.to_generation())
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        edited = dialog.selected_config()
+        updated = deepcopy(original)
+        updated.name = edited.name
+        updated.parameters = deepcopy(edited.parameters)
+        self._update_dataset(original, updated)
+
+    def _replace_datasets(self, removed, added):
+        # Restore the entire collection and ordering if validation or persistence fails.
+        before = deepcopy(self.manager._configs)
+        try:
+            for config in removed:
+                self.manager.remove(config.id)
+            for config in added:
+                self.manager.add(config)
+            self.manager.save(self.config_path)
+        except (OSError, ValueError, KeyError) as error:
+            self.manager._configs = before
+            QMessageBox.critical(self, 'Cannot save configuration', str(error))
+            return False
+        self.refresh_datasets()
+        return True
+
+    def merge_datasets(self, source_id, target_id):
+        try:
+            source, target = self.manager.get(source_id), self.manager.get(target_id)
+            def members(config):
+                if config.definition_id == MERGED_DATASET_ID:
+                    return deepcopy(config.parameters['members'])
+                if config.definition_id not in GenerationStrategiesManager.available():
+                    raise ValueError('Only available generated datasets can be merged.')
+                return [asdict(config)]
+            combined = members(source) + members(target)
+            generate_merged_dataset({'members': combined}, sample_limit=PREVIEW_SAMPLE_LIMIT)
+            merged = SavedConfig('dataset', MERGED_DATASET_ID, f'{source.name} + {target.name}',
+                                 {'members': combined}, enabled=source.enabled or target.enabled)
+        except (KeyError, ValueError, TypeError, OverflowError, MemoryError) as error:
+            QMessageBox.warning(self, 'Cannot merge datasets', str(error))
+            return
+        self._replace_datasets([source, target], [merged])
+
+    def split_dataset(self, config_id):
+        original = self.manager.get(config_id)
+        if original.definition_id != MERGED_DATASET_ID:
+            return
+        try:
+            members = [SavedConfig(**member) for member in original.parameters['members']]
+        except (KeyError, TypeError, ValueError) as error:
+            QMessageBox.warning(self, 'Cannot split dataset', str(error))
+            return
+        self._replace_datasets([original], members)
+
+    def set_dataset_enabled(self, config_id, enabled):
+        original = self.manager.get(config_id)
+        updated = deepcopy(original)
+        updated.enabled = enabled
+        self._update_dataset(original, updated)
+
+    def _update_dataset(self, original, updated):
+        try:
+            self.manager.update(updated)
+            self.manager.save(self.config_path)
+        except (OSError, ValueError) as error:
+            self.manager.update(original)
+            QMessageBox.critical(self, 'Cannot save configuration', str(error))
+            return
+        self.refresh_datasets()
+
+    def delete_dataset(self, config_id):
+        original = self.manager.get(config_id)
+        self.manager.remove(config_id)
+        try:
+            self.manager.save(self.config_path)
+        except (OSError, ValueError) as error:
+            self.manager.add(original)
+            QMessageBox.critical(self, 'Cannot delete configuration', str(error))
+            return
+        self.refresh_datasets()
 
     def set_algorithm_enabled(self, config_id, enabled):
         original = self.manager.get(config_id)

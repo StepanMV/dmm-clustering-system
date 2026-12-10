@@ -8,6 +8,7 @@ temp
 # PySide
 ui_*.py
 rc_*.py
+*_resource.py
 
 # JB tools
 .idea

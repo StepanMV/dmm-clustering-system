@@ -1,0 +1,65 @@
+"""Interactive preview and thumbnail regression tests."""
+import os
+import unittest
+from types import SimpleNamespace
+import numpy as np
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from matplotlib.backend_bases import MouseEvent
+from PySide6.QtWidgets import QApplication
+from src.util.generation_strategy_manager import GenerationResult
+from src.widgets.interactive_preview.interactive_preview import InteractivePreview
+
+
+class InteractivePreviewTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        self.widget = InteractivePreview()
+        self.widget.resize(400, 400)
+        self.widget.show()
+        self.app.processEvents()
+
+    def tearDown(self):
+        self.widget.close()
+        self.app.processEvents()
+
+    def test_pan_zoom_and_reset(self):
+        widget = self.widget
+        widget.set_result(GenerationResult(np.array([[0., 0.], [1., 1.]]), [0, 1]))
+        axes = widget.axes
+        original = axes.get_xlim(), axes.get_ylim()
+        widget._scroll(SimpleNamespace(inaxes=axes, step=1, xdata=.2, ydata=.3))
+        self.assertLess(np.ptp(axes.get_xlim()), np.ptp(original[0]))
+        widget._press(SimpleNamespace(inaxes=axes, button=1, x=100, y=100))
+        widget._move(SimpleNamespace(x=120, y=110))
+        widget._release(None)
+        widget.reset_view()
+        np.testing.assert_allclose(axes.get_xlim(), original[0])
+        np.testing.assert_allclose(axes.get_ylim(), original[1])
+
+    def test_3d_rotation_zoom_and_reset(self):
+        widget = self.widget
+        widget.set_result(GenerationResult(np.array([[0., 0., 0.], [1., 1., 1.]]), [0, 1]))
+        axes = widget.axes
+        initial = axes.azim, axes.elev, axes.get_xlim(), axes.get_ylim(), axes.get_zlim()
+        cx = (axes.bbox.x0 + axes.bbox.x1) / 2
+        cy = (axes.bbox.y0 + axes.bbox.y1) / 2
+        for name, x, y in [('button_press_event', cx, cy), ('motion_notify_event', cx+30, cy+20), ('button_release_event', cx+30, cy+20)]:
+            widget.view.callbacks.process(name, MouseEvent(name, widget.view, x, y, button=1))
+        self.assertNotEqual((axes.azim, axes.elev), initial[:2])
+        widget._scroll(SimpleNamespace(inaxes=axes, step=1))
+        for before, after in zip(initial[2:], (axes.get_xlim(), axes.get_ylim(), axes.get_zlim())):
+            self.assertLess(np.ptp(after), np.ptp(before))
+        widget.reset_view()
+        self.assertEqual((axes.azim, axes.elev), initial[:2])
+        for before, after in zip(initial[2:], (axes.get_xlim(), axes.get_ylim(), axes.get_zlim())):
+            np.testing.assert_allclose(after, before)
+
+    def test_icon_resources_and_export(self):
+        self.assertFalse(self.widget.reset_button.icon().isNull())
+        self.assertFalse(self.widget.copy_button.icon().isNull())
+        self.assertFalse(self.widget.save_button.icon().isNull())
+        self.widget.set_result(GenerationResult(np.array([[0., 0.], [1., 1.]])))
+        self.assertFalse(self.widget.image().isNull())
