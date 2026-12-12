@@ -5,7 +5,8 @@ from types import SimpleNamespace
 import numpy as np
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from matplotlib.backend_bases import MouseEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget
 from src.util.generation_strategy_manager import GenerationResult
 from src.widgets.interactive_preview.interactive_preview import InteractivePreview
 
@@ -57,9 +58,51 @@ class InteractivePreviewTests(unittest.TestCase):
         for before, after in zip(initial[2:], (axes.get_xlim(), axes.get_ylim(), axes.get_zlim())):
             np.testing.assert_allclose(after, before)
 
+    def test_fullscreen_keeps_the_interactive_canvas(self):
+        widget = self.widget
+        widget.set_result(GenerationResult(np.array([[0., 0.], [1., 1.]]), [0, 1]))
+        original_parent = widget.parentWidget()
+        widget.fullscreen_button.click()
+        self.app.processEvents()
+        dialog = widget._fullscreen_dialog
+        self.assertIsNotNone(dialog)
+        self.assertIs(widget.parentWidget(), dialog)
+        self.assertTrue(dialog.isFullScreen())
+        self.assertIsNotNone(widget.axes)
+        widget.fullscreen_button.click()
+        self.app.processEvents()
+        self.assertIsNone(widget._fullscreen_dialog)
+        self.assertIs(widget.parentWidget(), original_parent)
+
+    def test_fullscreen_restores_to_a_layout_host_and_closes_with_it(self):
+        host = QWidget()
+        host_layout = QVBoxLayout(host)
+        preview = InteractivePreview(host)
+        host_layout.addWidget(preview)
+        host.resize(400, 400)
+        host.show()
+        preview.set_result(GenerationResult(np.array([[0., 0.], [1., 1.]]), [0, 1]))
+        self.app.processEvents()
+        preview.fullscreen_button.click()
+        self.app.processEvents()
+        preview.fullscreen_button.click()
+        self.app.processEvents()
+        self.assertIs(preview.parentWidget(), host)
+        self.assertEqual(host_layout.indexOf(preview), 0)
+        self.assertGreater(preview.fullscreen_button.x(), preview.reset_button.x())
+        preview.fullscreen_button.click()
+        self.app.processEvents()
+        host.deleteLater()
+        self.app.processEvents()
+        self.app.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        self.app.processEvents()
+        self.assertIsNone(preview._fullscreen_origin)
+        preview._fullscreen_dialog = None
+
     def test_icon_resources_and_export(self):
         self.assertFalse(self.widget.reset_button.icon().isNull())
         self.assertFalse(self.widget.copy_button.icon().isNull())
         self.assertFalse(self.widget.save_button.icon().isNull())
+        self.assertFalse(self.widget.fullscreen_button.icon().isNull())
         self.widget.set_result(GenerationResult(np.array([[0., 0.], [1., 1.]])))
         self.assertFalse(self.widget.image().isNull())

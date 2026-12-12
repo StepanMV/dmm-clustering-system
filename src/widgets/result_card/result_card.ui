@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ResultCardForm</class>
+ <widget class="QFrame" name="ResultCardForm">
+  <property name="frameShape"><enum>QFrame::Shape::StyledPanel</enum></property>
+  <layout class="QVBoxLayout" name="cardLayout">
+   <property name="leftMargin"><number>10</number></property><property name="topMargin"><number>10</number></property><property name="rightMargin"><number>10</number></property><property name="bottomMargin"><number>10</number></property>
+   <item><widget class="QLabel" name="titleLabel"><property name="text"><string>Result</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QLabel" name="detailsLabel"><property name="text"><string/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QWidget" name="previewHost" native="true"><property name="minimumSize"><size><width>180</width><height>190</height></size></property><layout class="QVBoxLayout" name="previewLayout"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property></layout></widget></item>
+   <item><widget class="QLabel" name="statusLabel"><property name="text"><string/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+  </layout>
+ </widget><resources/><connections/>
+</ui>

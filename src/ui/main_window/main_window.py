@@ -5,11 +5,13 @@ from dataclasses import asdict
 
 from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMainWindow, QMessageBox, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMainWindow, QMessageBox, QProgressBar, QScrollArea, QVBoxLayout, QWidget
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection
 from src.ui.main_window.algorithm_cards import AlgorithmCards
 from src.ui.main_window.image_dataset import IMAGE_ID, image_pixmap, load_image
+from src.ui.main_window.results_page import ResultsPage
+from src.util.results_execution import ResultsWorker
 from src.util.config_manager import SavedConfig
 from src.ui.generator_selection.generator_selection import GeneratorSelection
 from src.ui.generator_selection.preview import PREVIEW_SAMPLE_LIMIT
@@ -63,6 +65,81 @@ class MainWindow(QMainWindow):
         self.dataset_cards.deleteRequested.connect(self.delete_dataset)
         self.dataset_cards.enabledChangeRequested.connect(self.set_dataset_enabled)
         self.refresh_datasets()
+        self._results_worker = None
+        self._close_after_run = False
+        results_tab = self.findChild(QWidget, 'tab_4_results')
+        self.results_page = ResultsPage(results_tab)
+        results_tab.layout().addWidget(self.results_page)
+        self.results_page.runRequested.connect(self.run_results)
+        self.results_page.stopRequested.connect(self.cancel_results)
+        self.progress_bar = QProgressBar(self)
+        self.progress_bar.setObjectName('resultsProgress')
+        self.progress_bar.setFormat('%v / %m')
+        self.progress_bar.setMinimumWidth(160)
+        self.progress_bar.hide()
+        self.statusBar().addPermanentWidget(self.progress_bar)
+
+    def run_results(self):
+        if self._results_worker is not None:
+            return
+        datasets = self.manager.enabled('dataset')
+        algorithms = self.manager.enabled('algorithm')
+        if not datasets or not algorithms:
+            QMessageBox.information(self, 'Nothing to run',
+                                    'Enable at least one dataset and one algorithm.')
+            return
+        self.results_page.clear_results()
+        self.results_page.set_running(True)
+        self.algorithm_cards.setEnabled(False)
+        self.dataset_cards.setEnabled(False)
+        self.progress_bar.setRange(0, len(datasets) * len(algorithms))
+        self.progress_bar.setValue(0)
+        self.progress_bar.show()
+        worker = ResultsWorker(datasets, algorithms)
+        self._results_worker = worker
+        worker.resultReady.connect(self.results_page.add_result)
+        worker.progressChanged.connect(self._results_progress)
+        worker.finished.connect(self._results_finished)
+        worker.start()
+
+    def _results_progress(self, completed, total):
+        self.progress_bar.setMaximum(total)
+        self.progress_bar.setValue(completed)
+
+    def cancel_results(self):
+        """Request cancellation without blocking the GUI event loop."""
+        worker = self._results_worker
+        if worker is None:
+            return
+        worker.request_cancel()
+        self.results_page.set_running(True, cancelling=True)
+        self.statusBar().showMessage('Cancelling the current run...')
+
+    def _results_finished(self):
+        worker = self.sender() or self._results_worker
+        if worker is not self._results_worker:
+            # A late signal from a force-stopped worker must not reset a newer run.
+            if worker is not None:
+                worker.deleteLater()
+            return
+        self._results_worker = None
+        self.results_page.set_running(False)
+        self.algorithm_cards.setEnabled(True)
+        self.dataset_cards.setEnabled(True)
+        if worker is not None:
+            worker.deleteLater()
+        if self._close_after_run:
+            self._close_after_run = False
+            self.close()
+
+    def closeEvent(self, event):
+        if self._results_worker is not None:
+            self._close_after_run = True
+            self.cancel_results()
+            self.statusBar().showMessage('Cancelling the current run before closing...')
+            event.ignore()
+            return
+        super().closeEvent(event)
 
     def _dataset_picture(self, config):
         if config.definition_id != IMAGE_ID:
@@ -93,6 +170,8 @@ class MainWindow(QMainWindow):
         self.dataset_cards.set_configs(configs)
 
     def add_dataset(self):
+        if self._results_worker is not None:
+            return
         dialog = GeneratorSelection(self, existing_names=self.manager.names('dataset'))
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
@@ -108,6 +187,8 @@ class MainWindow(QMainWindow):
         self.refresh_datasets()
 
     def add_image(self):
+        if self._results_worker is not None:
+            return
         path, _ = QFileDialog.getOpenFileName(self, 'Add image dataset', '', 'Images (*.png *.jpg *.jpeg *.bmp *.webp)')
         if not path:
             return
@@ -132,6 +213,8 @@ class MainWindow(QMainWindow):
         self.refresh_datasets()
 
     def edit_image(self, original):
+        if self._results_worker is not None:
+            return
         name, accepted = QInputDialog.getText(self, 'Edit image dataset', 'Name:', text=original.name)
         if not accepted:
             return
@@ -153,6 +236,8 @@ class MainWindow(QMainWindow):
         self._update_dataset(original, updated)
 
     def edit_dataset(self, config_id):
+        if self._results_worker is not None:
+            return
         original = self.manager.get(config_id)
         if original.definition_id == MERGED_DATASET_ID:
             name, accepted = QInputDialog.getText(self, 'Rename merged dataset', 'Name:', text=original.name)
@@ -181,6 +266,8 @@ class MainWindow(QMainWindow):
         self._update_dataset(original, updated)
 
     def _replace_datasets(self, removed, added):
+        if self._results_worker is not None:
+            return
         # Restore the entire collection and ordering if validation or persistence fails.
         before = deepcopy(self.manager._configs)
         try:
@@ -197,6 +284,8 @@ class MainWindow(QMainWindow):
         return True
 
     def merge_datasets(self, source_id, target_id):
+        if self._results_worker is not None:
+            return
         try:
             source, target = self.manager.get(source_id), self.manager.get(target_id)
             def members(config):
@@ -215,6 +304,8 @@ class MainWindow(QMainWindow):
         self._replace_datasets([source, target], [merged])
 
     def split_dataset(self, config_id):
+        if self._results_worker is not None:
+            return
         original = self.manager.get(config_id)
         if original.definition_id != MERGED_DATASET_ID:
             return
@@ -226,12 +317,16 @@ class MainWindow(QMainWindow):
         self._replace_datasets([original], members)
 
     def set_dataset_enabled(self, config_id, enabled):
+        if self._results_worker is not None:
+            return
         original = self.manager.get(config_id)
         updated = deepcopy(original)
         updated.enabled = enabled
         self._update_dataset(original, updated)
 
     def _update_dataset(self, original, updated):
+        if self._results_worker is not None:
+            return
         try:
             self.manager.update(updated)
             self.manager.save(self.config_path)
@@ -242,6 +337,8 @@ class MainWindow(QMainWindow):
         self.refresh_datasets()
 
     def delete_dataset(self, config_id):
+        if self._results_worker is not None:
+            return
         original = self.manager.get(config_id)
         self.manager.remove(config_id)
         try:
@@ -253,6 +350,8 @@ class MainWindow(QMainWindow):
         self.refresh_datasets()
 
     def set_algorithm_enabled(self, config_id, enabled):
+        if self._results_worker is not None:
+            return
         original = self.manager.get(config_id)
         updated = deepcopy(original)
         updated.enabled = enabled
@@ -266,6 +365,8 @@ class MainWindow(QMainWindow):
         self.refresh_algorithms()
 
     def edit_algorithm(self, config_id):
+        if self._results_worker is not None:
+            return
         original = self.manager.get(config_id)
         if original.definition_id not in AlgorithmStrategiesManager.available():
             QMessageBox.warning(self, 'Algorithm unavailable',
@@ -289,6 +390,8 @@ class MainWindow(QMainWindow):
         self.refresh_algorithms()
 
     def delete_algorithm(self, config_id):
+        if self._results_worker is not None:
+            return
         original = self.manager.get(config_id)
         self.manager.remove(config_id)
         try:
@@ -303,6 +406,8 @@ class MainWindow(QMainWindow):
         self.algorithm_cards.set_configs(self.manager.list('algorithm'))
 
     def add_algorithm(self):
+        if self._results_worker is not None:
+            return
         dialog = AlgorithmSelection(self, existing_names=self.manager.names('algorithm'))
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return

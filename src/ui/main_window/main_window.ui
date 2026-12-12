@@ -240,6 +240,12 @@
        <attribute name="title">
         <string>Results</string>
        </attribute>
+       <layout class="QVBoxLayout" name="layout_results">
+        <property name="leftMargin"><number>0</number></property>
+        <property name="topMargin"><number>0</number></property>
+        <property name="rightMargin"><number>0</number></property>
+        <property name="bottomMargin"><number>0</number></property>
+       </layout>
       </widget>
       <widget class="QWidget" name="tab_5_logs">
        <attribute name="title">

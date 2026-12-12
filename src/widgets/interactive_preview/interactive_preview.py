@@ -1,8 +1,9 @@
 """Square interactive Matplotlib preview with export and reset controls."""
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QToolButton
+from PySide6.QtWidgets import QDialog, QToolButton, QVBoxLayout
 from src.ui.generator_selection.preview import render_generation_preview
 from src.widgets.square_graphics_view.square_graphics_view import SquareGraphicsView
 
@@ -16,6 +17,15 @@ class InteractivePreview(SquareGraphicsView):
         self.axes = None
         self._initial = None
         self._pan = None
+        self._fullscreen_dialog = None
+        self._fullscreen_origin = None
+        self.fullscreen_button = QToolButton(self)
+        self.fullscreen_button.setIcon(QIcon(':/icons/fullscreen.png'))
+        self.fullscreen_button.setToolTip('Show full screen')
+        self.fullscreen_button.setAccessibleName('Show full screen')
+        self.fullscreen_button.setFixedSize(self.BUTTON_SIZE, self.BUTTON_SIZE)
+        self.fullscreen_button.setStyleSheet(self.copy_button.styleSheet())
+        self.fullscreen_button.clicked.connect(self.toggle_fullscreen)
         self.reset_button = QToolButton(self)
         self.reset_button.setIcon(QIcon(':/icons/home.png'))
         self.reset_button.setToolTip('Reset view')
@@ -35,8 +45,65 @@ class InteractivePreview(SquareGraphicsView):
             rect = self.view.geometry()
             self.reset_button.move(rect.x() + self.BUTTON_MARGIN, rect.y() + self.BUTTON_MARGIN)
             self.reset_button.raise_()
+            self.fullscreen_button.move(rect.x() + self.BUTTON_MARGIN + self.BUTTON_SIZE + self.BUTTON_GAP,
+                                        rect.y() + self.BUTTON_MARGIN)
+            self.fullscreen_button.raise_()
             self.save_button.raise_()
             self.copy_button.raise_()
+
+    def toggle_fullscreen(self):
+        """Move this preview into a temporary full-screen window."""
+        if self._fullscreen_dialog is not None:
+            self._fullscreen_dialog.close()
+            return
+
+        parent = self.parentWidget()
+        layout = parent.layout() if parent is not None else None
+        index = layout.indexOf(self) if layout is not None else -1
+        if layout is not None:
+            layout.removeWidget(self)
+        self._fullscreen_origin = (parent, layout, index)
+        if parent is not None:
+            parent.destroyed.connect(self._close_fullscreen_for_destroyed_origin)
+
+        dialog = QDialog()
+        dialog.setWindowTitle('Interactive preview')
+        dialog.setWindowFlag(Qt.WindowType.Window, True)
+        dialog_layout = QVBoxLayout(dialog)
+        dialog_layout.setContentsMargins(0, 0, 0, 0)
+        self.setParent(dialog)
+        dialog_layout.addWidget(self)
+        self._fullscreen_dialog = dialog
+        dialog.finished.connect(self._restore_from_fullscreen)
+        dialog.showFullScreen()
+
+    def _close_fullscreen_for_destroyed_origin(self):
+        """Discard a stale return target if its hosting card/window is closed."""
+        self._fullscreen_origin = None
+        if self._fullscreen_dialog is not None:
+            self._fullscreen_dialog.close()
+
+    def _restore_from_fullscreen(self, _result=0):
+        dialog = self._fullscreen_dialog
+        origin = self._fullscreen_origin
+        self._fullscreen_dialog = None
+        self._fullscreen_origin = None
+        if dialog is None or origin is None:
+            return
+        parent, layout, index = origin
+        if parent is not None:
+            try:
+                parent.destroyed.disconnect(self._close_fullscreen_for_destroyed_origin)
+            except (RuntimeError, TypeError):
+                pass
+        dialog.layout().removeWidget(self)
+        self.setParent(parent)
+        if layout is not None:
+            layout.insertWidget(index, self)
+        self.show()
+        self.updateGeometry()
+        self._arrange()
+        dialog.deleteLater()
 
     def set_result(self, result):
         self.axes = render_generation_preview(result, self.figure)
