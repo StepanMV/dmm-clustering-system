@@ -1,0 +1,141 @@
+"""Execution, scoring, and spawned-process regression tests."""
+import base64
+import os
+import multiprocessing as mp
+import time
+import unittest
+from unittest.mock import Mock, patch
+import numpy as np
+os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+from PySide6.QtCore import QBuffer, QByteArray, QIODevice
+from PySide6.QtGui import QImage
+from PySide6.QtWidgets import QApplication
+import src.generation
+import src.algorithms
+from src.util.config_manager import SavedConfig
+from src.util.generation_strategy_manager import GenerationStrategiesManager
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.util.results_execution import (AlgorithmRecord, DatasetRecord, ResultsWorker,
+                                        algorithm_records, execute_results, hungarian_accuracy,
+                                        materialize_dataset_cancellable, materialize_datasets)
+
+
+
+def _stalled_process():
+    time.sleep(30)
+
+class ExecutionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def configs(self):
+        generator = GenerationStrategiesManager.create_config('make_blobs')
+        generator.parameters['n_samples'] = 30
+        dataset = SavedConfig('dataset', generator.strategy_id, 'Blobs', generator.parameters)
+        algorithm = AlgorithmStrategiesManager.create_config('kmeans_sk')
+        return dataset, SavedConfig('algorithm', algorithm.strategy_id, 'KMeans', algorithm.parameters)
+
+    def test_accuracy_matching_noise_and_unlabelled(self):
+        self.assertEqual(hungarian_accuracy([0, 0, 1, 1], [8, 8, -1, -1]), 1.0)
+        self.assertEqual(hungarian_accuracy([0, 0, 1, 1], [0, 0, 0, 0]), .5)
+        self.assertIsNone(hungarian_accuracy(None, [0]))
+
+    def test_spawn_process_and_failure(self):
+        dataset, algorithm = self.configs()
+        data = materialize_datasets([dataset])
+        outcomes = list(execute_results(data, algorithm_records([algorithm]), max_workers=1))
+        self.assertEqual(len(outcomes), 1)
+        self.assertIsNone(outcomes[0].error)
+        self.assertEqual(len(outcomes[0].labels), 30)
+        missing = SavedConfig('algorithm', 'missing', 'Missing', {})
+        outcome = list(execute_results(data, algorithm_records([missing]), max_workers=1))[0]
+        self.assertIn('KeyError', outcome.error)
+
+    def test_image_rgb_and_input_unchanged(self):
+        image = QImage(3, 2, QImage.Format.Format_RGB888)
+        image.fill(0xff224466)
+        data = QByteArray()
+        buffer = QBuffer(data)
+        buffer.open(QIODevice.OpenModeFlag.WriteOnly)
+        image.save(buffer, 'PNG')
+        config = SavedConfig('dataset', 'image', 'Image', {'data': base64.b64encode(bytes(data)).decode('ascii')})
+        result = materialize_datasets([config])[0]
+        self.assertEqual(result.points.shape, (6, 3))
+        self.assertEqual(result.image_shape, (2, 3))
+        self.assertEqual(result.points[0].tolist(), [34, 68, 102])
+
+    def test_cancelled_materialization_terminates_its_child(self):
+        process = Mock()
+        process.is_alive.return_value = True
+        queue = Mock()
+        queue.get.side_effect = [__import__('queue').Empty]
+        context = Mock()
+        context.Queue.return_value = queue
+        context.Process.return_value = process
+        with patch('src.util.results_execution.mp.get_context', return_value=context):
+            datasets, error, cancelled = materialize_dataset_cancellable(
+                {'id': 'dataset', 'definition_id': 'any', 'name': 'Dataset', 'parameters': {}},
+                Mock(side_effect=(False, True)), poll_interval=0)
+        self.assertEqual(datasets, [])
+        self.assertIsNone(error)
+        self.assertTrue(cancelled)
+        process.start.assert_called_once()
+        process.terminate.assert_called_once()
+        process.kill.assert_called_once()
+        self.assertEqual(process.join.call_count, 2)
+        process.join.assert_called_with(timeout=.5)
+        queue.close.assert_called_once()
+
+    def test_cancelled_pool_reaps_an_actual_stalled_child(self):
+        # This models an algorithm process stuck in third-party/native work.
+        from src.util.results_execution import _stop_pool
+        process = mp.get_context('spawn').Process(target=_stalled_process)
+        process.start()
+        pool = Mock()
+        pool._processes = {process.pid: process}
+        started = time.monotonic()
+        _stop_pool(pool, timeout=.1)
+        elapsed = time.monotonic() - started
+        process.join(timeout=1)
+        self.assertLess(elapsed, 2)
+        self.assertFalse(process.is_alive())
+        self.assertIsNotNone(process.exitcode)
+        pool.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+
+    def test_cancelled_pool_does_not_wait_for_stalled_workers(self):
+        process = Mock()
+        process.is_alive.side_effect = (True, True, False)
+        pool = Mock()
+        pool._processes = {1: process}
+        dataset = DatasetRecord('dataset', 'Dataset', np.array([[1.0, 2.0]]))
+        algorithm = AlgorithmRecord('algorithm', 'Algorithm', 'any', {})
+        with patch('src.util.results_execution.ProcessPoolExecutor', return_value=pool):
+            self.assertEqual(list(execute_results([dataset], [algorithm], cancelled=lambda: True)), [])
+        process.terminate.assert_called_once()
+        process.kill.assert_called_once()
+        self.assertEqual(process.join.call_count, 2)
+        self.assertEqual(process.join.call_args_list[0].kwargs.keys(), {'timeout'})
+        pool.shutdown.assert_called_once_with(wait=False, cancel_futures=True)
+
+    def test_failed_dataset_does_not_prevent_other_pairs(self):
+        dataset, algorithm = self.configs()
+        missing = SavedConfig('dataset', 'missing', 'Missing', {})
+        worker = ResultsWorker([missing, dataset], [algorithm])
+        outcomes = []
+        progress = []
+        worker.resultReady.connect(outcomes.append)
+        worker.progressChanged.connect(lambda done, total: progress.append((done, total)))
+        worker.start()
+        while worker.isRunning():
+            self.app.processEvents()
+            worker.wait(50)
+        self.app.processEvents()
+        self.assertEqual(len(outcomes), 2)
+        self.assertTrue(next(x for x in outcomes if x.dataset_name == 'Missing').error)
+        self.assertIsNone(next(x for x in outcomes if x.dataset_name == 'Blobs').error)
+        self.assertEqual(progress[-1], (2, 2))
+
+
+if __name__ == '__main__':
+    unittest.main()

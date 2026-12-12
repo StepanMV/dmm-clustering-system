@@ -1,0 +1,106 @@
+import unittest
+
+import numpy as np
+from PySide6.QtWidgets import QApplication
+
+from src.ui.generator_selection.preview import OTHER_COLOR, PALETTE
+from src.ui.main_window.results_page import ResultRecord, ResultsPage
+
+
+def make_record(dataset_id='dataset-1', algorithm_id='algorithm-1', **kwargs):
+    return ResultRecord(dataset_id, 'Dataset', algorithm_id, 'Algorithm',
+                        np.array([[0.0, 0.0], [1.0, 1.0]]), np.array([0, 1]), **kwargs)
+
+
+class ResultsPageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.application = QApplication.instance() or QApplication([])
+
+    def test_groups_use_ids_and_cards_survive_reflow(self):
+        page = ResultsPage()
+        first = make_record(accuracy=None)
+        page.add_result(first)
+        card = page._cards_by_record[id(first)]
+        page.add_result(make_record(dataset_id='dataset-1', algorithm_id='algorithm-2'))
+        self.assertEqual(len(page._groups), 1)
+        self.assertEqual(card.title_label.text(), 'Algorithm')
+        self.assertIn('Accuracy: N/A', card.details_label.text())
+        self.assertIn('matching the reference', card.details_label.toolTip())
+        page.resize(1000, 700)
+        page._reflow_groups()
+        self.assertIs(page._cards_by_record[id(first)], card)
+        page.group_by_algorithm.setChecked(True)
+        self.application.processEvents()
+        self.assertEqual(card.title_label.text(), 'Dataset')
+        self.assertTrue(all(box.parent() is page.contents for box, _, _ in page._groups.values()))
+
+    def test_running_disables_clear_and_image_uses_labels(self):
+        page = ResultsPage()
+        record = ResultRecord('image', 'Image', 'algorithm', 'Algorithm', np.zeros(4),
+                              np.array([0, 1, 1, 0]), image_shape=(2, 2))
+        page.add_result(record)
+        card = page._cards_by_record[id(record)]
+        page.set_running(True)
+        self.assertFalse(page.clear_button.isEnabled())
+        page.clear_results()
+        self.assertEqual(len(page._cards_by_record), 1)
+        page.set_running(False)
+        card.activate_preview()
+        image = card.preview.axes.images[0]
+        self.assertTrue(np.array_equal(np.asarray(image.get_array()), np.array([[0, 1], [1, 0]])))
+        self.assertEqual(list(image.cmap.colors), [*PALETTE, OTHER_COLOR])
+
+    def test_preview_loaded_after_card_layout_fills_its_reserved_host(self):
+        page = ResultsPage()
+        page.resize(700, 600)
+        page.show()
+        record = make_record()
+        page.add_result(record)
+        self.application.processEvents()
+        card = page._cards_by_record[id(record)]
+        card.activate_preview()
+        self.application.processEvents()
+        self.assertGreaterEqual(card.preview_host.minimumHeight(), 190)
+        self.assertEqual(card.preview.size(), card.preview_host.contentsRect().size())
+        card.preview.fullscreen_button.click()
+        self.application.processEvents()
+        self.assertIs(card.preview.parentWidget(), card.preview._fullscreen_dialog)
+        card.preview.fullscreen_button.click()
+        self.application.processEvents()
+        self.assertIs(card.preview.parentWidget(), card.preview_host)
+        self.assertEqual(card.preview.size(), card.preview_host.contentsRect().size())
+        card.preview.fullscreen_button.click()
+        self.application.processEvents()
+        self.assertIsNotNone(card.preview._fullscreen_dialog)
+        page.clear_results()
+        self.application.processEvents()
+        self.assertIsNone(card.preview._fullscreen_dialog)
+        page.close()
+
+    def test_run_button_becomes_stop_and_emits_stop_request(self):
+        page = ResultsPage()
+        stopped = []
+        page.stopRequested.connect(lambda: stopped.append(True))
+        page.set_running(True)
+        self.assertTrue(page.run_button.isEnabled())
+        self.assertEqual(page.run_button.text(), 'Stop')
+        page.run_button.click()
+        self.assertEqual(stopped, [True])
+        page.set_running(True, cancelling=True)
+        self.assertEqual(page.run_button.text(), 'Cancelling...')
+
+    def test_image_palette_overflow_and_feature_caveat(self):
+        page = ResultsPage()
+        record = ResultRecord('image', 'Image', 'algorithm', 'Algorithm',
+                              np.zeros((2, 4)), np.array([0, 99]), image_shape=(1, 2))
+        page.add_result(record)
+        card = page._cards_by_record[id(record)]
+        self.assertIn('first 3 features', card.details_label.text())
+        card.activate_preview()
+        self.assertTrue(np.array_equal(np.asarray(card.preview.axes.images[0].get_array()),
+                                       np.array([[0, len(PALETTE)]])))
+
+
+if __name__ == '__main__':
+    unittest.main()
