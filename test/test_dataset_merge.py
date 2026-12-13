@@ -8,8 +8,8 @@ import unittest
 from unittest.mock import patch
 import numpy as np
 from PySide6.QtWidgets import QApplication
-from src.util.config_manager import ConfigManager, SavedConfig
-from src.util.generation_strategy_manager import GenerationStrategiesManager as Manager, MERGED_DATASET_ID
+from src.core.config_manager import ConfigManager, SavedConfig
+from src.core.generation_strategy_manager import GenerationStrategiesManager as Manager, MERGED_DATASET_ID
 from src.ui.main_window.main_window import MainWindow
 from src.ui.generator_selection.preview import PALETTE, render_generation_preview
 
@@ -45,20 +45,20 @@ class MergeTests(unittest.TestCase):
         cards[1].merge_button.click()
         records = self.manager.list('dataset')
         merged = next(x for x in records if x.definition_id == MERGED_DATASET_ID)
-        self.assertIsNotNone(self.window._dataset_result(merged))
+        self.assertIsNotNone(self.window.dataset_controller._dataset_result(merged))
         result = Manager.create(MERGED_DATASET_ID).generate(merged.parameters)
         self.assertEqual(len(np.unique(result.labels)), 4)
         other = next(x for x in records if x.id != merged.id)
-        self.window.merge_datasets(merged.id, other.id)
+        self.window.dataset_controller.merge_datasets(merged.id, other.id)
         merged = self.manager.list('dataset')[0]
         self.assertEqual(len(merged.parameters['members']), 3)
         self.assertEqual(len(np.unique(Manager.create(MERGED_DATASET_ID).generate(merged.parameters).labels)), 5)
         loaded = ConfigManager.load(self.path).get(merged.id)
         self.assertEqual(loaded.parameters, merged.parameters)
-        with patch('src.ui.main_window.main_window.QInputDialog.getText', return_value=('Group', True)):
-            self.window.edit_dataset(merged.id)
+        with patch('src.ui.datasets.dataset_controller.QInputDialog.getText', return_value=('Group', True)):
+            self.window.dataset_controller.edit_dataset(merged.id)
         self.assertEqual(self.manager.get(merged.id).name, 'Group')
-        self.window.split_dataset(merged.id)
+        self.window.dataset_controller.split_dataset(merged.id)
         restored = self.manager.list('dataset')
         self.assertEqual({c.id for c in restored}, {c.id for c in self.original})
         self.assertEqual({c.id: c for c in restored}, {c.id: c for c in self.original})
@@ -68,23 +68,23 @@ class MergeTests(unittest.TestCase):
         cards[0].merge_button.click()
         cards[0].merge_button.click()
         self.assertEqual(cards[1].merge_button.text(), 'Merge')
-        with patch.object(self.manager, 'save', side_effect=OSError('failed')), patch('src.ui.main_window.main_window.QMessageBox.critical'):
-            self.window.merge_datasets(self.original[0].id, self.original[1].id)
+        with patch.object(self.manager, 'save', side_effect=OSError('failed')), patch('src.ui.datasets.dataset_controller.QMessageBox.critical'):
+            self.window.dataset_controller.merge_datasets(self.original[0].id, self.original[1].id)
         self.assertEqual(self.manager.list('dataset'), self.original)
-        self.window.merge_datasets(self.original[0].id, self.original[1].id)
+        self.window.dataset_controller.merge_datasets(self.original[0].id, self.original[1].id)
         merged = next(x for x in self.manager.list('dataset') if x.definition_id == MERGED_DATASET_ID)
         state = deepcopy(self.manager.list('dataset'))
-        with patch.object(self.manager, 'save', side_effect=OSError('failed')), patch('src.ui.main_window.main_window.QMessageBox.critical'):
-            self.window.split_dataset(merged.id)
+        with patch.object(self.manager, 'save', side_effect=OSError('failed')), patch('src.ui.datasets.dataset_controller.QMessageBox.critical'):
+            self.window.dataset_controller.split_dataset(merged.id)
         self.assertEqual(self.manager.list('dataset'), state)
 
     def test_dimension_mismatch_and_image_controls(self):
         dna = Manager.create_config('make_dna'); dna.name = 'DNA'
         saved = self.manager.add_generation(dna)
         image = self.manager.add(SavedConfig('dataset', 'image', 'Image', {}))
-        self.window.refresh_datasets()
-        with patch('src.ui.main_window.main_window.QMessageBox.warning') as warning:
-            self.window.merge_datasets(saved.id, self.original[0].id)
+        self.window.dataset_controller.refresh_datasets()
+        with patch('src.ui.datasets.dataset_controller.QMessageBox.warning') as warning:
+            self.window.dataset_controller.merge_datasets(saved.id, self.original[0].id)
         warning.assert_called_once()
         self.assertEqual(len(self.manager.list('dataset')), 5)
         card = next(card for card in self.window.dataset_cards.cards if card.config_id == image.id)

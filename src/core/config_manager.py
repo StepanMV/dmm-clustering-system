@@ -15,8 +15,8 @@ import tempfile
 from typing import Any
 from uuid import uuid4
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
-from src.util.generation_strategy_manager import GenerationStrategyConfig
+from src.core.algorithm_strategy_manager import AlgorithmStrategyConfig
+from src.core.generation_strategy_manager import GenerationStrategyConfig
 
 
 @dataclass

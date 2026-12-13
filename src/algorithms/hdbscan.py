@@ -2,7 +2,7 @@ from __future__ import annotations
 import ctypes
 import numpy as np
 from sklearn.cluster import HDBSCAN
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('hdbscan_sk')

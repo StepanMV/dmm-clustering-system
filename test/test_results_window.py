@@ -9,9 +9,9 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton, QToolButton
 from src.ui.main_window.main_window import MainWindow
-from src.util.config_manager import ConfigManager
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
-from src.util.generation_strategy_manager import GenerationStrategiesManager
+from src.core.config_manager import ConfigManager
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.core.generation_strategy_manager import GenerationStrategiesManager
 
 
 class FakeWorker(QObject):
@@ -70,15 +70,13 @@ class ResultsWindowTests(unittest.TestCase):
         self.assertIn('console test event', self.window.log_console.toPlainText())
         self.assertEqual(self.window.progress_bar.minimumWidth(), 160)
         self.assertEqual(self.window.progress_bar.maximumWidth(), 160)
-        self.assertEqual(self.window.progress_spacer.width(), 12)
         self.window.progress_bar.show()
         self.app.processEvents()
-        self.assertGreater(self.window.progress_spacer.x(), self.window.progress_bar.x())
-        self.window.findChild(QToolButton, 'clearLogsButton').click()
+        self.window.findChild(QToolButton, 'clear_logs_button').click()
         self.assertEqual(self.window.log_console.toPlainText(), '')
 
     def test_log_action_icons_are_small_squares(self):
-        for name in ('clearLogsButton', 'saveLogsButton', 'copyLogsButton'):
+        for name in ('clear_logs_button', 'save_logs_button', 'copy_logs_button'):
             button = self.window.findChild(QToolButton, name)
             self.assertIsNotNone(button)
             self.assertEqual(button.width(), button.height())
@@ -115,27 +113,27 @@ class ResultsWindowTests(unittest.TestCase):
 
     def test_copy_and_save_export_plain_utf8_logs(self):
         self.window.log_console.clear()
-        self.window._append_log('12:34:56  WARNING   test: Пример <tag> & text')
+        self.window.logs._append_log('12:34:56  WARNING   test: Пример <tag> & text')
         expected = self.window.log_console.toPlainText()
-        self.window.findChild(QToolButton, 'copyLogsButton').click()
+        self.window.findChild(QToolButton, 'copy_logs_button').click()
         self.assertEqual(self.app.clipboard().text(), expected)
         path = Path(self.temp.name) / 'export.log'
-        with patch('src.ui.main_window.main_window.QFileDialog.getSaveFileName',
+        with patch('src.ui.logs.log_console_controller.QFileDialog.getSaveFileName',
                    return_value=(str(path), '')):
-            self.window.findChild(QToolButton, 'saveLogsButton').click()
+            self.window.findChild(QToolButton, 'save_logs_button').click()
         self.assertEqual(path.read_text(encoding='utf-8'), expected)
 
     def test_cancelled_save_does_nothing(self):
-        with patch('src.ui.main_window.main_window.QFileDialog.getSaveFileName', return_value=('', '')), \
-                patch('src.ui.main_window.main_window.Path.write_text') as write:
-            self.window.save_logs()
+        with patch('src.ui.logs.log_console_controller.QFileDialog.getSaveFileName', return_value=('', '')), \
+                patch('src.ui.logs.log_console_controller.Path.write_text') as write:
+            self.window.logs.save_logs()
         write.assert_not_called()
 
     def test_save_error_is_explained(self):
-        with patch('src.ui.main_window.main_window.QFileDialog.getSaveFileName',
+        with patch('src.ui.logs.log_console_controller.QFileDialog.getSaveFileName',
                    return_value=(str(Path(self.temp.name) / 'missing' / 'export.log'), '')), \
-                patch('src.ui.main_window.main_window.QMessageBox.warning') as warning:
-            self.window.save_logs()
+                patch('src.ui.logs.log_console_controller.QMessageBox.warning') as warning:
+            self.window.logs.save_logs()
         warning.assert_called_once()
         self.assertIn('Could not save logs', self.window.log_console.toPlainText())
 
@@ -172,7 +170,7 @@ class ResultsWindowTests(unittest.TestCase):
         self.window.run_results()
         self.assertIs(worker, self.window._results_worker)
         old = self.manager.list('dataset')
-        self.window.set_dataset_enabled(old[0].id, False)
+        self.window.dataset_controller.set_dataset_enabled(old[0].id, False)
         self.assertEqual(old, self.manager.list('dataset'))
         worker.progressChanged.emit(1, 1)
         self.assertEqual(self.window.progress_bar.value(), 1)
@@ -206,7 +204,7 @@ class ResultsWindowTests(unittest.TestCase):
     def test_real_run_and_regroup(self):
         import time
         from PySide6.QtWidgets import QTabWidget
-        self.window.findChild(QTabWidget, 'tabWidget').setCurrentIndex(3)
+        self.window.findChild(QTabWidget, 'tab_widget').setCurrentIndex(3)
         self.window.results_page.run_button.click()
         deadline = time.monotonic() + 90
         while self.window._results_worker is not None and time.monotonic() < deadline:

@@ -1,28 +1,14 @@
 """Reusable results page for displaying clustering run output."""
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from PySide6.QtCore import QEvent, QFile, QIODevice, QPoint, QTimer, Qt, Signal
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (QButtonGroup, QGridLayout, QGroupBox, QLabel, QPushButton,
                                QRadioButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
 
+from src.core.results_execution import ResultRecord
+
 from src.widgets.result_card.result_card import ResultCard
-
-
-@dataclass
-class ResultRecord:
-    """Data supplied to :meth:`ResultsPage.add_result` for one completed run."""
-    dataset_id: str
-    dataset_name: str
-    algorithm_id: str
-    algorithm_name: str
-    points: Any = None
-    labels: Any = None
-    accuracy: float | None = None
-    image_shape: tuple[int, ...] | None = None
-    error: str | None = None
 
 
 class ResultsPage(QWidget):
@@ -48,11 +34,11 @@ class ResultsPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.ui)
-        self.run_button = self.ui.findChild(QPushButton, 'runButton')
-        self.clear_button = self.ui.findChild(QPushButton, 'clearButton')
-        self.group_by_dataset = self.ui.findChild(QRadioButton, 'groupByDatasetRadio')
-        self.group_by_algorithm = self.ui.findChild(QRadioButton, 'groupByAlgorithmRadio')
-        self.scroll = self.ui.findChild(QScrollArea, 'resultsScroll')
+        self.run_button = self.ui.findChild(QPushButton, 'run_button')
+        self.clear_button = self.ui.findChild(QPushButton, 'clear_button')
+        self.group_by_dataset = self.ui.findChild(QRadioButton, 'group_by_dataset_radio')
+        self.group_by_algorithm = self.ui.findChild(QRadioButton, 'group_by_algorithm_radio')
+        self.scroll = self.ui.findChild(QScrollArea, 'results_scroll')
         self._button_group = QButtonGroup(self)
         self._button_group.addButton(self.group_by_dataset)
         self._button_group.addButton(self.group_by_algorithm)
@@ -61,12 +47,8 @@ class ResultsPage(QWidget):
         self._groups = {}
         self._preview_pending = False
         self._running = False
-        self.contents = QWidget(self.scroll)
-        self.contents_layout = QVBoxLayout(self.contents)
-        self.contents_layout.setContentsMargins(self.MARGIN, self.MARGIN, self.MARGIN, self.MARGIN)
-        self.contents_layout.setSpacing(self.SPACING)
-        self.contents_layout.addStretch(1)
-        self.scroll.setWidget(self.contents)
+        self.contents = self.scroll.widget()
+        self.contents_layout = self.contents.layout()
         self.scroll.viewport().installEventFilter(self)
         self.contents.installEventFilter(self)
         self.scroll.verticalScrollBar().valueChanged.connect(self._schedule_previews)
@@ -99,7 +81,7 @@ class ResultsPage(QWidget):
                 preview._fullscreen_dialog.close()
         self._records.clear()
         self._cards_by_record.clear()
-        self._clear_groups()
+        self._clear_groups(preserve_cards=False)
         self._set_empty_state()
 
     def add_result(self, record):
@@ -176,14 +158,16 @@ class ResultsPage(QWidget):
         width = max(1, self.scroll.viewport().width() - 2 * self.MARGIN)
         return max(1, (width + self.SPACING) // (self.MIN_CARD_WIDTH + self.SPACING))
 
-    def _clear_groups(self):
-        """Delete obsolete group containers after returning their cards to contents."""
+    def _clear_groups(self, *, preserve_cards=True):
+        """Retain cards when regrouping; delete them with their groups when clearing."""
         for box, grid, cards in self._groups.values():
             while grid.count():
                 grid.takeAt(0)
-            for card in cards:
-                card.setParent(self.contents)
+            if preserve_cards:
+                for card in cards:
+                    card.setParent(self.contents)
             self.contents_layout.removeWidget(box)
+            box.hide()
             box.deleteLater()
         self._groups.clear()
 
@@ -199,6 +183,7 @@ class ResultsPage(QWidget):
         label = getattr(self, '_empty_label', None)
         if label is not None:
             self.contents_layout.removeWidget(label)
+            label.hide()
             label.deleteLater()
             self._empty_label = None
 

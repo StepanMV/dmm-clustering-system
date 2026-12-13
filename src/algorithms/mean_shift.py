@@ -27,7 +27,7 @@ import numpy as np
 from sklearn.cluster import MeanShift, estimate_bandwidth
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 _IMAGE_MAX_SAMPLES = 3000
@@ -211,7 +211,7 @@ class MeanShiftStrategy(AlgorithmStrategy):
         'bin_seeding': AlgorithmStrategyParam('Стартовые точки по сетке', bool, False, description='Запускать сдвиги не из каждой точки, а из узлов сетки с шагом bandwidth. Сильно ускоряет работу на больших данных.'),
         'min_bin_freq': AlgorithmStrategyParam('Минимум точек в ячейке', int, 1, description='Минимальное число точек в ячейке сетки, чтобы она стала стартовой. Используется только при включённой сетке.', min=0, step=1, max=100),
         'cluster_all': AlgorithmStrategyParam('Кластеризовать все точки', bool, True, description='Если включено, каждая точка относится к ближайшему кластеру. Если выключено, точки вне всех окон получают метку -1 (шум).'),
-        'max_iter': AlgorithmStrategyParam('Максимум итераций (T)', int, 300, description='Максимальное число сдвигов для одной стартовой точки. Рекомендуется: 300.', min=0, step=1, max=3000),
+        'max_iter': AlgorithmStrategyParam('Максимум итераций (t)', int, 300, description='Максимальное число сдвигов для одной стартовой точки. Рекомендуется: 300.', min=0, step=1, max=3000),
         'normalize': AlgorithmStrategyParam('Нормализовать данные', bool, True, description='Стандартизировать признаки перед кластеризацией. Рекомендуется оставить включённым для признаков разного масштаба.'),
     }
 
@@ -229,7 +229,7 @@ class MeanShiftStrategy(AlgorithmStrategy):
             sequence_independent=True,
             scalability='Low',
             parameters=2,
-            time_complexity='O(T n²)',
+            time_complexity='O(t n²)',
             time_complexity_class='High',
             data_type='Discrete',
         ),

@@ -9,8 +9,8 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtWidgets import QApplication, QDialog, QLabel, QMessageBox
 
 from src.ui.main_window.main_window import MainWindow
-from src.util.config_manager import ConfigManager, SavedConfig
-from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
+from src.core.config_manager import ConfigManager, SavedConfig
+from src.core.algorithm_strategy_manager import AlgorithmStrategyConfig
 
 
 class CardTests(unittest.TestCase):
@@ -48,9 +48,9 @@ class CardTests(unittest.TestCase):
         index = cards.grid.indexOf(cards.add_button)
         row, column, _, _ = cards.grid.getItemPosition(index)
         self.assertEqual((row, column), divmod(len(cards.cards), narrow_columns))
-        self.assertIn('unavailable', cards.cards[0].findChild(QLabel, 'label_strategy_name').toolTip())
+        self.assertIn('unavailable', cards.cards[0].findChild(QLabel, 'strategy_name_label').toolTip())
 
-    @patch('src.ui.main_window.main_window.AlgorithmSelection')
+    @patch('src.ui.algorithms.algorithm_controller.AlgorithmSelection')
     def test_add_saves_and_cancel_does_not(self, dialog_class):
         dialog = dialog_class.return_value
         dialog.exec.return_value = QDialog.DialogCode.Rejected
@@ -67,10 +67,10 @@ class CardTests(unittest.TestCase):
         config = SavedConfig('algorithm', 'kmeans_sk', 'A very long configuration name ' * 8,
                              {'first': 1, 'second': 2, 'third': 3})
         self.manager.add(config)
-        self.window.refresh_algorithms()
+        self.window.algorithm_controller.refresh_algorithms()
         self.app.processEvents()
         card = self.window.algorithm_cards.cards[-1]
-        name = card.findChild(QLabel, 'label_config_name')
+        name = card.findChild(QLabel, 'config_name_label')
         self.assertEqual(name.toolTip(), config.name)
         self.assertTrue(name.text().endswith('…'))
         self.assertFalse(name.wordWrap())
@@ -79,20 +79,20 @@ class CardTests(unittest.TestCase):
         gap2 = labels['third: 3'].y() - labels['second: 2'].y()
         self.assertEqual(gap1, gap2)
 
-    @patch('src.ui.main_window.main_window.AlgorithmSelection')
+    @patch('src.ui.algorithms.algorithm_controller.AlgorithmSelection')
     def test_edit_and_delete_persist(self, dialog_class):
         saved = self.manager.add(SavedConfig('algorithm', 'kmeans_sk', 'Original', {'n_clusters': 3}))
-        self.window.refresh_algorithms()
+        self.window.algorithm_controller.refresh_algorithms()
         dialog = dialog_class.return_value
         dialog.exec.return_value = QDialog.DialogCode.Accepted
         dialog.selected_config.return_value = AlgorithmStrategyConfig('kmeans_sk', {'n_clusters': 9}, 'Edited')
         self.window.algorithm_cards.cards[-1].edit_button.click()
         self.assertEqual(ConfigManager.load(self.path).get(saved.id).name, 'Edited')
         self.assertEqual(self.manager.get(saved.id).parameters['n_clusters'], 9)
-        with patch('src.ui.main_window.main_window.QMessageBox.question', return_value=QMessageBox.StandardButton.No):
+        with patch('src.ui.algorithms.algorithm_controller.QMessageBox.question', return_value=QMessageBox.StandardButton.No):
             next(card for card in self.window.algorithm_cards.cards if card.config_id == saved.id).delete_button.click()
         self.assertEqual(self.manager.get(saved.id).name, 'Edited')
-        with patch('src.ui.main_window.main_window.QMessageBox.question', return_value=QMessageBox.StandardButton.Yes):
+        with patch('src.ui.algorithms.algorithm_controller.QMessageBox.question', return_value=QMessageBox.StandardButton.Yes):
             next(card for card in self.window.algorithm_cards.cards if card.config_id == saved.id).delete_button.click()
         self.assertNotIn(saved.id, [item.id for item in ConfigManager.load(self.path).list()])
 
@@ -110,7 +110,7 @@ class CardTests(unittest.TestCase):
         card.disable_button.click()
         self.assertTrue(ConfigManager.load(self.path).get(config_id).enabled)
 
-    @patch('src.ui.main_window.main_window.QMessageBox.critical')
+    @patch('src.ui.algorithms.algorithm_controller.QMessageBox.critical')
     def test_disable_failed_save_rolls_back(self, critical):
         card = self.window.algorithm_cards.cards[0]
         with patch.object(self.manager, 'save', side_effect=OSError('failed')):
@@ -120,13 +120,13 @@ class CardTests(unittest.TestCase):
         critical.assert_called_once()
 
     def test_card_uses_elided_parameters_and_hides_picture(self):
-        from src.widgets.elided_lable.elided_lable import ElidedLabel
+        from src.widgets.elided_label.elided_label import ElidedLabel
         card = self.window.algorithm_cards.cards[0]
         self.assertIsInstance(card.parameters_layout.itemAt(0).widget(), ElidedLabel)
         self.assertTrue(card.picture.isHidden())
 
-    @patch('src.ui.main_window.main_window.QMessageBox.critical')
-    @patch('src.ui.main_window.main_window.AlgorithmSelection')
+    @patch('src.ui.algorithms.algorithm_controller.QMessageBox.critical')
+    @patch('src.ui.algorithms.algorithm_controller.AlgorithmSelection')
     def test_failed_save_rolls_back(self, dialog_class, critical):
         dialog = dialog_class.return_value
         dialog.exec.return_value = QDialog.DialogCode.Accepted

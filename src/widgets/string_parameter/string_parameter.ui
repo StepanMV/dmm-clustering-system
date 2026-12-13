@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>StringParameter</class>
- <widget class="QWidget" name="StringParameter">
+ <widget class="QWidget" name="string_parameter">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -13,18 +13,18 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_3">
+  <layout class="QVBoxLayout" name="vertical_layout_3">
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout">
+    <layout class="QHBoxLayout" name="horizontal_layout">
      <item>
-      <widget class="QLabel" name="label_value">
+      <widget class="QLabel" name="value_label">
        <property name="text">
         <string>TextLabel</string>
        </property>
       </widget>
      </item>
      <item>
-      <spacer name="horizontalSpacer">
+      <spacer name="horizontal_spacer">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
        </property>
@@ -37,7 +37,7 @@
       </spacer>
      </item>
      <item>
-      <widget class="QComboBox" name="combo_value"/>
+      <widget class="QComboBox" name="value_combo"/>
      </item>
     </layout>
    </item>

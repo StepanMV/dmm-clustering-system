@@ -2,7 +2,7 @@
 import unittest
 
 import src.algorithms
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 
 class AlgorithmFeatureMetadataTests(unittest.TestCase):

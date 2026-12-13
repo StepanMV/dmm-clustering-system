@@ -15,7 +15,8 @@ from PySide6.QtCore import (
 )
 from PySide6.QtGui import QDoubleValidator, QRegularExpressionValidator
 
-from src.widgets.num_parameter.ui_num_parameter import Ui_NumParameter
+from src.widgets.form_loader import load_widget_form
+from src.widgets.no_wheel_slider.no_wheel_slider import NoWheelSlider
 
 
 class NumParameter(QWidget):
@@ -27,8 +28,7 @@ class NumParameter(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.ui = Ui_NumParameter()
-        self.ui.setupUi(self)
+        self.ui = load_widget_form(__file__, self, custom_widgets=(NoWheelSlider,))
 
         self.minimum = 0.0
         self.maximum = 10.0
@@ -38,18 +38,18 @@ class NumParameter(QWidget):
         self._integer_mode = False
         self._infinity_enabled = False
         self._infinity_value = math.inf
-        self.ui.check_infinity.hide()
-        self.ui.check_infinity.toggled.connect(self._infinity_toggled)
+        self.ui.infinity_checkbox.hide()
+        self.ui.infinity_checkbox.toggled.connect(self._infinity_toggled)
 
-        self.ui.stackedWidget.setCurrentWidget(
-            self.ui.page_1_slider
+        self.ui.editor_stack.setCurrentWidget(
+            self.ui.slider_page
         )
 
         self.editors = [
-            self.ui.edit_value,
-            self.ui.edit_min,
-            self.ui.edit_max,
-            self.ui.edit_step,
+            self.ui.value_edit,
+            self.ui.minimum_edit,
+            self.ui.maximum_edit,
+            self.ui.step_edit,
         ]
 
         for editor in self.editors:
@@ -58,7 +58,7 @@ class NumParameter(QWidget):
             )
             editor.installEventFilter(self)
 
-        self.ui.slider_value.valueChanged.connect(
+        self.ui.value_slider.valueChanged.connect(
             self._slider_changed
         )
 
@@ -83,13 +83,13 @@ class NumParameter(QWidget):
         return super().eventFilter(obj, event)
 
     def show_settings(self):
-        self.ui.stackedWidget.setCurrentWidget(
-            self.ui.page_2_settings
+        self.ui.editor_stack.setCurrentWidget(
+            self.ui.settings_page
         )
 
     def show_slider(self):
-        self.ui.stackedWidget.setCurrentWidget(
-            self.ui.page_1_slider
+        self.ui.editor_stack.setCurrentWidget(
+            self.ui.slider_page
         )
 
     def _update_page(self):
@@ -103,15 +103,15 @@ class NumParameter(QWidget):
     def _load_initial_values(self):
 
         self.minimum = self._read_number(
-            self.ui.edit_min, 0.0
+            self.ui.minimum_edit, 0.0
         )
 
         self.maximum = self._read_number(
-            self.ui.edit_max, 10.0
+            self.ui.maximum_edit, 10.0
         )
 
         self.step = self._read_number(
-            self.ui.edit_step, 0.1
+            self.ui.step_edit, 0.1
         )
 
         if self.maximum <= self.minimum:
@@ -121,7 +121,7 @@ class NumParameter(QWidget):
             self.step = 0.1
 
         self.value = self._read_number(
-            self.ui.edit_value, self.minimum
+            self.ui.value_edit, self.minimum
         )
 
         self.value = self._normalize_value(self.value)
@@ -177,7 +177,7 @@ class NumParameter(QWidget):
 
         editor = self.sender()
 
-        if editor == self.ui.edit_value:
+        if editor == self.ui.value_edit:
 
             value = self._read_number(
                 editor, self.value
@@ -185,7 +185,7 @@ class NumParameter(QWidget):
 
             self.setValue(value)
 
-        elif editor == self.ui.edit_min:
+        elif editor == self.ui.minimum_edit:
 
             minimum = self._read_number(
                 editor, self.minimum
@@ -193,7 +193,7 @@ class NumParameter(QWidget):
 
             self.setMinimum(minimum)
 
-        elif editor == self.ui.edit_max:
+        elif editor == self.ui.maximum_edit:
 
             maximum = self._read_number(
                 editor, self.maximum
@@ -201,7 +201,7 @@ class NumParameter(QWidget):
 
             self.setMaximum(maximum)
 
-        elif editor == self.ui.edit_step:
+        elif editor == self.ui.step_edit:
 
             step = self._read_number(
                 editor, self.step
@@ -236,19 +236,19 @@ class NumParameter(QWidget):
         self._infinity_value = float(infinity_value)
         if not enabled and self.isInfinite():
             self.setInfinite(False)
-        self.ui.check_infinity.setVisible(enabled)
+        self.ui.infinity_checkbox.setVisible(enabled)
 
     def setInfinite(self, infinite: bool):
         if infinite and not self._infinity_enabled:
             raise ValueError("Infinity is not enabled")
-        self.ui.check_infinity.setChecked(bool(infinite))
+        self.ui.infinity_checkbox.setChecked(bool(infinite))
 
     def isInfinite(self):
-        return self.ui.check_infinity.isChecked()
+        return self.ui.infinity_checkbox.isChecked()
 
     def _infinity_toggled(self, checked):
-        self.ui.edit_value.setEnabled(not checked)
-        self.ui.slider_value.setEnabled(not checked)
+        self.ui.value_edit.setEnabled(not checked)
+        self.ui.value_slider.setEnabled(not checked)
         self.valueChanged.emit(self.getValue())
 
     def setValue(self, value):
@@ -264,10 +264,10 @@ class NumParameter(QWidget):
         if not math.isfinite(value):
             raise ValueError("Value must not be NaN")
         if self.isInfinite():
-            with QSignalBlocker(self.ui.check_infinity):
-                self.ui.check_infinity.setChecked(False)
-            self.ui.edit_value.setEnabled(True)
-            self.ui.slider_value.setEnabled(True)
+            with QSignalBlocker(self.ui.infinity_checkbox):
+                self.ui.infinity_checkbox.setChecked(False)
+            self.ui.value_edit.setEnabled(True)
+            self.ui.value_slider.setEnabled(True)
         self.value = self._normalize_value(value)
         self._update_ui()
         self.valueChanged.emit(self.value)
@@ -324,9 +324,9 @@ class NumParameter(QWidget):
         )
 
     def setRangeLock(self, value: bool):
-        self.ui.edit_min.setEnabled(value)
-        self.ui.edit_max.setEnabled(value)
-        self.ui.edit_step.setEnabled(value)
+        self.ui.minimum_edit.setEnabled(value)
+        self.ui.maximum_edit.setEnabled(value)
+        self.ui.step_edit.setEnabled(value)
         self.range_lock = value
         if value:
             self.show_slider()
@@ -336,32 +336,32 @@ class NumParameter(QWidget):
 
     def _update_ui(self):
 
-        self.ui.edit_min.setText(
+        self.ui.minimum_edit.setText(
             self._format(self.minimum)
         )
 
-        self.ui.edit_max.setText(
+        self.ui.maximum_edit.setText(
             self._format(self.maximum)
         )
 
-        self.ui.edit_step.setText(
+        self.ui.step_edit.setText(
             self._format(self.step)
         )
 
         self._update_value_edit()
 
-        with QSignalBlocker(self.ui.slider_value):
-            self.ui.slider_value.setRange(
+        with QSignalBlocker(self.ui.value_slider):
+            self.ui.value_slider.setRange(
                 0, self.SLIDER_RESOLUTION
             )
 
-            self.ui.slider_value.setValue(
+            self.ui.value_slider.setValue(
                 self._value_to_slider(self.value)
             )
 
     def _update_value_edit(self):
 
-        self.ui.edit_value.setText(
+        self.ui.value_edit.setText(
             self._format(self.value)
         )
 

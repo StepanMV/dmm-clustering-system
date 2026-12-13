@@ -1,7 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from sklearn.cluster import SpectralBiclustering
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('spectral_biclustering_sk')

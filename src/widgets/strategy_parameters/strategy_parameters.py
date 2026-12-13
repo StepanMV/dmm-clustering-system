@@ -10,8 +10,8 @@ from PySide6.QtCore import QFile, QIODevice, QObject, QSignalBlocker, Signal
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QLabel, QLineEdit, QVBoxLayout, QWidget
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig, AlgorithmStrategyDescription, AlgorithmStrategyParam
-from src.util.generation_strategy_manager import GenerationStrategyConfig
+from src.core.algorithm_strategy_manager import AlgorithmStrategyConfig, AlgorithmStrategyDescription, AlgorithmStrategyParam
+from src.core.generation_strategy_manager import GenerationStrategyConfig
 from src.widgets.bool_parameter.bool_parameter import BoolParameter
 from src.widgets.num_parameter.num_parameter import NumParameter
 from src.widgets.string_parameter.string_parameter import StringParameter
@@ -45,11 +45,11 @@ class StrategyParameters(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.ui)
-        self._name = self.ui.findChild(QLabel, 'label_strategy_name')
-        self._description = self.ui.findChild(QLabel, 'label_description')
-        self.name_edit = self.ui.findChild(QLineEdit, 'edit_config_name')
+        self._name = self.ui.findChild(QLabel, 'strategy_name_label')
+        self._description = self.ui.findChild(QLabel, 'description_label')
+        self.name_edit = self.ui.findChild(QLineEdit, 'config_name_edit')
         self.name_edit.textChanged.connect(self._name_changed)
-        contents = self.ui.findChild(QWidget, 'scroll_parameters_contents')
+        contents = self.ui.findChild(QWidget, 'parameters_contents')
         self._parameter_layout = contents.layout()
         self.parameter_widgets: dict[str, QWidget] = {}
         self.config: AlgorithmStrategyConfig | dict = {}
@@ -110,15 +110,15 @@ class StrategyParameters(QWidget):
 
     def _bool_editor(self, key: str, param: AlgorithmStrategyParam, value: object) -> BoolParameter:
         editor = BoolParameter(self)
-        editor.ui.label_value.setText(param.name)
-        editor.ui.check_value.setChecked(bool(value))
-        editor.ui.check_value.toggled.connect(lambda checked: self._set_value(key, checked))
+        editor.ui.value_label.setText(param.name)
+        editor.ui.value_checkbox.setChecked(bool(value))
+        editor.ui.value_checkbox.toggled.connect(lambda checked: self._set_value(key, checked))
         return editor
 
     def _string_editor(self, key: str, param: AlgorithmStrategyParam, value: object) -> StringParameter:
         editor = StringParameter(self)
-        editor.ui.label_value.setText(param.name)
-        combo = editor.ui.combo_value
+        editor.ui.value_label.setText(param.name)
+        combo = editor.ui.value_combo
         if param.choices:
             for choice in param.choices:
                 combo.addItem(str(choice), choice)
@@ -136,7 +136,7 @@ class StrategyParameters(QWidget):
 
     def _number_editor(self, key: str, param: AlgorithmStrategyParam, value: object) -> NumParameter:
         editor = NumParameter(self)
-        editor.ui.label_value.setText(param.name)
+        editor.ui.value_label.setText(param.name)
         number = float(value)
         infinite = math.isinf(number)
         if math.isnan(number):

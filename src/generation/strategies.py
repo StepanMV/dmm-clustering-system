@@ -4,7 +4,7 @@ import numpy as np
 from sklearn.datasets import make_blobs, make_circles, make_moons
 from src.generation.make_dna import make_dna
 from src.generation.make_spheres import make_spheres
-from src.util.generation_strategy_manager import (GenerationResult, GenerationStrategy,
+from src.core.generation_strategy_manager import (GenerationResult, GenerationStrategy,
     GenerationStrategyDescription, GenerationStrategyParam as Param, GenerationStrategiesManager)
 
 

@@ -70,7 +70,7 @@ class GeneratorSelectionTests(unittest.TestCase):
     def test_preview_uses_two_and_three_dimensions_with_axes(self):
         from matplotlib.figure import Figure
         from src.ui.generator_selection.preview import render_generation_preview
-        from src.util.generation_strategy_manager import GenerationStrategiesManager
+        from src.core.generation_strategy_manager import GenerationStrategiesManager
         for strategy_id, expected in (('make_circles', 'rectilinear'), ('make_dna', '3d')):
             with self.subTest(strategy_id=strategy_id):
                 config = GenerationStrategiesManager.create_config(strategy_id)
@@ -89,7 +89,7 @@ class GeneratorSelectionTests(unittest.TestCase):
                 self.assertFalse(render_generation_preview(result, figure, thumbnail=True).axison)
 
     def test_legacy_dna_edit_preserves_noise(self):
-        from src.util.generation_strategy_manager import GenerationStrategiesManager
+        from src.core.generation_strategy_manager import GenerationStrategiesManager
         config = GenerationStrategiesManager.create_config('make_dna')
         del config.parameters['noise']
         del config.parameters['random_state']
@@ -110,7 +110,7 @@ class GeneratorSelectionTests(unittest.TestCase):
         self.assertIn('limited', dialog.preview.toolTip())
 
     def test_edit_preserves_original(self):
-        from src.util.generation_strategy_manager import GenerationStrategiesManager
+        from src.core.generation_strategy_manager import GenerationStrategiesManager
         original = GenerationStrategiesManager.create_config('make_moons')
         original.name = 'Original'
         dialog = GeneratorSelection(initial_config=original)

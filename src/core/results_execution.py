@@ -10,10 +10,9 @@ from queue import Empty
 from time import monotonic
 from typing import Any, Iterable, Iterator
 import numpy as np
-from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QImage
-from src.ui.main_window.image_dataset import IMAGE_ID, decode_image
-from src.util.generation_strategy_manager import GenerationStrategiesManager, MERGED_DATASET_ID, generate_merged_dataset
+from src.core.image_dataset import IMAGE_ID, decode_image
+from src.core.generation_strategy_manager import GenerationStrategiesManager, MERGED_DATASET_ID, generate_merged_dataset
 
 @dataclass(frozen=True)
 class DatasetRecord:
@@ -36,11 +35,12 @@ class ResultRecord:
     dataset_name: str
     algorithm_id: str
     algorithm_name: str
-    points: np.ndarray
-    labels: np.ndarray | None
-    accuracy: float | None
-    image_shape: tuple[int, int] | None
-    error: str | None
+    points: np.ndarray | None = None
+    labels: np.ndarray | None = None
+    accuracy: float | None = None
+    image_shape: tuple[int, int] | None = None
+    error: str | None = None
+
 
 def _get(config, name):
     return config[name] if isinstance(config, dict) else getattr(config, name)
@@ -157,7 +157,7 @@ def _labels(value, length):
 def _run_one(dataset: DatasetRecord, algorithm: AlgorithmRecord) -> ResultRecord:
     try:
         import src.algorithms # registry side effect in each spawned worker
-        from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+        from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
         from threadpoolctl import threadpool_limits
         strategy = AlgorithmStrategiesManager.create(algorithm.strategy_id)
         with threadpool_limits(limits=1):
@@ -277,60 +277,5 @@ def execute_results(datasets, algorithms, *, max_workers=None, max_pending=None,
                 pool.shutdown(wait=True, cancel_futures=True)
 
 
-class ResultsWorker(QThread):
-    """Coordinate process workers and emit results on the GUI thread."""
-    resultReady = Signal(object)
-    progressChanged = Signal(int, int)
-    runFinished = Signal()
 
-    def __init__(self, datasets, algorithms, parent=None):
-        super().__init__(parent)
-        self._datasets, self._algorithms = deepcopy(list(datasets)), deepcopy(list(algorithms))
-
-    def request_cancel(self):
-        self.requestInterruption()
-
-    def run(self):
-        completed = 0
-        total = len(self._datasets) * len(self._algorithms)
-        self.progressChanged.emit(0, total)
-        try:
-            algorithms = algorithm_records(self._algorithms)
-            datasets = []
-            for config in self._datasets:
-                if self.isInterruptionRequested():
-                    break
-                logging.getLogger('clustsystem.run').info('Preparing dataset: %s', _get(config, 'name'))
-                materialized, error, was_cancelled = materialize_dataset_cancellable(
-                    config, self.isInterruptionRequested)
-                if was_cancelled or self.isInterruptionRequested():
-                    break
-                if error is None:
-                    datasets.extend(materialized)
-                    continue
-                ident, _, name, _ = _config(config)
-                failed = DatasetRecord(ident, name, np.empty((0, 0)))
-                for algorithm in algorithms:
-                    self.resultReady.emit(_failure(failed, algorithm, f'Dataset unavailable: {error}'))
-                    completed += 1
-                    self.progressChanged.emit(completed, total)
-            if self.isInterruptionRequested():
-                return
-            for result in execute_results(datasets, algorithms, cancelled=self.isInterruptionRequested):
-                self.resultReady.emit(result)
-                completed += 1
-                self.progressChanged.emit(completed, total)
-        except Exception as error:
-            logging.getLogger('clustsystem.run').exception('Unexpected clustering run error')
-            # Unexpected setup failures still produce one visible outcome per pair.
-            for config in self._datasets:
-                for algorithm in self._algorithms:
-                    self.resultReady.emit(ResultRecord(_get(config, 'id'), _get(config, 'name'),
-                        _get(algorithm, 'id'), _get(algorithm, 'name'), np.empty((0, 0)),
-                        None, None, None, f'Run failed: {error}'))
-                    completed += 1
-                    self.progressChanged.emit(min(completed, total), total)
-        finally:
-            self.runFinished.emit()
-
-__all__ = ['AlgorithmRecord', 'DatasetRecord', 'ResultRecord', 'ResultsWorker', 'algorithm_records', 'execute_results', 'hungarian_accuracy', 'materialize_dataset_cancellable', 'materialize_datasets']
+__all__ = ['AlgorithmRecord', 'DatasetRecord', 'ResultRecord', 'algorithm_records', 'execute_results', 'hungarian_accuracy', 'materialize_dataset_cancellable', 'materialize_datasets']

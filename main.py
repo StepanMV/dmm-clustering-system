@@ -6,7 +6,7 @@ from PySide6.QtCore import QStandardPaths
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from src.ui.main_window.main_window import MainWindow
-from src.util.config_manager import ConfigManager
+from src.core.config_manager import ConfigManager
 
 
 def main() -> int:

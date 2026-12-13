@@ -11,7 +11,7 @@ from typing import Dict, List, Tuple
 import pywt
 from scipy import ndimage
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 class WaveClustering:
@@ -291,7 +291,7 @@ class WaveStrategy(AlgorithmStrategy):
             sequence_independent=True,
             scalability='Intermediate',
             parameters=2,
-            time_complexity='O(n d + g^d)',
+            time_complexity='O(n d + gᵈ)',
             time_complexity_class='Low',
             data_type='Numerical',
         ),

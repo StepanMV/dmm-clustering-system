@@ -10,7 +10,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src.util.feature_validation import positive_integer, positive_real
 
-from src.util.algorithm_strategy_manager import (
+from src.core.algorithm_strategy_manager import (
     AlgorithmStrategy,
     AlgorithmStrategyDescription,
     AlgorithmStrategyFeatures,

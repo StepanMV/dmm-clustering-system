@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>StrategyParameters</class>
- <widget class="QWidget" name="StrategyParameters">
+ <widget class="QWidget" name="strategy_parameters">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -13,9 +13,9 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QVBoxLayout" name="vertical_layout">
    <item>
-    <widget class="QLabel" name="label_strategy_name">
+    <widget class="QLabel" name="strategy_name_label">
      <property name="font">
       <font>
        <pointsize>14</pointsize>
@@ -28,7 +28,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QLabel" name="label_description">
+    <widget class="QLabel" name="description_label">
      <property name="text">
       <string>Groups similar data points into a specified number (k) of distinct clusters based on how close they are to each cluster's center. Best for discovering natural segments in numeric data when you already know how many groups you want to create.</string>
      </property>
@@ -38,9 +38,9 @@
     </widget>
    </item>
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout">
+    <layout class="QHBoxLayout" name="horizontal_layout">
      <item>
-      <widget class="QLabel" name="label_config_name">
+      <widget class="QLabel" name="config_name_label">
        <property name="font">
         <font>
          <pointsize>9</pointsize>
@@ -53,7 +53,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="edit_config_name">
+      <widget class="QLineEdit" name="config_name_edit">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
          <horstretch>0</horstretch>
@@ -68,7 +68,7 @@
     </layout>
    </item>
    <item>
-    <widget class="QLabel" name="label_parameters">
+    <widget class="QLabel" name="parameters_label">
      <property name="font">
       <font>
        <pointsize>12</pointsize>
@@ -81,12 +81,12 @@
     </widget>
    </item>
    <item>
-    <widget class="QScrollArea" name="scroll_parameters">
+    <widget class="QScrollArea" name="parameters_scroll">
      <property name="widgetResizable">
       <bool>true</bool>
      </property>
-     <widget class="QWidget" name="scroll_parameters_contents">
-      <layout class="QVBoxLayout" name="verticalLayout_2" stretch="1">
+     <widget class="QWidget" name="parameters_contents">
+      <layout class="QVBoxLayout" name="vertical_layout_2" stretch="1">
        <item>
         <spacer name="vertical_spacer">
          <property name="orientation">

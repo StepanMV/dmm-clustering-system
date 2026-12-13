@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategyParam
+from src.core.algorithm_strategy_manager import AlgorithmStrategyParam
 from src.widgets.strategy_parameters.strategy_parameters import StrategyParameters
 from src.widgets.num_parameter.num_parameter import NumParameter
 
@@ -28,7 +28,7 @@ class NumParameterTests(unittest.TestCase):
             QTest.keyClicks(edit, '1.5')
             self.assertEqual(edit.text(), '15')
         widget.setIntegerMode(False)
-        edit = widget.ui.edit_value
+        edit = widget.ui.value_edit
         edit.clear()
         QTest.keyClicks(edit, '1.5')
         self.assertEqual(edit.text(), '1.5')
@@ -41,17 +41,17 @@ class NumParameterTests(unittest.TestCase):
         form.show()
         editor = form.parameter_widgets['limit']
         self.assertTrue(editor.isInfinite())
-        self.assertFalse(editor.ui.edit_value.isEnabled())
-        self.assertFalse(editor.ui.slider_value.isEnabled())
+        self.assertFalse(editor.ui.value_edit.isEnabled())
+        self.assertFalse(editor.ui.value_slider.isEnabled())
         editor.setInfinite(False)
         editor.setValue(4)
         editor.setInfinite(True)
         self.assertEqual(config['limit'], math.inf)
         editor.setInfinite(False)
         self.assertEqual(config['limit'], 4.0)
-        self.assertTrue(editor.ui.edit_value.isEnabled())
+        self.assertTrue(editor.ui.value_edit.isEnabled())
         editor.setInfinityEnabled(False)
-        self.assertTrue(editor.ui.check_infinity.isHidden())
+        self.assertTrue(editor.ui.infinity_checkbox.isHidden())
         form.close()
 
     def test_parameter_controls_stay_compact_when_resized(self):

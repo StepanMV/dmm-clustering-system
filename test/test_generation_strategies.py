@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 import src.generation
-from src.util.generation_strategy_manager import GenerationResult, GenerationStrategiesManager as Manager
+from src.core.generation_strategy_manager import GenerationResult, GenerationStrategiesManager as Manager
 
 
 class GenerationStrategyTests(unittest.TestCase):
@@ -58,7 +58,7 @@ class GenerationStrategyTests(unittest.TestCase):
     def test_dataset_config_persistence(self):
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from src.util.config_manager import ConfigManager
+        from src.core.config_manager import ConfigManager
         config = Manager.create_config('make_blobs')
         config.name = 'Example'
         manager = ConfigManager()
@@ -131,7 +131,7 @@ class NoiseMigrationTests(unittest.TestCase):
                 self.assertIsNone(first.labels)
 
     def test_merged_dataset_preserves_noise_labels(self):
-        from src.util.generation_strategy_manager import generate_merged_dataset
+        from src.core.generation_strategy_manager import generate_merged_dataset
         members = []
         for name in ('make_moons', 'make_circles'):
             config = Manager.create_config(name).parameters
@@ -145,7 +145,7 @@ class NoiseMigrationTests(unittest.TestCase):
         import json
         from pathlib import Path
         from tempfile import TemporaryDirectory
-        from src.util.config_manager import ConfigManager
+        from src.core.config_manager import ConfigManager
         member = {'definition_id': 'make_moons', 'parameters': {'noise': .08}}
         record = {'id': 'a', 'kind': 'dataset', 'definition_id': '__merged_dataset__',
                   'name': 'old', 'parameters': {'members': [member]}, 'enabled': True}

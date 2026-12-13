@@ -303,7 +303,7 @@
 ## Generation strategy API
 
 Import `src.generation` to register the built-in generation strategies. Use
-`GenerationStrategiesManager` from `src.util.generation_strategy_manager` to
+`GenerationStrategiesManager` from `src.core.generation_strategy_manager` to
 list definitions, create default configurations, and instantiate generators.
 `generate(config.parameters)` returns a `GenerationResult`: `points` has shape
 (samples, dimensions), `labels` is optional and aligned with its rows, and

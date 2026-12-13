@@ -1,11 +1,10 @@
 """Reusable Designer-based card for saved configurations."""
-from pathlib import Path
 
-from PySide6.QtCore import QEvent, QFile, QIODevice, Signal, Qt
-from PySide6.QtUiTools import QUiLoader
+from PySide6.QtCore import QEvent, Signal, Qt
 from PySide6.QtWidgets import QFrame, QGraphicsScene, QLabel, QPushButton, QVBoxLayout
 
-from src.widgets.elided_lable.elided_lable import ElidedLabel
+from src.widgets.form_loader import load_widget_form
+from src.widgets.elided_label.elided_label import ElidedLabel
 from src.widgets.square_graphics_view.square_graphics_view import SquareGraphicsView
 from src.widgets.interactive_preview.interactive_preview import InteractivePreview
 
@@ -22,36 +21,23 @@ class ConfigCard(QFrame):
         self.config_id = config.id
         self._preview_factory = preview_factory
         self._preview_attempted = False
-        loader = QUiLoader()
-        loader.registerCustomWidget(ElidedLabel)
-        loader.registerCustomWidget(SquareGraphicsView)
-        file = QFile(str(Path(__file__).with_suffix('.ui')))
-        if not file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise RuntimeError(f'Cannot open configuration card form: {file.errorString()}')
-        try:
-            self.ui = loader.load(file, self)
-        finally:
-            file.close()
-        if self.ui is None:
-            raise RuntimeError('Cannot load configuration card form')
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.ui)
-        self.name_label = self.ui.findChild(ElidedLabel, 'label_config_name')
-        self.definition_label = self.ui.findChild(ElidedLabel, 'label_strategy_name')
-        self.parameters_layout = self.ui.findChild(QVBoxLayout, 'layout_parameters')
-        self.merge_button = self.ui.findChild(QPushButton, 'button_merge')
-        self.split_button = self.ui.findChild(QPushButton, 'button_split')
+        self.ui = load_widget_form(
+            __file__, self, custom_widgets=(ElidedLabel, SquareGraphicsView))
+        self.name_label = self.ui.findChild(ElidedLabel, 'config_name_label')
+        self.definition_label = self.ui.findChild(ElidedLabel, 'strategy_name_label')
+        self.parameters_layout = self.ui.findChild(QVBoxLayout, 'parameters_layout')
+        self.merge_button = self.ui.findChild(QPushButton, 'merge_button')
+        self.split_button = self.ui.findChild(QPushButton, 'split_button')
         self.merge_eligible = config.kind == 'dataset' and config.definition_id != 'image'
         self.merge_button.setVisible(self.merge_eligible)
         self.split_button.setVisible(self.merge_eligible)
         self.split_button.setEnabled(config.definition_id == '__merged_dataset__')
-        self.edit_button = self.ui.findChild(QPushButton, 'button_edit')
-        self.delete_button = self.ui.findChild(QPushButton, 'button_delete')
-        self.disable_button = self.ui.findChild(QPushButton, 'button_disable')
+        self.edit_button = self.ui.findChild(QPushButton, 'edit_button')
+        self.delete_button = self.ui.findChild(QPushButton, 'delete_button')
+        self.disable_button = self.ui.findChild(QPushButton, 'enabled_button')
         self.disable_button.setText('Disable')
         self.disable_button.setFixedWidth(self.disable_button.sizeHint().width())
-        self.picture = self.ui.findChild(SquareGraphicsView, 'graphics_picture')
+        self.picture = self.ui.findChild(SquareGraphicsView, 'preview_widget')
         self.picture.view.viewport().installEventFilter(self)
         self.picture.save_button.hide()
         self.picture.copy_button.hide()

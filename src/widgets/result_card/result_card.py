@@ -1,14 +1,12 @@
 """Lazy, interactive visualization card for one clustering run."""
-from pathlib import Path
 
 import numpy as np
 from matplotlib.colors import BoundaryNorm, ListedColormap
-from PySide6.QtCore import QFile, QIODevice
-from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QFrame, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QLabel, QWidget
 
 from src.ui.generator_selection.preview import OTHER_COLOR, PALETTE
-from src.util.generation_strategy_manager import GenerationResult
+from src.core.generation_strategy_manager import GenerationResult
+from src.widgets.form_loader import load_widget_form
 from src.widgets.interactive_preview.interactive_preview import InteractivePreview
 
 
@@ -19,22 +17,11 @@ class ResultCard(QFrame):
         super().__init__(parent)
         self.record = record
         self._preview_loaded = False
-        form_file = QFile(str(Path(__file__).with_suffix('.ui')))
-        if not form_file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise RuntimeError(f'Cannot open result card form: {form_file.errorString()}')
-        try:
-            self.ui = QUiLoader().load(form_file, self)
-        finally:
-            form_file.close()
-        if self.ui is None:
-            raise RuntimeError('Cannot load result card form')
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(self.ui)
-        self.title_label = self.ui.findChild(QLabel, 'titleLabel')
-        self.details_label = self.ui.findChild(QLabel, 'detailsLabel')
-        self.status_label = self.ui.findChild(QLabel, 'statusLabel')
-        self.preview_host = self.ui.findChild(QWidget, 'previewHost')
+        self.ui = load_widget_form(__file__, self)
+        self.title_label = self.ui.findChild(QLabel, 'title_label')
+        self.details_label = self.ui.findChild(QLabel, 'details_label')
+        self.status_label = self.ui.findChild(QLabel, 'status_label')
+        self.preview_host = self.ui.findChild(QWidget, 'preview_host')
         self.preview_layout = self.preview_host.layout()
         self._populate_text()
 

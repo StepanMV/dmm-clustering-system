@@ -18,7 +18,7 @@ from sklearn.metrics import adjusted_rand_score
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 ALGORITHM_NAME = "FCM_PyClustering"
 STRATEGY_ID = "fcm_pyc"
