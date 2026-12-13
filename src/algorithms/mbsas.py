@@ -191,7 +191,7 @@ class MbsasStrategy(AlgorithmStrategy):
     """
 
     params = {
-        'maximum_clusters': AlgorithmStrategyParam('Максимальное количество кластеров', int, 10, description='Верхняя граница числа кластеров. Когда лимит исчерпан, новые кластеры не создаются, даже если точка дальше порога.', min=0, step=1, max=100),
+        'maximum_clusters': AlgorithmStrategyParam('Максимальное количество кластеров (k)', int, 10, description='Верхняя граница числа кластеров. Когда лимит исчерпан, новые кластеры не создаются, даже если точка дальше порога.', min=0, step=1, max=100),
         'threshold': AlgorithmStrategyParam('Порог расстояния', float, 1.0, description='Если расстояние от точки до всех существующих кластеров больше порога, точка открывает новый кластер. Меньше порог — больше кластеров. При включённой нормализации измеряется в стандартных отклонениях. Рекомендуется: 0.5-1.5.', min=0, step=0.01, max=100.0),
         'metric': AlgorithmStrategyParam('Метрика расстояния', str, 'euclidean', description='Метрика для расчёта расстояния от точки до кластера. - euclidean: евклидово расстояние (рекомендуется) - manhattan: сумма модулей разностей - chebyshev: максимальная норма', choices=['euclidean', 'manhattan', 'chebyshev']),
         'shuffle': AlgorithmStrategyParam('Перемешать точки', bool, False, description='Результат MBSAS зависит от порядка точек. Если включено, точки обрабатываются в случайном порядке (воспроизводимом при одинаковом random_state).'),
@@ -203,19 +203,19 @@ class MbsasStrategy(AlgorithmStrategy):
     description = AlgorithmStrategyDescription(
         name='MBSAS (PyClustering)', text_description='Модифицированный базовый последовательный алгоритм из pyclustering',
         features=AlgorithmStrategyFeatures(
-            category=None,
-            publication_year=None,
-            large_dataset=None,
-            high_dimensional=None,
+            category='Partitioning',
+            publication_year=2009,
+            large_dataset=True,
+            high_dimensional=False,
             stream_data=False,
-            spatial_data=None,
-            handling_noise=None,
-            arbitrary_shape=None,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=False,
             sequence_independent=False,
-            scalability=None,
-            parameters=None,
-            time_complexity=None,
-            time_complexity_class=None,
+            scalability='Intermediate',
+            parameters=2,
+            time_complexity='O(n k d)',
+            time_complexity_class='Intermediate',
             data_type='Numerical',
         ),
     )

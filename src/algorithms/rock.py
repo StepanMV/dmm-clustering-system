@@ -30,7 +30,7 @@ class RockStrategy(AlgorithmStrategy):
             handling_noise=False,
             arbitrary_shape=True,
             sequence_independent=True,
-            scalability='Middle',
+            scalability='Intermediate',
             parameters=2,
             time_complexity='O(n² log n)',
             time_complexity_class='High',

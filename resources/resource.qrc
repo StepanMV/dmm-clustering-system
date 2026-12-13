@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
+        <file>icons/delete.png</file>
         <file>icons/download.png</file>
         <file>icons/copy.png</file>
         <file>icons/home.png</file>

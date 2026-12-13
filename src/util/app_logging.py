@@ -16,7 +16,7 @@ class LogBuffer(logging.Handler):
         self.history = deque(maxlen=capacity)
         self.signals = _LogSignals()
         self._history_lock = RLock()
-        self.setFormatter(logging.Formatter('%(asctime)s  %(levelname)-7s  %(name)s: %(message)s', '%H:%M:%S'))
+        self.setFormatter(logging.Formatter('%(asctime)s  %(levelname)-8s  %(name)s: %(message)s', '%H:%M:%S'))
 
     def emit(self, record):
         try:

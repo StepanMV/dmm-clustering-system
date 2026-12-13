@@ -17,6 +17,17 @@ class ResultsPageTests(unittest.TestCase):
     def setUpClass(cls):
         cls.application = QApplication.instance() or QApplication([])
 
+    def test_pending_preview_callback_is_disconnected_when_page_is_deleted(self):
+        from PySide6.QtCore import QCoreApplication, QEvent
+        from unittest.mock import patch
+        page = ResultsPage()
+        with patch.object(page, '_load_visible_previews') as load:
+            page._schedule_previews()
+            page.deleteLater()
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+            self.application.processEvents()
+            load.assert_not_called()
+
     def test_groups_use_ids_and_cards_survive_reflow(self):
         page = ResultsPage()
         first = make_record(accuracy=None)

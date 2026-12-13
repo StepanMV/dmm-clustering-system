@@ -61,7 +61,7 @@ class PyclusteringFcmStrategy(AlgorithmStrategy):
             handling_noise=False,
             arbitrary_shape=False,
             sequence_independent=False,
-            scalability='Middle',
+            scalability='Intermediate',
             parameters=1,
             time_complexity='O(n)',
             time_complexity_class='Low',

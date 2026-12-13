@@ -11,6 +11,7 @@ from PySide6.QtCore import (
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import (
     QAbstractItemView, QApplication, QDialog, QHeaderView, QLabel, QLineEdit,
+    QStyledItemDelegate, QStyle, QStyleOptionButton, QStyleOptionViewItem,
     QPushButton, QSplitter, QTableView, QVBoxLayout,
 )
 
@@ -43,6 +44,34 @@ _BOOLEAN_FIELDS = frozenset({
 })
 _ID_ROLE = Qt.ItemDataRole.UserRole
 _VALUE_ROLE = Qt.ItemDataRole.UserRole + 1
+
+
+class CenteredCheckBoxDelegate(QStyledItemDelegate):
+    """Paint boolean feature indicators in the center of their table cells."""
+
+    def paint(self, painter, option, index):
+        check_state = index.data(Qt.ItemDataRole.CheckStateRole)
+        if check_state is None:
+            return super().paint(painter, option, index)
+        style = option.widget.style() if option.widget else QApplication.style()
+        background = QStyleOptionViewItem(option)
+        self.initStyleOption(background, index)
+        background.features &= ~QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
+        background.text = ''
+        style.drawControl(QStyle.ControlElement.CE_ItemViewItem, background, painter, option.widget)
+
+        item = QStyleOptionButton()
+        item.state = option.state & QStyle.StateFlag.State_Enabled
+        item.state |= (QStyle.StateFlag.State_On if check_state == Qt.CheckState.Checked
+                       else QStyle.StateFlag.State_Off)
+        item.palette = option.palette
+        size = style.subElementRect(
+            QStyle.SubElement.SE_CheckBoxIndicator, item, option.widget,
+        ).size()
+        item.rect = QStyle.alignedRect(option.direction, Qt.AlignmentFlag.AlignCenter,
+                                      size, option.rect)
+        style.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorCheckBox,
+                            item, painter, option.widget)
 
 
 class StrategyTableModel(QAbstractTableModel):
@@ -185,6 +214,10 @@ class AlgorithmSelection(QDialog):
         self.table.sortByColumn(0, Qt.SortOrder.AscendingOrder)
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.table.verticalHeader().hide()
+        self._checkbox_delegate = CenteredCheckBoxDelegate(self.table)
+        for column, (_, field) in enumerate(_COLUMNS):
+            if field in _BOOLEAN_FIELDS:
+                self.table.setItemDelegateForColumn(column, self._checkbox_delegate)
 
         self._configs: dict[str, AlgorithmStrategyConfig] = {}
         self._selected_id: str | None = None

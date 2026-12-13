@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton, QToolButton
 from src.ui.main_window.main_window import MainWindow
 from src.util.config_manager import ConfigManager
 from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
@@ -70,8 +70,74 @@ class ResultsWindowTests(unittest.TestCase):
         self.assertIn('console test event', self.window.log_console.toPlainText())
         self.assertEqual(self.window.progress_bar.minimumWidth(), 160)
         self.assertEqual(self.window.progress_bar.maximumWidth(), 160)
-        self.window.findChild(QPushButton, 'clearLogsButton').click()
+        self.assertEqual(self.window.progress_spacer.width(), 12)
+        self.window.progress_bar.show()
+        self.app.processEvents()
+        self.assertGreater(self.window.progress_spacer.x(), self.window.progress_bar.x())
+        self.window.findChild(QToolButton, 'clearLogsButton').click()
         self.assertEqual(self.window.log_console.toPlainText(), '')
+
+    def test_log_action_icons_are_small_squares(self):
+        for name in ('clearLogsButton', 'saveLogsButton', 'copyLogsButton'):
+            button = self.window.findChild(QToolButton, name)
+            self.assertIsNotNone(button)
+            self.assertEqual(button.width(), button.height())
+            self.assertEqual(button.width(), 28)
+            self.assertFalse(button.icon().isNull())
+            self.assertTrue(button.accessibleName())
+            self.assertTrue(button.toolTip())
+
+    def test_severity_fields_are_aligned_and_colored(self):
+        import logging
+        from PySide6.QtGui import QFontMetricsF, QTextCursor
+        console = self.window.log_console
+        console.clear()
+        logger = logging.getLogger('clustsystem.test')
+        for level in (logging.INFO, logging.WARNING, logging.ERROR, logging.CRITICAL):
+            logger.log(level, 'literal <tag> & русский текст')
+        self.app.processEvents()
+        lines = console.toPlainText().splitlines()
+        self.assertEqual(len(lines), 4)
+        offsets = [line.index('clustsystem.test:') for line in lines]
+        self.assertEqual(len(set(offsets)), 1)
+        metrics = QFontMetricsF(console.font())
+        widths = [metrics.horizontalAdvance(line[:offset]) for line, offset in zip(lines, offsets)]
+        self.assertLess(max(widths) - min(widths), 1.)
+        colors = []
+        for number, line in enumerate(lines):
+            self.assertIn('literal <tag> & русский текст', line)
+            cursor = QTextCursor(console.document().findBlockByNumber(number))
+            cursor.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.MoveAnchor, 10)
+            cursor.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, 1)
+            colors.append(cursor.charFormat().foreground().color().name())
+        self.assertEqual(len(set(colors[:3])), 3)
+        self.assertEqual(colors[2], colors[3])
+
+    def test_copy_and_save_export_plain_utf8_logs(self):
+        self.window.log_console.clear()
+        self.window._append_log('12:34:56  WARNING   test: Пример <tag> & text')
+        expected = self.window.log_console.toPlainText()
+        self.window.findChild(QToolButton, 'copyLogsButton').click()
+        self.assertEqual(self.app.clipboard().text(), expected)
+        path = Path(self.temp.name) / 'export.log'
+        with patch('src.ui.main_window.main_window.QFileDialog.getSaveFileName',
+                   return_value=(str(path), '')):
+            self.window.findChild(QToolButton, 'saveLogsButton').click()
+        self.assertEqual(path.read_text(encoding='utf-8'), expected)
+
+    def test_cancelled_save_does_nothing(self):
+        with patch('src.ui.main_window.main_window.QFileDialog.getSaveFileName', return_value=('', '')), \
+                patch('src.ui.main_window.main_window.Path.write_text') as write:
+            self.window.save_logs()
+        write.assert_not_called()
+
+    def test_save_error_is_explained(self):
+        with patch('src.ui.main_window.main_window.QFileDialog.getSaveFileName',
+                   return_value=(str(Path(self.temp.name) / 'missing' / 'export.log'), '')), \
+                patch('src.ui.main_window.main_window.QMessageBox.warning') as warning:
+            self.window.save_logs()
+        warning.assert_called_once()
+        self.assertIn('Could not save logs', self.window.log_console.toPlainText())
 
     def test_background_thread_log_reaches_console(self):
         import logging
@@ -125,6 +191,17 @@ class ResultsWindowTests(unittest.TestCase):
         self.window.results_page.run_button.click()
         self.assertTrue(worker.cancelled)
         self.assertEqual(self.window.results_page.run_button.text(), 'Cancelling...')
+        self.assertIn('Cancelling', self.window.statusBar().currentMessage())
+        worker.finished.emit()
+        self.app.processEvents()
+        self.assertEqual(self.window.statusBar().currentMessage(), 'Clustering run cancelled')
+        self.assertEqual(self.window.results_page.run_button.text(), 'Run')
+        self.assertTrue(self.window.dataset_cards.isEnabled())
+        self.assertTrue(self.window.algorithm_cards.isEnabled())
+        self.window.run_results()
+        self.assertEqual(self.window.statusBar().currentMessage(), 'Clustering in progress...')
+        self.window._results_worker.finished.emit()
+        self.assertEqual(self.window.statusBar().currentMessage(), 'Clustering run finished')
 
     def test_real_run_and_regroup(self):
         import time

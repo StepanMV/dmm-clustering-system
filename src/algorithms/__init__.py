@@ -14,7 +14,7 @@ _MODULES = (
     'hdbscan', 'hp_stream', 'k_means', 'k_medians', 'mbsas', 'mean_shift',
     'mini_batch_k_means', 'optics', 'proclus', 'rock', 'som',
     'spectral_biclustering', 'spectral_clustering', 'vp_tree', 'wave',
-    'x_means',
+    'x_means', 'robust_single_linkage',
 )
 _OPTIONAL = {'den_stream': 'denstream', 'pre_de_con': 'predecon'}
 unavailable: dict[str, str] = {}

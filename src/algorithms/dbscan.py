@@ -29,10 +29,10 @@ class SklearnDbscanStrategy(AlgorithmStrategy):
             handling_noise=False,
             arbitrary_shape=True,
             sequence_independent=True,
-            scalability='Middle',
+            scalability='Intermediate',
             parameters=2,
             time_complexity='O(n log n)',
-            time_complexity_class='Middle',
+            time_complexity_class='Intermediate',
             data_type='Numerical',
         ),
     )

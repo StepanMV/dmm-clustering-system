@@ -1220,7 +1220,7 @@ variance_thres=0.0205, kappa=11.0, n_jobs=1, normalize=True
 
 **Импорт:**
 ```python
-from ClusteringMethods.RobustSingleLinkageClustering import ConcreteStrategyRobustSingleLinkage
+from ClusteringMethods.robust_single_linkage import ConcreteStrategyRobustSingleLinkage
 ```
 
 **Описание метода:**

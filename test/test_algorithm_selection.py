@@ -6,8 +6,9 @@ from dataclasses import replace
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QDialog
+from PySide6.QtCore import Qt, QRect
+from PySide6.QtGui import QImage, QPainter
+from PySide6.QtWidgets import QApplication, QDialog, QProxyStyle, QStyle, QStyleOptionViewItem
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection, _ID_ROLE
 from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
@@ -115,6 +116,41 @@ class AlgorithmSelectionTests(unittest.TestCase):
         self.assertTrue(self.dialog.parameter_editor.isHidden())
         self.dialog.reject()
         self.assertIsNone(self.dialog.selected_config())
+
+    def test_boolean_delegate_paints_indicator_at_cell_center(self):
+        class RecordingStyle(QProxyStyle):
+            def __init__(self):
+                super().__init__()
+                self.indicators = []
+
+            def drawPrimitive(self, element, option, painter, widget=None):
+                if element == QStyle.PrimitiveElement.PE_IndicatorCheckBox:
+                    self.indicators.append(QRect(option.rect))
+                return super().drawPrimitive(element, option, painter, widget)
+
+        table = self.dialog.table
+        style = RecordingStyle()
+        style.setParent(table)
+        table.setStyle(style)
+        image = QImage(260, 100, QImage.Format.Format_ARGB32)
+        image.fill(Qt.GlobalColor.white)
+        painter = QPainter(image)
+        try:
+            for column in range(3, 10):
+                delegate = table.itemDelegateForColumn(column)
+                self.assertIs(delegate, self.dialog._checkbox_delegate)
+                for width in (50, 151, 220):
+                    option = QStyleOptionViewItem()
+                    option.widget = table
+                    option.rect = QRect(10, 10, width, 37)
+                    option.state = QStyle.StateFlag.State_Enabled | QStyle.StateFlag.State_Selected
+                    delegate.paint(painter, option, self.dialog.proxy_model.index(0, column))
+                    indicator = style.indicators[-1]
+                    self.assertLessEqual(abs(indicator.center().x() - option.rect.center().x()), 1)
+                    self.assertLessEqual(abs(indicator.center().y() - option.rect.center().y()), 1)
+                    self.assertTrue(option.rect.contains(indicator))
+        finally:
+            painter.end()
 
     def test_feature_booleans_and_unknown_values(self):
         strategy = AlgorithmStrategiesManager.available()['kmeans_sk']
