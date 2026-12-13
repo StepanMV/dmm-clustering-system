@@ -16,8 +16,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Импорты из проекта DMM Clustering System
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 def compute_divergence(x: np.ndarray, y: np.ndarray, divergence_type: str = 'euclidean') -> float:
@@ -273,7 +272,22 @@ class VpTreeStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='VP-Tree Bregman Divergence Clustering', text_description='Кластеризация на основе VP-tree с дивергенциями',
-        features=strategy_features('vptree_bregman'),
+        features=AlgorithmStrategyFeatures(
+            category='Hierarchical',
+            publication_year=None,
+            large_dataset=None,
+            high_dimensional=None,
+            stream_data=False,
+            spatial_data=None,
+            handling_noise=None,
+            arbitrary_shape=None,
+            sequence_independent=True,
+            scalability=None,
+            parameters=None,
+            time_complexity=None,
+            time_complexity_class=None,
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(

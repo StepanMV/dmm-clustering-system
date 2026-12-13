@@ -27,8 +27,7 @@ import numpy as np
 from sklearn.cluster import MeanShift, estimate_bandwidth
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 _IMAGE_MAX_SAMPLES = 3000
@@ -218,7 +217,22 @@ class MeanShiftStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='MeanShift (SKLearn)', text_description='Кластеризация методом сдвига среднего из sklearn',
-        features=strategy_features('meanshift_sk'),
+        features=AlgorithmStrategyFeatures(
+            category='Density',
+            publication_year=2002,
+            large_dataset=False,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=True,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='Low',
+            parameters=2,
+            time_complexity='(kernel)',
+            time_complexity_class='High',
+            data_type='Discrete',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

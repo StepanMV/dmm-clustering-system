@@ -10,9 +10,9 @@ from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from src.algorithms._features import strategy_features
 from src.util.algorithm_strategy_manager import (
     AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager,
+    AlgorithmStrategyFeatures,
 )
 
 
@@ -35,7 +35,22 @@ class KMeansStrategy(AlgorithmStrategy):
     description = AlgorithmStrategyDescription(
         name="K-Means (scikit-learn)",
         text_description="Кластеризация KMeans из sklearn",
-        features=strategy_features('kmeans_sk')
+        features=AlgorithmStrategyFeatures(
+            category='Partitioning',
+            publication_year=1967,
+            large_dataset=False,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=False,
+            sequence_independent=False,
+            scalability='High',
+            parameters=2,
+            time_complexity='O(n k d t)',
+            time_complexity_class='Middle',
+            data_type='Numerical',
+        )
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

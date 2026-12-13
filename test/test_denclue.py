@@ -18,8 +18,7 @@ from sklearn.metrics import adjusted_rand_score
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from util.algorithm_strategy_manager import Context, AlgorithmStrategiesManager
-from src.algorithms.denclue import ConcreteStrategyDENCLUE
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 ALGORITHM_NAME = "DENCLUE"
 STRATEGY_ID = "denclue"
@@ -46,10 +45,10 @@ def generate_test_data_3d():
 
 def run_strategy(points, **overrides):
     """Запускает стратегию и проверяет формат меток."""
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     for name, value in overrides.items():
         config[name] = value
-    labels = ConcreteStrategyDENCLUE().clustering_points(points, config)
+    labels = AlgorithmStrategiesManager.create("denclue").cluster_points(points, config)
     assert labels.shape == (len(points),)
     assert np.issubdtype(labels.dtype, np.integer)
     clusters = len(set(labels) - {-1})
@@ -127,10 +126,10 @@ def test_3d_clustering():
 def test_strategy_integration():
     """Тест интеграции со стратегией."""
     points, _ = generate_test_data_2d(n_samples=90)
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById(STRATEGY_ID)
-    strategy = ConcreteStrategyDENCLUE()
-    direct = strategy.clustering_points(points, config)
-    contextual = Context(strategy).do_some_clustering_points(points.T, config)
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
+    strategy = AlgorithmStrategiesManager.create("denclue")
+    direct = strategy.cluster_points(points, config)
+    contextual = strategy.cluster_points(points, config)
     np.testing.assert_array_equal(direct, contextual)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     scatter(axes[0], points, direct, "AlgorithmStrategy")

@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from sklearn.mixture import GaussianMixture
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('gaussian_mixture_sk')
@@ -23,8 +22,23 @@ class SklearnGaussianMixtureStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='Gaussian Mixture (SKLearn)', text_description='',
-        features=strategy_features('gaussian_mixture_sk'),
+        name='Gaussian Mixture (SKLearn)', text_description='Вероятностная кластеризация смесью гауссовских распределений.',
+        features=AlgorithmStrategyFeatures(
+            category='Model',
+            publication_year=2000,
+            large_dataset=False,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=False,
+            scalability='Low',
+            parameters=0,
+            time_complexity='O(k t n²)',
+            time_complexity_class='High',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

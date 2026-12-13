@@ -122,7 +122,7 @@ class AlgorithmSelectionTests(unittest.TestCase):
         try:
             strategy.description = replace(
                 original,
-                features=replace(original.features, large_dataset=True, high_dimensional=False),
+                features=replace(original.features, large_dataset=True, high_dimensional=False, stream_data=None),
             )
             model = self.dialog.model
             row = next(row for row in range(model.rowCount())

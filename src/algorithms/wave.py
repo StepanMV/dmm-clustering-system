@@ -11,8 +11,7 @@ from typing import Dict, List, Tuple
 import pywt
 from scipy import ndimage
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 class WaveClustering:
@@ -280,7 +279,22 @@ class WaveStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='WaveClustering', text_description='Кластеризация на основе вейвлет-преобразования',
-        features=strategy_features('waveclustering'),
+        features=AlgorithmStrategyFeatures(
+            category='Grid',
+            publication_year=None,
+            large_dataset=None,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=None,
+            handling_noise=None,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability=None,
+            parameters=None,
+            time_complexity=None,
+            time_complexity_class=None,
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

@@ -23,7 +23,7 @@ class ConfigManagerTests(unittest.TestCase):
             path = Path(directory) / 'configs.json'
             manager.save(path)
             document = json.loads(path.read_text(encoding='utf-8'))
-            self.assertEqual(document['version'], 2)
+            self.assertEqual(document['version'], ConfigManager.VERSION)
             loaded = ConfigManager.load(path)
             self.assertEqual(loaded.get(first.id).parameters['nested'], [{'$float': 'literal', '$dict': [1]}])
             self.assertEqual(loaded.get(first.id).parameters['lower'], -math.inf)

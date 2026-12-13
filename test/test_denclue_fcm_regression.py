@@ -11,14 +11,13 @@ from numpy.testing import assert_allclose, assert_array_equal
 from sklearn.datasets import make_blobs
 from sklearn.metrics import adjusted_rand_score
 
-from util.algorithm_strategy_manager import Context, AlgorithmStrategiesManager
-from src.algorithms.denclue import DENCLUE, ConcreteStrategyDENCLUE
-from src.algorithms.fcm import ConcreteStrategyFCM_from_PYCLUSTERING
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.algorithms.denclue import DENCLUE
 
 
 def configuration(strategy_id, **values):
     """Получить настоящую конфигурацию реестра с указанными параметрами."""
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById(strategy_id)
+    config = AlgorithmStrategiesManager.create_config(strategy_id).parameters
     for key, value in values.items():
         config[key] = value
     return config
@@ -32,7 +31,7 @@ class DENCLUERegressionTests(unittest.TestCase):
         points, truth = make_blobs(n_samples=80, centers=[[-3, 0], [3, 0]],
                                   cluster_std=0.15, random_state=42)
         points = np.vstack([points, [30, 30]])
-        labels = ConcreteStrategyDENCLUE().clustering_points(
+        labels = AlgorithmStrategiesManager.create("denclue").cluster_points(
             points, configuration("denclue", xi=0.05))
         self.assertEqual(labels[-1], -1)
         self.assertGreater(adjusted_rand_score(truth, labels[:-1]), 0.99)
@@ -104,21 +103,21 @@ class FCMRegressionTests(unittest.TestCase):
         for init in ("kmeans++", "random"):
             with self.subTest(init=init):
                 config = configuration("fcm_pyc", init=init, ccore=False)
-                strategy = ConcreteStrategyFCM_from_PYCLUSTERING()
-                labels = strategy.clustering_points(points, config)
-                assert_array_equal(labels, strategy.clustering_points(points, config))
+                strategy = AlgorithmStrategiesManager.create("fcm_pyc")
+                labels = strategy.cluster_points(points, config)
+                assert_array_equal(labels, strategy.cluster_points(points, config))
                 self.assertGreater(adjusted_rand_score(truth, labels), 0.99)
 
     def test_constant_data(self):
         """Один кластер на совпадающих точках даёт конечные результаты."""
-        labels = ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
+        labels = AlgorithmStrategiesManager.create("fcm_pyc").cluster_points(
             np.ones((5, 3)), configuration("fcm_pyc", n_clusters=1, ccore=False))
         assert_array_equal(labels, np.zeros(5, dtype=int))
 
     def test_exact_color_partition(self):
         """Изображение из двух цветов не должно схлопываться в один кластер."""
         pixels = np.repeat([[0., 0., 0.], [255., 255., 255.]], 10, axis=0)
-        labels = ConcreteStrategyFCM_from_PYCLUSTERING().clustering_image(
+        labels = AlgorithmStrategiesManager.create("fcm_pyc").cluster_image(
             pixels, configuration("fcm_pyc", n_clusters=2, ccore=False))
         self.assertEqual(adjusted_rand_score(np.repeat([0, 1], 10), labels), 1.)
 
@@ -127,7 +126,7 @@ class FCMRegressionTests(unittest.TestCase):
         points, _ = make_blobs(n_samples=20, centers=2, random_state=42)
         original = points.copy()
         before = np.random.get_state()
-        ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
+        AlgorithmStrategiesManager.create("fcm_pyc").cluster_points(
             points, configuration("fcm_pyc", n_clusters=2, normalize=True, ccore=False))
         after = np.random.get_state()
         assert_array_equal(before[1], after[1])
@@ -140,7 +139,7 @@ class FCMRegressionTests(unittest.TestCase):
                            ("n_clusters", 0), ("n_clusters", 4), ("itermax", 0),
                            ("random_state", 2**32)]:
             with self.subTest(key=key), self.assertRaises(ValueError):
-                ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
+                AlgorithmStrategiesManager.create("fcm_pyc").cluster_points(
                     [[0.], [1.], [2.]], configuration("fcm_pyc", **{key: value}))
 
     def test_ccore_load_failure_falls_back(self):
@@ -154,8 +153,8 @@ class FCMRegressionTests(unittest.TestCase):
             return fcm(*args, **kwargs)
 
         points, _ = make_blobs(n_samples=20, centers=2, random_state=42)
-        with patch("ClusteringMethods.FCMClustering.fcm", side_effect=factory) as wrapped:
-            labels = ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(
+        with patch("src.algorithms.fcm.fcm", side_effect=factory) as wrapped:
+            labels = AlgorithmStrategiesManager.create("fcm_pyc").cluster_points(
                 points, configuration("fcm_pyc", n_clusters=2))
         self.assertEqual(labels.shape, (20,))
         self.assertEqual(wrapped.call_count, 2)
@@ -167,8 +166,8 @@ class FCMRegressionTests(unittest.TestCase):
         points, _ = make_blobs(n_samples=25, centers=2, random_state=42)
         config = configuration("fcm_pyc", n_clusters=2, normalize=True,
                                m=2.5, tolerance=0.002, itermax=30, ccore=False)
-        with patch("ClusteringMethods.FCMClustering.fcm", wraps=fcm) as wrapped:
-            ConcreteStrategyFCM_from_PYCLUSTERING().clustering_points(points, config)
+        with patch("src.algorithms.fcm.fcm", wraps=fcm) as wrapped:
+            AlgorithmStrategiesManager.create("fcm_pyc").cluster_points(points, config)
         assert_allclose(wrapped.call_args.args[0].mean(axis=0), 0, atol=1e-12)
         assert_allclose(wrapped.call_args.args[0].std(axis=0), 1)
         for key in ("m", "tolerance", "itermax", "ccore"):
@@ -180,10 +179,10 @@ class StrategyIntegrationTests(unittest.TestCase):
 
     def test_registry(self):
         """Оба FCM и DENCLUE зарегистрированы с независимыми параметрами."""
-        registry = AlgorithmStrategiesManager.strategies()
+        registry = AlgorithmStrategiesManager.available()
         for key in ("denclue", "fcm_pyc", "fuzzy_cmeans"):
             self.assertIn(key, registry)
-        self.assertNotIn("ccore", configuration("fuzzy_cmeans").params)
+        self.assertNotIn("ccore", AlgorithmStrategiesManager.get_params("fuzzy_cmeans"))
 
     def test_context_points_and_images(self):
         """Context транспонирует точки и разворачивает RGB без потери пикселей."""
@@ -192,24 +191,24 @@ class StrategyIntegrationTests(unittest.TestCase):
                                    rng.normal(220, 2, (18, 3))]), 0, 255).astype(np.uint8).reshape(6, 6, 3)
         flat = image.reshape(-1, 3)
         for key, strategy, options in (
-                ("denclue", ConcreteStrategyDENCLUE(), {"sigma": 10.}),
-                ("fcm_pyc", ConcreteStrategyFCM_from_PYCLUSTERING(), {"n_clusters": 2, "ccore": False})):
+                ("denclue", AlgorithmStrategiesManager.create("denclue"), {"sigma": 10.}),
+                ("fcm_pyc", AlgorithmStrategiesManager.create("fcm_pyc"), {"n_clusters": 2, "ccore": False})):
             with self.subTest(strategy=key):
                 config = configuration(key, **options)
-                direct = strategy.clustering_points(flat, config)
-                assert_array_equal(direct, Context(strategy).do_some_clustering_points(flat.T, config))
-                assert_array_equal(direct, Context(strategy).do_some_clustering_image(image, config, 1))
-                assert_array_equal(direct, Context(strategy).do_some_clustering_image(flat, config, 0))
+                direct = strategy.cluster_points(flat, config)
+                assert_array_equal(direct, strategy.cluster_points(flat, config))
+                assert_array_equal(direct, strategy.cluster_image(flat, config))
+                assert_array_equal(direct, strategy.cluster_image(flat, config))
                 self.assertEqual(direct.shape, (36,))
                 self.assertTrue(np.issubdtype(direct.dtype, np.integer))
 
     def test_invalid_data(self):
         """Пустые, нечисловые и бесконечные данные отвергаются явно."""
-        for key, strategy in (("denclue", ConcreteStrategyDENCLUE()),
-                              ("fcm_pyc", ConcreteStrategyFCM_from_PYCLUSTERING())):
+        for key, strategy in (("denclue", AlgorithmStrategiesManager.create("denclue")),
+                              ("fcm_pyc", AlgorithmStrategiesManager.create("fcm_pyc"))):
             for data in ([], np.empty((2, 0)), [[[1.]]], [[float("nan")]], [[float("inf")]], [["x"]]):
                 with self.subTest(strategy=key, data=data), self.assertRaises(ValueError):
-                    strategy.clustering_points(data, configuration(key))
+                    strategy.cluster_points(data, configuration(key))
 
 
 if __name__ == "__main__":

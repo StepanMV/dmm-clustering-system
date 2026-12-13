@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from sklearn.cluster import OPTICS
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('optics_sk')
@@ -24,8 +23,23 @@ class SklearnOpticsStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='OPTICS (SKLearn)', text_description='',
-        features=strategy_features('optics_sk'),
+        name='OPTICS (SKLearn)', text_description='Плотностная кластеризация с упорядочиванием точек для кластеров различной плотности.',
+        features=AlgorithmStrategyFeatures(
+            category='Density',
+            publication_year=1999,
+            large_dataset=True,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=True,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='Middle',
+            parameters=2,
+            time_complexity='O(n²)',
+            time_complexity_class='High',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

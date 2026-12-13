@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from skfuzzy.cluster import cmeans
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('fuzzy_cmeans')
@@ -17,8 +16,23 @@ class SkfuzzyFcmStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='Fuzzy C-Means', text_description='',
-        features=strategy_features('fuzzy_cmeans'),
+        name='Fuzzy C-Means', text_description='Нечёткая кластеризация, в которой каждая точка принадлежит кластерам с различной степенью.',
+        features=AlgorithmStrategyFeatures(
+            category='Model',
+            publication_year=1984,
+            large_dataset=False,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=False,
+            sequence_independent=False,
+            scalability='Middle',
+            parameters=1,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

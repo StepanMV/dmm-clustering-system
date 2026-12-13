@@ -84,9 +84,24 @@ def _decode(value):
     return value
 
 
+
+def _migrate_generation(definition_id, parameters):
+    """Preserve the meaning of pre-v3 Gaussian noise, including merged members."""
+    if not isinstance(parameters, dict):
+        return parameters
+    if definition_id in ('make_circles', 'make_moons', 'make_spheres', 'make_dna'):
+        if 'noise' in parameters and 'std' not in parameters:
+            parameters['std'] = parameters.pop('noise')
+        parameters.setdefault('noise', 0.0)
+    elif definition_id == '__merged_dataset__':
+        for member in parameters.get('members', []):
+            if isinstance(member, dict):
+                member['parameters'] = _migrate_generation(member.get('definition_id'), member.get('parameters', {}))
+    return parameters
+
 class ConfigManager:
     """Manage independent named records; changes persist only when saved."""
-    VERSION = 2
+    VERSION = 3
 
     def __init__(self):
         self._configs: dict[str, SavedConfig] = {}
@@ -169,18 +184,21 @@ class ConfigManager:
             data = json.load(file, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f'Invalid JSON number: {value}')))
         if not isinstance(data, dict) or set(data) != {'version', 'configs'}:
             raise ValueError('Invalid configuration file')
-        if type(data['version']) is not int or data['version'] not in (1, cls.VERSION):
+        if type(data['version']) is not int or data['version'] not in (1, 2, cls.VERSION):
             raise ValueError(f"Unsupported configuration version: {data['version']!r}")
         if not isinstance(data['configs'], list):
             raise ValueError('configs must be a list')
         manager = cls()
         for record in data['configs']:
             keys = {'id', 'kind', 'definition_id', 'name', 'parameters'}
-            if data['version'] == cls.VERSION:
+            if data['version'] >= 2:
                 keys.add('enabled')
             if not isinstance(record, dict) or set(record) != keys:
                 raise ValueError('Invalid configuration record')
+            parameters = _decode(record['parameters'])
+            if data['version'] < 3 and record['kind'] == 'dataset':
+                parameters = _migrate_generation(record['definition_id'], parameters)
             manager.add(SavedConfig(id=record['id'], kind=record['kind'], definition_id=record['definition_id'],
-                                    name=record['name'], parameters=_decode(record['parameters']),
+                                    name=record['name'], parameters=parameters,
                                     enabled=record.get('enabled', True)))
         return manager

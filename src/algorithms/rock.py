@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from pyclustering.cluster.rock import rock
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.algorithms._labels import clusters_to_labels
 
 
@@ -20,8 +19,23 @@ class RockStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='ROCK', text_description='',
-        features=strategy_features('rock'),
+        name='ROCK', text_description='Иерархическая кластеризация категориальных данных по числу связей между объектами.',
+        features=AlgorithmStrategyFeatures(
+            category='Hierarchical',
+            publication_year=2000,
+            large_dataset=False,
+            high_dimensional=True,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='Middle',
+            parameters=2,
+            time_complexity='O(n² log n)',
+            time_complexity_class='High',
+            data_type='Discrete',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

@@ -34,8 +34,7 @@ import numpy as np
 from pyclustering.nnet.som import som, som_parameters, type_conn, type_init
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 _IMAGE_MAX_SAMPLES = 3000
@@ -241,7 +240,22 @@ class SomStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='SOM (PyClustering)', text_description='Самоорганизующаяся карта Кохонена из pyclustering',
-        features=strategy_features('som_pyc'),
+        features=AlgorithmStrategyFeatures(
+            category='Model',
+            publication_year=1999,
+            large_dataset=False,
+            high_dimensional=True,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=True,
+            sequence_independent=False,
+            scalability='Low',
+            parameters=3,
+            time_complexity='O(n² m)',
+            time_complexity_class='High',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

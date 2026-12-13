@@ -11,8 +11,7 @@ from sklearn.cluster import MiniBatchKMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('minibatchkmeans_sk')
@@ -39,7 +38,22 @@ class MiniBatchKMeansStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='MiniBatchKMeans (SKLearn)', text_description='Кластеризация MiniBatchKMeans из sklearn',
-        features=strategy_features('minibatchkmeans_sk'),
+        features=AlgorithmStrategyFeatures(
+            category='Partitioning',
+            publication_year=None,
+            large_dataset=None,
+            high_dimensional=None,
+            stream_data=False,
+            spatial_data=None,
+            handling_noise=None,
+            arbitrary_shape=None,
+            sequence_independent=None,
+            scalability=None,
+            parameters=None,
+            time_complexity=None,
+            time_complexity_class=None,
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

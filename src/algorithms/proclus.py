@@ -21,8 +21,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
 )
@@ -264,7 +263,22 @@ class ProclusStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='PROCLUS', text_description='Проекционная кластеризация: k медоидов, у каждого свой набор признаков',
-        features=strategy_features('proclus'),
+        features=AlgorithmStrategyFeatures(
+            category='Grid',
+            publication_year=1997,
+            large_dataset=True,
+            high_dimensional=True,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=True,
+            arbitrary_shape=False,
+            sequence_independent=False,
+            scalability='Low',
+            parameters=2,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Mixed',
+        ),
     )
 
     def _cluster(self, data, params):

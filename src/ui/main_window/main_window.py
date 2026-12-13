@@ -1,17 +1,19 @@
 """Main window integration for saved algorithm configurations."""
+import logging
 from pathlib import Path
 from copy import deepcopy
 from dataclasses import asdict
 
 from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMainWindow, QMessageBox, QProgressBar, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMainWindow, QMessageBox, QProgressBar, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection
 from src.ui.main_window.algorithm_cards import AlgorithmCards
 from src.ui.main_window.image_dataset import IMAGE_ID, image_pixmap, load_image
 from src.ui.main_window.results_page import ResultsPage
 from src.util.results_execution import ResultsWorker
+from src.util.app_logging import log_buffer
 from src.util.config_manager import SavedConfig
 from src.ui.generator_selection.generator_selection import GeneratorSelection
 from src.ui.generator_selection.preview import PREVIEW_SAMPLE_LIMIT
@@ -65,6 +67,10 @@ class MainWindow(QMainWindow):
         self.dataset_cards.deleteRequested.connect(self.delete_dataset)
         self.dataset_cards.enabledChangeRequested.connect(self.set_dataset_enabled)
         self.refresh_datasets()
+        self.log_console = self.findChild(QPlainTextEdit, 'logConsole')
+        self.findChild(QPushButton, 'clearLogsButton').clicked.connect(self.log_console.clear)
+        for message in log_buffer.subscribe(self.log_console.appendPlainText):
+            self.log_console.appendPlainText(message)
         self._results_worker = None
         self._close_after_run = False
         results_tab = self.findChild(QWidget, 'tab_4_results')
@@ -75,7 +81,7 @@ class MainWindow(QMainWindow):
         self.progress_bar = QProgressBar(self)
         self.progress_bar.setObjectName('resultsProgress')
         self.progress_bar.setFormat('%v / %m')
-        self.progress_bar.setMinimumWidth(160)
+        self.progress_bar.setFixedWidth(160)
         self.progress_bar.hide()
         self.statusBar().addPermanentWidget(self.progress_bar)
 
@@ -88,6 +94,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, 'Nothing to run',
                                     'Enable at least one dataset and one algorithm.')
             return
+        logging.getLogger('clustsystem.run').info('Starting clustering: %d datasets × %d algorithms', len(datasets), len(algorithms))
         self.results_page.clear_results()
         self.results_page.set_running(True)
         self.algorithm_cards.setEnabled(False)
@@ -97,10 +104,18 @@ class MainWindow(QMainWindow):
         self.progress_bar.show()
         worker = ResultsWorker(datasets, algorithms)
         self._results_worker = worker
-        worker.resultReady.connect(self.results_page.add_result)
+        worker.resultReady.connect(self._results_received)
         worker.progressChanged.connect(self._results_progress)
         worker.finished.connect(self._results_finished)
         worker.start()
+
+    def _results_received(self, result):
+        logger = logging.getLogger('clustsystem.run')
+        if result.error:
+            logger.error('Clustering failed for %s / %s: %s', result.dataset_name, result.algorithm_name, result.error)
+        else:
+            logger.info('Clustering completed for %s / %s', result.dataset_name, result.algorithm_name)
+        self.results_page.add_result(result)
 
     def _results_progress(self, completed, total):
         self.progress_bar.setMaximum(total)
@@ -111,6 +126,7 @@ class MainWindow(QMainWindow):
         worker = self._results_worker
         if worker is None:
             return
+        logging.getLogger('clustsystem.run').info('Cancellation requested')
         worker.request_cancel()
         self.results_page.set_running(True, cancelling=True)
         self.statusBar().showMessage('Cancelling the current run...')
@@ -122,6 +138,7 @@ class MainWindow(QMainWindow):
             if worker is not None:
                 worker.deleteLater()
             return
+        logging.getLogger('clustsystem.run').info('Clustering run finished')
         self._results_worker = None
         self.results_page.set_running(False)
         self.algorithm_cards.setEnabled(True)
@@ -180,6 +197,7 @@ class MainWindow(QMainWindow):
             saved = self.manager.add_generation(dialog.selected_config())
             self.manager.save(self.config_path)
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             if saved is not None:
                 self.manager.remove(saved.id)
             QMessageBox.critical(self, 'Cannot save configuration', str(error))
@@ -208,6 +226,7 @@ class MainWindow(QMainWindow):
                 self.manager.remove(saved.id)
                 raise
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             QMessageBox.critical(self, 'Cannot add image', str(error))
             return
         self.refresh_datasets()
@@ -231,6 +250,7 @@ class MainWindow(QMainWindow):
             try:
                 updated.parameters = load_image(path)
             except (OSError, ValueError) as error:
+                logging.getLogger('clustsystem.ui').warning('%s', error)
                 QMessageBox.critical(self, 'Cannot load image', str(error))
                 return
         self._update_dataset(original, updated)
@@ -277,6 +297,7 @@ class MainWindow(QMainWindow):
                 self.manager.add(config)
             self.manager.save(self.config_path)
         except (OSError, ValueError, KeyError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager._configs = before
             QMessageBox.critical(self, 'Cannot save configuration', str(error))
             return False
@@ -299,6 +320,7 @@ class MainWindow(QMainWindow):
             merged = SavedConfig('dataset', MERGED_DATASET_ID, f'{source.name} + {target.name}',
                                  {'members': combined}, enabled=source.enabled or target.enabled)
         except (KeyError, ValueError, TypeError, OverflowError, MemoryError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             QMessageBox.warning(self, 'Cannot merge datasets', str(error))
             return
         self._replace_datasets([source, target], [merged])
@@ -312,6 +334,7 @@ class MainWindow(QMainWindow):
         try:
             members = [SavedConfig(**member) for member in original.parameters['members']]
         except (KeyError, TypeError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             QMessageBox.warning(self, 'Cannot split dataset', str(error))
             return
         self._replace_datasets([original], members)
@@ -331,6 +354,7 @@ class MainWindow(QMainWindow):
             self.manager.update(updated)
             self.manager.save(self.config_path)
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.update(original)
             QMessageBox.critical(self, 'Cannot save configuration', str(error))
             return
@@ -344,6 +368,7 @@ class MainWindow(QMainWindow):
         try:
             self.manager.save(self.config_path)
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.add(original)
             QMessageBox.critical(self, 'Cannot delete configuration', str(error))
             return
@@ -359,6 +384,7 @@ class MainWindow(QMainWindow):
             self.manager.update(updated)
             self.manager.save(self.config_path)
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.update(original)
             QMessageBox.critical(self, 'Cannot save configuration', str(error))
             return
@@ -384,6 +410,7 @@ class MainWindow(QMainWindow):
             self.manager.update(updated)
             self.manager.save(self.config_path)
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.update(original)
             QMessageBox.critical(self, 'Cannot save configuration', str(error))
             return
@@ -393,10 +420,14 @@ class MainWindow(QMainWindow):
         if self._results_worker is not None:
             return
         original = self.manager.get(config_id)
+        if QMessageBox.question(self, 'Delete configuration',
+                                f'Delete {original.name}?') != QMessageBox.StandardButton.Yes:
+            return
         self.manager.remove(config_id)
         try:
             self.manager.save(self.config_path)
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.add(original)
             QMessageBox.critical(self, 'Cannot delete configuration', str(error))
             return
@@ -416,6 +447,7 @@ class MainWindow(QMainWindow):
             saved = self.manager.add_strategy(dialog.selected_config())
             self.manager.save(self.config_path)
         except (OSError, ValueError) as error:
+            logging.getLogger('clustsystem.ui').warning('%s', error)
             if saved is not None:
                 self.manager.remove(saved.id)
             QMessageBox.critical(self, 'Cannot save configuration', str(error))

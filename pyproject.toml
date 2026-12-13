@@ -11,6 +11,7 @@ files = [
     "src/generation/strategies.py",
     "src/util/config_manager.py",
     "src/util/results_execution.py",
+    "src/util/app_logging.py",
     "src/ui/main_window/results_page.py",
     "src/ui/main_window/results_page.ui",
     "src/widgets/result_card/result_card.py",

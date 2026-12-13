@@ -1,3 +1,5 @@
+import logging
+from src.util.app_logging import log_buffer  # Install before registration.
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -72,6 +74,7 @@ class AlgorithmStrategiesManager:
                 raise ValueError(f"AlgorithmStrategy '{id}' already registered")
 
             cls._strategies[id] = strategy_class
+            logging.getLogger('clustsystem.registry').info('Registered algorithm: %s', id)
             return strategy_class
 
         return decorator

@@ -10,8 +10,7 @@ CLIQUE (CLustering In QUEst) — density-based grid-алгоритм класт�
 import numpy as np
 from pyclustering.cluster.clique import clique
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('clique')
@@ -29,8 +28,23 @@ class CliqueStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='CLIQUE', text_description='Grid-based density clustering (pyclustering)',
-        features=strategy_features('clique'),
+        name='CLIQUE', text_description='Сеточная плотностная кластеризация с поиском плотных подпространств из pyclustering.',
+        features=AlgorithmStrategyFeatures(
+            category='Grid',
+            publication_year=1998,
+            large_dataset=True,
+            high_dimensional=True,
+            stream_data=False,
+            spatial_data=True,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='High',
+            parameters=2,
+            time_complexity='O(n + k²)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

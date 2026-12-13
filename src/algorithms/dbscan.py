@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from sklearn.cluster import DBSCAN
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('dbscan_sk')
@@ -19,8 +18,23 @@ class SklearnDbscanStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='DBSCAN (SKLearn)', text_description='',
-        features=strategy_features('dbscan_sk'),
+        name='DBSCAN (SKLearn)', text_description='Плотностная кластеризация, выделяющая области высокой плотности и шумовые точки.',
+        features=AlgorithmStrategyFeatures(
+            category='Density',
+            publication_year=1996,
+            large_dataset=True,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=True,
+            handling_noise=False,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='Middle',
+            parameters=2,
+            time_complexity='O(n log n)',
+            time_complexity_class='Middle',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

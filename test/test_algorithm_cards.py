@@ -90,10 +90,10 @@ class CardTests(unittest.TestCase):
         self.assertEqual(ConfigManager.load(self.path).get(saved.id).name, 'Edited')
         self.assertEqual(self.manager.get(saved.id).parameters['n_clusters'], 9)
         with patch('src.ui.main_window.main_window.QMessageBox.question', return_value=QMessageBox.StandardButton.No):
-            self.window.algorithm_cards.cards[-1].delete_button.click()
+            next(card for card in self.window.algorithm_cards.cards if card.config_id == saved.id).delete_button.click()
         self.assertEqual(self.manager.get(saved.id).name, 'Edited')
         with patch('src.ui.main_window.main_window.QMessageBox.question', return_value=QMessageBox.StandardButton.Yes):
-            self.window.algorithm_cards.cards[-1].delete_button.click()
+            next(card for card in self.window.algorithm_cards.cards if card.config_id == saved.id).delete_button.click()
         self.assertNotIn(saved.id, [item.id for item in ConfigManager.load(self.path).list()])
 
     def test_disable_persists_and_preserves_button_width(self):

@@ -49,6 +49,8 @@ class ConfigCard(QFrame):
         self.edit_button = self.ui.findChild(QPushButton, 'button_edit')
         self.delete_button = self.ui.findChild(QPushButton, 'button_delete')
         self.disable_button = self.ui.findChild(QPushButton, 'button_disable')
+        self.disable_button.setText('Disable')
+        self.disable_button.setFixedWidth(self.disable_button.sizeHint().width())
         self.picture = self.ui.findChild(SquareGraphicsView, 'graphics_picture')
         self.picture.view.viewport().installEventFilter(self)
         self.picture.save_button.hide()

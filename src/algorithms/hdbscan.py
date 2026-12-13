@@ -2,8 +2,7 @@ from __future__ import annotations
 import ctypes
 import numpy as np
 from sklearn.cluster import HDBSCAN
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('hdbscan_sk')
@@ -26,8 +25,23 @@ class SklearnHdbscanStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='HDBSCAN (SKLearn)', text_description='',
-        features=strategy_features('hdbscan_sk'),
+        name='HDBSCAN (SKLearn)', text_description='Иерархическая плотностная кластеризация со стабильными кластерами и выделением шума.',
+        features=AlgorithmStrategyFeatures(
+            category='Density',
+            publication_year=None,
+            large_dataset=None,
+            high_dimensional=None,
+            stream_data=False,
+            spatial_data=None,
+            handling_noise=True,
+            arbitrary_shape=None,
+            sequence_independent=None,
+            scalability=None,
+            parameters=None,
+            time_complexity=None,
+            time_complexity_class=None,
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

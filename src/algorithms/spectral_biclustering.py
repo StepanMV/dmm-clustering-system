@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from sklearn.cluster import SpectralBiclustering
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('spectral_biclustering_sk')
@@ -21,8 +20,23 @@ class SklearnSpectralBiclusteringStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='Spectral Biclustering (SKLearn)', text_description='',
-        features=strategy_features('spectral_biclustering_sk'),
+        name='Spectral Biclustering (SKLearn)', text_description='Спектральная бикластеризация, одновременно группирующая строки и столбцы матрицы.',
+        features=AlgorithmStrategyFeatures(
+            category=None,
+            publication_year=None,
+            large_dataset=None,
+            high_dimensional=None,
+            stream_data=False,
+            spatial_data=None,
+            handling_noise=None,
+            arbitrary_shape=None,
+            sequence_independent=None,
+            scalability=None,
+            parameters=None,
+            time_complexity=None,
+            time_complexity_class=None,
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
