@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ConfigurationCardsForm</class>
+ <widget class="QWidget" name="configuration_cards_form">
+  <layout class="QVBoxLayout" name="cards_layout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item><widget class="QScrollArea" name="cards_scroll">
+    <property name="widgetResizable"><bool>true</bool></property>
+    <property name="horizontalScrollBarPolicy"><enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum></property>
+    <widget class="QWidget" name="cards_contents">
+     <layout class="QVBoxLayout" name="contents_layout">
+      <property name="leftMargin"><number>12</number></property>
+      <property name="topMargin"><number>12</number></property>
+      <property name="rightMargin"><number>12</number></property>
+      <property name="bottomMargin"><number>12</number></property>
+      <item><layout class="QGridLayout" name="cards_grid">
+       <property name="spacing"><number>12</number></property>
+       <item row="0" column="0"><widget class="QPushButton" name="add_configuration_button">
+        <property name="minimumSize"><size><width>0</width><height>140</height></size></property>
+        <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <property name="text"><string>+
+Add algorithm</string></property>
+       </widget></item>
+       <item row="0" column="1"><widget class="QPushButton" name="add_image_button">
+        <property name="minimumSize"><size><width>0</width><height>140</height></size></property>
+        <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Expanding"><horstretch>0</horstretch><verstretch>0</verstretch></sizepolicy></property>
+        <property name="text"><string>+
+Add image</string></property>
+       </widget></item>
+      </layout></item>
+      <item><spacer name="cards_spacer"><property name="orientation"><enum>Qt::Orientation::Vertical</enum></property><property name="sizeHint" stdset="0"><size><width>20</width><height>40</height></size></property></spacer></item>
+     </layout>
+    </widget>
+   </widget></item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

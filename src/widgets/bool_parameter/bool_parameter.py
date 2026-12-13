@@ -1,22 +1,9 @@
-from PySide6.QtWidgets import (
-    QWidget,
-    QApplication,
-    QLineEdit,
-    QSlider
-)
-from PySide6.QtCore import (
-    QEvent,
-    QTimer,
-    Signal,
-    QSignalBlocker,
-)
-from PySide6.QtGui import QDoubleValidator
+from PySide6.QtWidgets import QWidget
 
-from src.widgets.bool_parameter.ui_bool_parameter import Ui_BoolParameter
+from src.widgets.form_loader import load_widget_form
 
 
 class BoolParameter(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.ui = Ui_BoolParameter()
-        self.ui.setupUi(self)
+        self.ui = load_widget_form(__file__, self)

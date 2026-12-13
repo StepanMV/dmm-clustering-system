@@ -36,7 +36,7 @@ from pyclustering.cluster.mbsas import mbsas
 from pyclustering.utils.metric import distance_metric, type_metric
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 _METRICS = {

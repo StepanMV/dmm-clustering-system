@@ -12,10 +12,11 @@ from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 import src.generation
 import src.algorithms
-from src.util.config_manager import SavedConfig
-from src.util.generation_strategy_manager import GenerationStrategiesManager
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
-from src.util.results_execution import (AlgorithmRecord, DatasetRecord, ResultsWorker,
+from src.core.config_manager import SavedConfig
+from src.core.generation_strategy_manager import GenerationStrategiesManager
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.ui.results.results_worker import ResultsWorker
+from src.core.results_execution import (AlgorithmRecord, DatasetRecord,
                                         algorithm_records, execute_results, hungarian_accuracy,
                                         materialize_dataset_cancellable, materialize_datasets)
 
@@ -73,7 +74,7 @@ class ExecutionTests(unittest.TestCase):
         context = Mock()
         context.Queue.return_value = queue
         context.Process.return_value = process
-        with patch('src.util.results_execution.mp.get_context', return_value=context):
+        with patch('src.core.results_execution.mp.get_context', return_value=context):
             datasets, error, cancelled = materialize_dataset_cancellable(
                 {'id': 'dataset', 'definition_id': 'any', 'name': 'Dataset', 'parameters': {}},
                 Mock(side_effect=(False, True)), poll_interval=0)
@@ -89,7 +90,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_cancelled_pool_reaps_an_actual_stalled_child(self):
         # This models an algorithm process stuck in third-party/native work.
-        from src.util.results_execution import _stop_pool
+        from src.core.results_execution import _stop_pool
         process = mp.get_context('spawn').Process(target=_stalled_process)
         process.start()
         pool = Mock()
@@ -110,7 +111,7 @@ class ExecutionTests(unittest.TestCase):
         pool._processes = {1: process}
         dataset = DatasetRecord('dataset', 'Dataset', np.array([[1.0, 2.0]]))
         algorithm = AlgorithmRecord('algorithm', 'Algorithm', 'any', {})
-        with patch('src.util.results_execution.ProcessPoolExecutor', return_value=pool):
+        with patch('src.core.results_execution.ProcessPoolExecutor', return_value=pool):
             self.assertEqual(list(execute_results([dataset], [algorithm], cancelled=lambda: True)), [])
         process.terminate.assert_called_once()
         process.kill.assert_called_once()

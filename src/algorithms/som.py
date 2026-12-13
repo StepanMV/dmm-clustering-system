@@ -34,7 +34,7 @@ import numpy as np
 from pyclustering.nnet.som import som, som_parameters, type_conn, type_init
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 _IMAGE_MAX_SAMPLES = 3000

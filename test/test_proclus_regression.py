@@ -16,7 +16,7 @@ from sklearn.metrics import adjusted_rand_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager  # noqa: E402
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager  # noqa: E402
 from src.algorithms.proclus import PROCLUS  # noqa: E402
 
 

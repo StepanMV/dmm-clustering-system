@@ -16,7 +16,7 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Импорты из проекта DMM Clustering System
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 def compute_divergence(x: np.ndarray, y: np.ndarray, divergence_type: str = 'euclidean') -> float:

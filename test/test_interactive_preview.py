@@ -7,7 +7,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from matplotlib.backend_bases import MouseEvent
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication, QVBoxLayout, QWidget
-from src.util.generation_strategy_manager import GenerationResult
+from src.core.generation_strategy_manager import GenerationResult
 from src.widgets.interactive_preview.interactive_preview import InteractivePreview
 
 

@@ -5,8 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from src.util.config_manager import ConfigManager, SavedConfig
-from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
+from src.core.config_manager import ConfigManager, SavedConfig
+from src.core.algorithm_strategy_manager import AlgorithmStrategyConfig
 
 
 class ConfigManagerTests(unittest.TestCase):

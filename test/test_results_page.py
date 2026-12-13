@@ -4,7 +4,7 @@ import numpy as np
 from PySide6.QtWidgets import QApplication
 
 from src.ui.generator_selection.preview import OTHER_COLOR, PALETTE
-from src.ui.main_window.results_page import ResultRecord, ResultsPage
+from src.ui.results.results_page import ResultRecord, ResultsPage
 
 
 def make_record(dataset_id='dataset-1', algorithm_id='algorithm-1', **kwargs):
@@ -45,6 +45,31 @@ class ResultsPageTests(unittest.TestCase):
         self.application.processEvents()
         self.assertEqual(card.title_label.text(), 'Dataset')
         self.assertTrue(all(box.parent() is page.contents for box, _, _ in page._groups.values()))
+
+    def test_regrouping_hides_retired_groups_immediately(self):
+        page = ResultsPage()
+        page.show()
+        page.add_result(make_record())
+        self.application.processEvents()
+        old_group = next(iter(page._groups.values()))[0]
+        self.assertTrue(old_group.isVisible())
+        page.group_by_algorithm.setChecked(True)
+        # Before deferred deletion is delivered, old titles must not paint over new groups.
+        self.assertTrue(old_group.isHidden())
+        page.close()
+        page.deleteLater()
+
+    def test_clearing_deletes_cards_instead_of_orphaning_them(self):
+        from PySide6.QtCore import QCoreApplication, QEvent
+        from shiboken6 import isValid
+        page = ResultsPage()
+        record = make_record()
+        page.add_result(record)
+        card = page._cards_by_record[id(record)]
+        page.clear_results()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        self.assertFalse(isValid(card))
+        page.deleteLater()
 
     def test_running_disables_clear_and_image_uses_labels(self):
         page = ResultsPage()

@@ -8,7 +8,7 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QApplication, QDialog, QPushButton, QSplitter, QVBoxLayout
 
 import src.generation
-from src.util.generation_strategy_manager import GenerationStrategiesManager
+from src.core.generation_strategy_manager import GenerationStrategiesManager
 from src.ui.generator_selection.preview import PREVIEW_SAMPLE_LIMIT
 from src.widgets.interactive_preview.interactive_preview import InteractivePreview
 from src.widgets.strategy_parameters.strategy_parameters import StrategyParameters
@@ -42,10 +42,10 @@ class GeneratorSelection(QDialog):
         self.splitter.setStretchFactor(1, 3)
         layout.addWidget(self.splitter)
         self.preview = self.ui.findChild(InteractivePreview, 'graphics_view')
-        self.prev_button = self.ui.findChild(QPushButton, 'button_prev')
-        self.next_button = self.ui.findChild(QPushButton, 'button_next')
-        self.confirm_button = self.ui.findChild(QPushButton, 'button_confirm')
-        self.cancel_button = self.ui.findChild(QPushButton, 'button_cancel')
+        self.prev_button = self.ui.findChild(QPushButton, 'previous_button')
+        self.next_button = self.ui.findChild(QPushButton, 'next_button')
+        self.confirm_button = self.ui.findChild(QPushButton, 'confirm_button')
+        self.cancel_button = self.ui.findChild(QPushButton, 'cancel_button')
         for button, icon in ((self.prev_button, 'previous'), (self.next_button, 'next')):
             button.setFixedSize(36, 48)
             normal_icon = QIcon(f':/icons/{icon}.png')

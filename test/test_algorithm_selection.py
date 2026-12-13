@@ -11,7 +11,7 @@ from PySide6.QtGui import QImage, QPainter
 from PySide6.QtWidgets import QApplication, QDialog, QProxyStyle, QStyle, QStyleOptionViewItem
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection, _ID_ROLE
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 
 class AlgorithmSelectionTests(unittest.TestCase):
@@ -96,7 +96,7 @@ class AlgorithmSelectionTests(unittest.TestCase):
         self.assertEqual(self.dialog.selected_config().name, 'My experiment')
 
     def test_edit_existing_configuration(self):
-        from src.util.algorithm_strategy_manager import AlgorithmStrategyConfig
+        from src.core.algorithm_strategy_manager import AlgorithmStrategyConfig
         initial = AlgorithmStrategyConfig('kmeans_sk', {'n_clusters': 7}, 'Original')
         dialog = AlgorithmSelection(initial_config=initial)
         self.assertEqual(dialog.parameter_editor.name_edit.text(), 'Original')

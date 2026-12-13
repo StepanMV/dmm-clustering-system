@@ -1,16 +1,14 @@
-"""Responsive, vertically scrolling cards for saved algorithm configurations."""
+"""Responsive, vertically scrolling cards for saved configurations."""
 from copy import deepcopy
 
-from PySide6.QtCore import QEvent, QPoint, QTimer, Qt, Signal
-from PySide6.QtWidgets import (
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy,
-    QVBoxLayout, QWidget,
-)
+from PySide6.QtCore import QEvent, QPoint, QTimer, Signal
+from PySide6.QtWidgets import QGridLayout, QPushButton, QScrollArea, QWidget
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 from src.widgets.config_card.config_card import ConfigCard
+from src.widgets.form_loader import load_widget_form
 
-class AlgorithmCards(QWidget):
+class ConfigurationCards(QWidget):
     """Reflow cards into as many equally sized columns as fit the viewport."""
 
     addRequested = Signal()
@@ -32,42 +30,27 @@ class AlgorithmCards(QWidget):
         self.picture_factory = picture_factory
         self.preview_factory = preview_factory
         self._preview_check_pending = False
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        self.scroll = QScrollArea(self)
-        self.scroll.setWidgetResizable(True)
-        self.scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        outer.addWidget(self.scroll)
-        self.contents = QWidget()
+        self.ui = load_widget_form(__file__, self)
+        self.scroll = self.ui.findChild(QScrollArea, 'cards_scroll')
+        self.contents = self.scroll.widget()
         self.contents.setMinimumWidth(0)
+        self.grid = self.contents.findChild(QGridLayout, 'cards_grid')
         self.contents.installEventFilter(self)
-        contents_layout = QVBoxLayout(self.contents)
-        contents_layout.setContentsMargins(self.MARGIN, self.MARGIN, self.MARGIN, self.MARGIN)
-        self.grid = QGridLayout()
-        self.grid.setSpacing(self.SPACING)
-        self.grid.setContentsMargins(0, 0, 0, 0)
-        contents_layout.addLayout(self.grid)
-        contents_layout.addStretch(1)
-        self.scroll.setWidget(self.contents)
         self.scroll.viewport().installEventFilter(self)
         self.scroll.verticalScrollBar().valueChanged.connect(self._schedule_previews)
         self.cards = []
         self._merge_source = None
-        self.add_button = QPushButton('+\nAdd algorithm')
-        if kind == 'dataset':
-            self.add_button.setText('Add dataset')
-        self.add_button.setObjectName('addAlgorithmCard')
-        self.add_button.setMinimumHeight(140)
-        self.add_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+        self.add_button = self.ui.findChild(QPushButton, 'add_configuration_button')
+        self.image_button = self.ui.findChild(QPushButton, 'add_image_button')
         self.add_button.clicked.connect(self.addRequested.emit)
+        self.image_button.clicked.connect(self.addImageRequested.emit)
         self.add_buttons = [self.add_button]
         if kind == 'dataset':
-            self.image_button = QPushButton('+\nAdd image')
-            self.image_button.setObjectName('addImageCard')
-            self.image_button.setMinimumHeight(140)
-            self.image_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-            self.image_button.clicked.connect(self.addImageRequested.emit)
+            self.add_button.setText('Add dataset')
             self.add_buttons.append(self.image_button)
+        else:
+            self.grid.removeWidget(self.image_button)
+            self.image_button.hide()
         self._columns = 0
         self._reflow()
 
@@ -142,7 +125,7 @@ class AlgorithmCards(QWidget):
     def _schedule_previews(self, *args):
         if not self._preview_check_pending:
             self._preview_check_pending = True
-            QTimer.singleShot(0, self._load_visible_previews)
+            QTimer.singleShot(0, self, self._load_visible_previews)
 
     def _load_visible_previews(self):
         self._preview_check_pending = False

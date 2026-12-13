@@ -9,10 +9,10 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication, QMessageBox
 import src.generation
-from src.util.config_manager import ConfigManager
-from src.util.generation_strategy_manager import GenerationStrategiesManager as Manager
+from src.core.config_manager import ConfigManager
+from src.core.generation_strategy_manager import GenerationStrategiesManager as Manager
 from src.ui.main_window.main_window import MainWindow
-from src.ui.main_window.image_dataset import decode_image
+from src.core.image_dataset import decode_image
 from src.ui.generator_selection.generator_selection import GeneratorSelection
 
 
@@ -75,17 +75,17 @@ class ImageDatasetTests(unittest.TestCase):
             path = Path(directory) / 'configs.json'
             manager = ConfigManager()
             window = MainWindow(manager, path)
-            with patch('src.ui.main_window.main_window.QFileDialog.getOpenFileName', return_value=(str(image_path), '')):
+            with patch('src.ui.datasets.dataset_controller.QFileDialog.getOpenFileName', return_value=(str(image_path), '')):
                 window.dataset_cards.image_button.click()
             record = manager.list('dataset')[0]
             self.assertEqual(record.definition_id, 'image')
             image_path.unlink()
             restored = ConfigManager.load(path)
             self.assertEqual(decode_image(restored.get(record.id).parameters['data']).width(), 12)
-            window.refresh_datasets()
+            window.dataset_controller.refresh_datasets()
             card = window.dataset_cards.cards[0]
             self.assertFalse(card.picture.isHidden())
-            with patch('src.ui.main_window.main_window.QInputDialog.getText', return_value=('Renamed', True)), patch('src.ui.main_window.main_window.QMessageBox.question', return_value=QMessageBox.StandardButton.No):
+            with patch('src.ui.datasets.dataset_controller.QInputDialog.getText', return_value=('Renamed', True)), patch('src.ui.datasets.dataset_controller.QMessageBox.question', return_value=QMessageBox.StandardButton.No):
                 card.edit_button.click()
             self.assertEqual(ConfigManager.load(path).get(record.id).name, 'Renamed')
             window.dataset_cards.cards[0].disable_button.click()
@@ -107,15 +107,15 @@ class ImageDatasetTests(unittest.TestCase):
             self.assertTrue(image.save(str(path)))
             manager = ConfigManager()
             window = MainWindow(manager, Path(directory) / 'configs.json')
-            with patch('src.ui.main_window.main_window.QFileDialog.getOpenFileName', return_value=(str(path), '')), patch('src.ui.main_window.main_window.QMessageBox.critical') as error:
-                window.add_image()
+            with patch('src.ui.datasets.dataset_controller.QFileDialog.getOpenFileName', return_value=(str(path), '')), patch('src.ui.datasets.dataset_controller.QMessageBox.critical') as error:
+                window.dataset_controller.add_image()
             self.assertEqual(manager.list('dataset'), [])
             error.assert_called_once()
             image = QImage(4, 4, QImage.Format.Format_RGB32)
             image.fill(0)
             self.assertTrue(image.save(str(path)))
-            with patch('src.ui.main_window.main_window.QFileDialog.getOpenFileName', return_value=(str(path), '')), patch('src.ui.main_window.main_window.QMessageBox.critical') as error, patch.object(manager, 'save', side_effect=OSError('failure')):
-                window.add_image()
+            with patch('src.ui.datasets.dataset_controller.QFileDialog.getOpenFileName', return_value=(str(path), '')), patch('src.ui.datasets.dataset_controller.QMessageBox.critical') as error, patch.object(manager, 'save', side_effect=OSError('failure')):
+                window.dataset_controller.add_image()
             self.assertEqual(manager.list('dataset'), [])
             error.assert_called_once()
             window.close()

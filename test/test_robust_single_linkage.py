@@ -6,7 +6,7 @@ from sklearn.datasets import make_blobs
 
 import src.algorithms
 from src.algorithms.robust_single_linkage import RobustSingleLinkageStrategy
-from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 
 class RobustSingleLinkageTests(unittest.TestCase):

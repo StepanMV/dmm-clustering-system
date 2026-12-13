@@ -10,7 +10,7 @@ from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import (
+from src.core.algorithm_strategy_manager import (
     AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager,
     AlgorithmStrategyFeatures,
 )

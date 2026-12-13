@@ -3,7 +3,7 @@ import base64
 import binascii
 from pathlib import Path
 from PySide6.QtCore import QByteArray, QBuffer, QIODevice
-from PySide6.QtGui import QImageReader, QPixmap
+from PySide6.QtGui import QImageReader
 
 IMAGE_ID = 'image'
 MAX_BYTES = 4 * 1024 * 1024
@@ -42,6 +42,3 @@ def load_image(path):
     image = decode_image(data)
     return {'data': data, 'width': image.width(), 'height': image.height()}
 
-
-def image_pixmap(parameters):
-    return QPixmap.fromImage(decode_image(parameters.get('data')))

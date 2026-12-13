@@ -7,8 +7,8 @@ from unittest.mock import patch
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtWidgets import QApplication, QDialog, QTabWidget
 from src.ui.main_window.main_window import MainWindow
-from src.util.config_manager import ConfigManager, SavedConfig
-from src.util.generation_strategy_manager import GenerationStrategiesManager
+from src.core.config_manager import ConfigManager, SavedConfig
+from src.core.generation_strategy_manager import GenerationStrategiesManager
 from src.widgets.square_graphics_view.square_graphics_view import SquareGraphicsView
 from src.widgets.interactive_preview.interactive_preview import InteractivePreview
 
@@ -23,7 +23,7 @@ class DatasetCardTests(unittest.TestCase):
         self.path = Path(self.directory.name) / 'configs.json'
         self.manager = ConfigManager()
         self.window = MainWindow(self.manager, self.path)
-        self.window.findChild(QTabWidget, 'tabWidget').setCurrentIndex(1)
+        self.window.findChild(QTabWidget, 'tab_widget').setCurrentIndex(1)
         self.window.resize(1000, 700)
         self.window.show()
         self.app.processEvents()
@@ -33,7 +33,7 @@ class DatasetCardTests(unittest.TestCase):
         self.app.processEvents()
         self.directory.cleanup()
 
-    @patch('src.ui.main_window.main_window.GeneratorSelection')
+    @patch('src.ui.datasets.dataset_controller.GeneratorSelection')
     def test_add_edit_disable_delete_and_reload(self, dialog_type):
         dialog = dialog_type.return_value
         dialog.exec.return_value = QDialog.DialogCode.Rejected
@@ -60,8 +60,8 @@ class DatasetCardTests(unittest.TestCase):
         self.window.dataset_cards.cards[0].delete_button.click()
         self.assertEqual(ConfigManager.load(self.path).list('dataset'), [])
 
-    @patch('src.ui.main_window.main_window.QMessageBox.critical')
-    @patch('src.ui.main_window.main_window.GeneratorSelection')
+    @patch('src.ui.datasets.dataset_controller.QMessageBox.critical')
+    @patch('src.ui.datasets.dataset_controller.GeneratorSelection')
     def test_failed_add_and_toggle_roll_back(self, dialog_type, critical):
         config = GenerationStrategiesManager.create_config('make_blobs')
         config.name = 'Dataset'
@@ -71,7 +71,7 @@ class DatasetCardTests(unittest.TestCase):
             self.window.dataset_cards.add_button.click()
         self.assertEqual(self.manager.list('dataset'), [])
         saved = self.manager.add_generation(config)
-        self.window.refresh_datasets()
+        self.window.dataset_controller.refresh_datasets()
         with patch.object(self.manager, 'save', side_effect=OSError('failed')):
             self.window.dataset_cards.cards[0].disable_button.click()
         self.assertTrue(self.manager.get(saved.id).enabled)
@@ -81,7 +81,7 @@ class DatasetCardTests(unittest.TestCase):
         config = GenerationStrategiesManager.create_config('make_dna')
         config.name = 'DNA'
         self.manager.add_generation(config)
-        self.window.refresh_datasets()
+        self.window.dataset_controller.refresh_datasets()
         for _ in range(4):
             self.app.processEvents()
         card = self.window.dataset_cards.cards[0]
@@ -95,14 +95,14 @@ class DatasetCardTests(unittest.TestCase):
 
     def test_unavailable_generator_kept(self):
         self.manager.add(SavedConfig('dataset', 'missing', 'Saved', {}))
-        self.window.refresh_datasets()
+        self.window.dataset_controller.refresh_datasets()
         card = self.window.dataset_cards.cards[0]
         self.assertIn('unavailable', card.definition_label.toolTip())
         for _ in range(4):
             self.app.processEvents()
         self.assertTrue(card._preview_attempted)
         self.assertIn('Preview unavailable', card.picture.toolTip())
-        with patch('src.ui.main_window.main_window.QMessageBox.warning') as warning:
+        with patch('src.ui.datasets.dataset_controller.QMessageBox.warning') as warning:
             card.edit_button.click()
         warning.assert_called_once()
 

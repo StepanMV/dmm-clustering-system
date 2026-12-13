@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>NumParameter</class>
- <widget class="QWidget" name="NumParameter">
+ <widget class="QWidget" name="num_parameter">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -13,18 +13,18 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_3">
+  <layout class="QVBoxLayout" name="vertical_layout_3">
    <item>
-    <layout class="QHBoxLayout" name="horizontalLayout">
+    <layout class="QHBoxLayout" name="horizontal_layout">
      <item>
-      <widget class="QLabel" name="label_value">
+      <widget class="QLabel" name="value_label">
        <property name="text">
         <string>TextLabel</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QCheckBox" name="check_infinity">
+      <widget class="QCheckBox" name="infinity_checkbox">
        <property name="toolTip">
         <string>Use infinity</string>
        </property>
@@ -34,7 +34,7 @@
       </widget>
      </item>
      <item>
-      <spacer name="horizontalSpacer">
+      <spacer name="horizontal_spacer">
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
        </property>
@@ -47,7 +47,7 @@
       </spacer>
      </item>
      <item>
-      <widget class="QLineEdit" name="edit_value">
+      <widget class="QLineEdit" name="value_edit">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
          <horstretch>0</horstretch>
@@ -68,14 +68,14 @@
     </layout>
    </item>
    <item>
-    <widget class="QStackedWidget" name="stackedWidget">
+    <widget class="QStackedWidget" name="editor_stack">
      <property name="currentIndex">
       <number>0</number>
      </property>
-     <widget class="QWidget" name="page_1_slider">
-      <layout class="QVBoxLayout" name="verticalLayout">
+     <widget class="QWidget" name="slider_page">
+      <layout class="QVBoxLayout" name="vertical_layout">
        <item>
-        <widget class="NoWheelSlider" name="slider_value">
+        <widget class="NoWheelSlider" name="value_slider">
          <property name="focusPolicy">
           <enum>Qt::FocusPolicy::ClickFocus</enum>
          </property>
@@ -89,49 +89,49 @@
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="page_2_settings">
-      <layout class="QVBoxLayout" name="verticalLayout_2">
+     <widget class="QWidget" name="settings_page">
+      <layout class="QVBoxLayout" name="vertical_layout_2">
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_5">
+        <layout class="QHBoxLayout" name="horizontal_layout_5">
          <item>
-          <layout class="QHBoxLayout" name="horizontalLayout_2">
+          <layout class="QHBoxLayout" name="horizontal_layout_2">
            <item>
-            <widget class="QLabel" name="label_min">
+            <widget class="QLabel" name="minimum_label">
              <property name="text">
               <string>Min:</string>
              </property>
             </widget>
            </item>
            <item>
-            <widget class="QLineEdit" name="edit_min"/>
+            <widget class="QLineEdit" name="minimum_edit"/>
            </item>
           </layout>
          </item>
          <item>
-          <layout class="QHBoxLayout" name="horizontalLayout_3">
+          <layout class="QHBoxLayout" name="horizontal_layout_3">
            <item>
-            <widget class="QLabel" name="label_max">
+            <widget class="QLabel" name="maximum_label">
              <property name="text">
               <string>Max:</string>
              </property>
             </widget>
            </item>
            <item>
-            <widget class="QLineEdit" name="edit_max"/>
+            <widget class="QLineEdit" name="maximum_edit"/>
            </item>
           </layout>
          </item>
          <item>
-          <layout class="QHBoxLayout" name="horizontalLayout_4">
+          <layout class="QHBoxLayout" name="horizontal_layout_4">
            <item>
-            <widget class="QLabel" name="label_step">
+            <widget class="QLabel" name="step_label">
              <property name="text">
               <string>Step:</string>
              </property>
             </widget>
            </item>
            <item>
-            <widget class="QLineEdit" name="edit_step"/>
+            <widget class="QLineEdit" name="step_edit"/>
            </item>
           </layout>
          </item>

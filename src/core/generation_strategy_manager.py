@@ -1,6 +1,6 @@
 """Generation contracts. Results use a samples-by-features point array."""
 import logging
-from src.util.app_logging import log_buffer  # Install before registration.
+from src.core.app_logging import log_buffer  # Install before registration.
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass, field

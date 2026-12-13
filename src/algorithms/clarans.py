@@ -12,7 +12,7 @@ CLARANS (Clustering Large Applications based on RANdomized Search) —
 import numpy as np
 from pyclustering.cluster.clarans import clarans
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.algorithms._labels import clusters_to_labels
 
 

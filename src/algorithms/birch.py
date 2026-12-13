@@ -4,7 +4,7 @@ from inspect import signature
 from sklearn.cluster import Birch
 from pyclustering.cluster.birch import birch
 from pyclustering.container.cftree import measurement_type
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
+from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.algorithms._labels import clusters_to_labels
 
 

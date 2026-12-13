@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
  <class>ConfigCard</class>
- <widget class="QFrame" name="ConfigCard">
+ <widget class="QFrame" name="config_card">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -22,7 +22,7 @@
   <property name="frameShape">
    <enum>QFrame::Shape::StyledPanel</enum>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,0,1,0,0">
+  <layout class="QVBoxLayout" name="vertical_layout_2" stretch="0,0,0,1,0,0">
    <property name="leftMargin">
     <number>9</number>
    </property>
@@ -38,7 +38,7 @@
    <item>
     <layout class="QHBoxLayout" name="layout_name" stretch="1,0">
      <item>
-      <widget class="ElidedLabel" name="label_config_name">
+      <widget class="ElidedLabel" name="config_name_label">
        <property name="font">
         <font>
          <pointsize>12</pointsize>
@@ -54,7 +54,7 @@
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="button_disable">
+      <widget class="QPushButton" name="enabled_button">
        <property name="sizePolicy">
         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
          <horstretch>0</horstretch>
@@ -75,7 +75,7 @@
     </layout>
    </item>
    <item>
-    <widget class="ElidedLabel" name="label_strategy_name">
+    <widget class="ElidedLabel" name="strategy_name_label">
      <property name="sizePolicy">
       <sizepolicy hsizetype="Ignored" vsizetype="Preferred">
        <horstretch>0</horstretch>
@@ -100,7 +100,7 @@
     </widget>
    </item>
    <item>
-    <spacer name="verticalSpacer">
+    <spacer name="vertical_spacer">
      <property name="orientation">
       <enum>Qt::Orientation::Vertical</enum>
      </property>
@@ -116,28 +116,28 @@
     </spacer>
    </item>
    <item>
-    <layout class="QVBoxLayout" name="layout_parameters"/>
+    <layout class="QVBoxLayout" name="parameters_layout"/>
    </item>
    <item>
-    <widget class="SquareGraphicsView" name="graphics_picture" native="true"/>
+    <widget class="SquareGraphicsView" name="preview_widget" native="true"/>
    </item>
    <item>
     <layout class="QHBoxLayout" name="layout_merge">
-     <item><widget class="QPushButton" name="button_merge"><property name="text"><string>Merge</string></property></widget></item>
-     <item><widget class="QPushButton" name="button_split"><property name="text"><string>Split</string></property></widget></item>
+     <item><widget class="QPushButton" name="merge_button"><property name="text"><string>Merge</string></property></widget></item>
+     <item><widget class="QPushButton" name="split_button"><property name="text"><string>Split</string></property></widget></item>
     </layout>
    </item>
    <item>
     <layout class="QHBoxLayout" name="layout_buttons">
      <item>
-      <widget class="QPushButton" name="button_edit">
+      <widget class="QPushButton" name="edit_button">
        <property name="text">
         <string>Edit</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="button_delete">
+      <widget class="QPushButton" name="delete_button">
        <property name="text">
         <string>Delete</string>
        </property>
@@ -157,7 +157,7 @@
   <customwidget>
    <class>ElidedLabel</class>
    <extends>QLabel</extends>
-   <header>src.widgets.elided_lable.elided_lable</header>
+   <header>src.widgets.elided_label.elided_label</header>
   </customwidget>
  </customwidgets>
  <resources/>
