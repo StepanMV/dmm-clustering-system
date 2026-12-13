@@ -12,8 +12,7 @@ CLARANS (Clustering Large Applications based on RANdomized Search) —
 import numpy as np
 from pyclustering.cluster.clarans import clarans
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.algorithms._labels import clusters_to_labels
 
 
@@ -33,8 +32,23 @@ class ClaransStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='CLARANS', text_description='K-Medoids with randomized search (pyclustering)',
-        features=strategy_features('clarans'),
+        name='CLARANS', text_description='Кластеризация k-медоидами со случайным поиском соседних решений из pyclustering.',
+        features=AlgorithmStrategyFeatures(
+            category='Partitioning',
+            publication_year=2002,
+            large_dataset=True,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=True,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='Middle',
+            parameters=2,
+            time_complexity='O(n² k)',
+            time_complexity_class='High',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

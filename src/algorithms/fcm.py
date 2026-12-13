@@ -28,8 +28,7 @@ from pyclustering.cluster.fcm import fcm
 from sklearn.cluster import kmeans_plusplus
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
 )
@@ -52,7 +51,22 @@ class PyclusteringFcmStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='FCM (PyClustering)', text_description='Расширенный Fuzzy C-Means: выбор начальных центров и нормализация',
-        features=strategy_features('fcm_pyc'),
+        features=AlgorithmStrategyFeatures(
+            category='Model',
+            publication_year=1984,
+            large_dataset=False,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=False,
+            sequence_independent=False,
+            scalability='Middle',
+            parameters=1,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def _cluster(self, data, params):

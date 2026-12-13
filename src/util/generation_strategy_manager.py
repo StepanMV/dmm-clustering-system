@@ -1,4 +1,6 @@
 """Generation contracts. Results use a samples-by-features point array."""
+import logging
+from src.util.app_logging import log_buffer  # Install before registration.
 from abc import ABC, abstractmethod
 from copy import deepcopy
 from dataclasses import dataclass, field
@@ -70,6 +72,7 @@ class GenerationStrategiesManager:
             if id in cls._strategies:
                 raise ValueError(f"Generation strategy '{id}' already registered")
             cls._strategies[id] = strategy_class
+            logging.getLogger('clustsystem.registry').info('Registered generator: %s', id)
             return strategy_class
         return decorator
 
@@ -123,10 +126,13 @@ def generate_merged_dataset(parameters, *, sample_limit=None):
             local = np.zeros(len(result.points), dtype=int)
             count = 1
         else:
-            _, local = np.unique(result.labels, return_inverse=True)
-            count = int(local.max()) + 1 if local.size else 0
+            local = np.full(len(result.labels), -1, dtype=int)
+            unique = np.unique(result.labels[result.labels != -1])
+            for index, label in enumerate(unique):
+                local[result.labels == label] = index
+            count = len(unique)
         points.append(result.points)
-        labels.append(local + next_label)
+        labels.append(np.where(local == -1, -1, local + next_label))
         for index, guide in enumerate(result.guides):
             guides.append(guide)
             guide_labels.append(next_label + min(index, max(count - 1, 0)))

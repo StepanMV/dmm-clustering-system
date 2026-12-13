@@ -3,6 +3,7 @@
 Optional implementations whose top-level dependency is missing are recorded in
 ``unavailable``. Errors inside an installed dependency or in our code propagate.
 """
+import logging
 from importlib import import_module
 
 from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
@@ -28,5 +29,7 @@ for _module, _dependency in _OPTIONAL.items():
         if _error.name != _dependency:
             raise
         unavailable[_module] = _dependency
+        logging.getLogger('clustsystem.registry').warning(
+            'Algorithm %s unavailable: missing dependency %s', _module, _dependency)
 
 __all__ = ['AlgorithmStrategiesManager', 'unavailable']

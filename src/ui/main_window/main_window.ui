@@ -248,9 +248,15 @@
        </layout>
       </widget>
       <widget class="QWidget" name="tab_5_logs">
-       <attribute name="title">
-        <string>Logs</string>
-       </attribute>
+       <attribute name="title"><string>Logs</string></attribute>
+       <layout class="QVBoxLayout" name="logsLayout">
+        <item><widget class="QPlainTextEdit" name="logConsole">
+         <property name="readOnly"><bool>true</bool></property>
+         <property name="placeholderText"><string>Application logs appear here.</string></property>
+         <property name="maximumBlockCount"><number>2000</number></property>
+        </widget></item>
+        <item><widget class="QPushButton" name="clearLogsButton"><property name="text"><string>Clear logs</string></property></widget></item>
+       </layout>
       </widget>
      </widget>
     </item>

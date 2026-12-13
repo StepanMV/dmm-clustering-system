@@ -25,7 +25,7 @@ class GenerationStrategyTests(unittest.TestCase):
 
     def test_dna_labels_and_guides(self):
         config = Manager.create_config('make_dna')
-        config.parameters.update(n_samples=4, center_low=0, center_high=0, noise=0)
+        config.parameters.update(n_samples=4, center_low=0, center_high=0, std=0, noise=0)
         result = Manager.create('make_dna').generate(config.parameters)
         np.testing.assert_array_equal(result.labels, [0, 0, 0, 0, 1, 1, 1, 1])
         np.testing.assert_array_equal(result.points[:4], result.guides[0])
@@ -105,3 +105,52 @@ class GeometryRegressionTests(unittest.TestCase):
             np.testing.assert_array_equal(shuffled, again)
             np.testing.assert_array_equal(shuffled_labels, again_labels)
             self.assertEqual(sorted(shuffled_labels), sorted(labels.tolist()))
+
+
+class NoiseMigrationTests(unittest.TestCase):
+    def test_background_noise_is_seeded_and_labeled(self):
+        for name in ('make_blobs', 'make_moons', 'make_circles', 'make_spheres', 'make_dna'):
+            with self.subTest(name=name):
+                config = Manager.create_config(name).parameters
+                config.update(n_samples=20, noise=.1)
+                first = Manager.create(name).generate(config)
+                second = Manager.create(name).generate(config)
+                np.testing.assert_array_equal(first.points, second.points)
+                self.assertEqual(np.count_nonzero(first.labels == -1), round((40 if name == 'make_dna' else 20) * .1))
+                self.assertEqual(len(first.points), len(first.labels))
+
+    def test_distribution_background_noise_is_seeded_and_unlabeled(self):
+        for name in ('normal', 'exponential', 'binomial'):
+            with self.subTest(name=name):
+                config = Manager.create_config(name).parameters
+                config.update(n_samples=20, noise=.1)
+                first = Manager.create(name).generate(config)
+                second = Manager.create(name).generate(config)
+                np.testing.assert_array_equal(first.points, second.points)
+                self.assertEqual(len(first.points), 22)
+                self.assertIsNone(first.labels)
+
+    def test_merged_dataset_preserves_noise_labels(self):
+        from src.util.generation_strategy_manager import generate_merged_dataset
+        members = []
+        for name in ('make_moons', 'make_circles'):
+            config = Manager.create_config(name).parameters
+            config.update(n_samples=20, noise=.1)
+            members.append({'definition_id': name, 'parameters': config})
+        result = generate_merged_dataset({'members': members})
+        self.assertEqual(np.count_nonzero(result.labels == -1), 4)
+        self.assertEqual(set(result.labels), {-1, 0, 1, 2, 3})
+
+    def test_legacy_noise_migrates_in_merged_members(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from src.util.config_manager import ConfigManager
+        member = {'definition_id': 'make_moons', 'parameters': {'noise': .08}}
+        record = {'id': 'a', 'kind': 'dataset', 'definition_id': '__merged_dataset__',
+                  'name': 'old', 'parameters': {'members': [member]}, 'enabled': True}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'old.json'
+            path.write_text(json.dumps({'version': 2, 'configs': [record]}), encoding='utf8')
+            params = ConfigManager.load(path).get('a').parameters['members'][0]['parameters']
+            self.assertEqual(params, {'std': .08, 'noise': 0.0})

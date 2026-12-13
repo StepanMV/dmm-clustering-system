@@ -4,8 +4,7 @@ from inspect import signature
 from sklearn.cluster import Birch
 from pyclustering.cluster.birch import birch
 from pyclustering.container.cftree import measurement_type
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.algorithms._labels import clusters_to_labels
 
 
@@ -23,8 +22,23 @@ class SklearnBirchStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='BIRCH (SKLearn)', text_description='',
-        features=strategy_features('birch_sk'),
+        name='BIRCH (SKLearn)', text_description='Иерархическая кластеризация с компактными признаками кластеров и инкрементальным построением дерева.',
+        features=AlgorithmStrategyFeatures(
+            category='Hierarchical',
+            publication_year=1996,
+            large_dataset=True,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=True,
+            arbitrary_shape=False,
+            sequence_independent=True,
+            scalability='High',
+            parameters=2,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:
@@ -76,8 +90,23 @@ class PyclusteringBirchStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='BIRCH (PyClustering)', text_description='',
-        features=strategy_features('birch_pyc'),
+        name='BIRCH (PyClustering)', text_description='Иерархическая кластеризация BIRCH с построением дерева компактных признаков.',
+        features=AlgorithmStrategyFeatures(
+            category='Hierarchical',
+            publication_year=1996,
+            large_dataset=True,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=True,
+            arbitrary_shape=False,
+            sequence_independent=True,
+            scalability='High',
+            parameters=2,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

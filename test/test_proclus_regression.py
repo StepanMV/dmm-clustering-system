@@ -16,8 +16,8 @@ from sklearn.metrics import adjusted_rand_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from util.algorithm_strategy_manager import Context, AlgorithmStrategiesManager  # noqa: E402
-from src.algorithms.proclus import PROCLUS, ConcreteStrategyPROCLUS  # noqa: E402
+from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager  # noqa: E402
+from src.algorithms.proclus import PROCLUS  # noqa: E402
 
 
 def projected_data(n=3000, d=20, k=5, l=5, seed=0, noise=0.05):
@@ -36,7 +36,7 @@ def projected_data(n=3000, d=20, k=5, l=5, seed=0, noise=0.05):
 
 
 def configuration(**values):
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("proclus")
+    config = AlgorithmStrategiesManager.create_config("proclus").parameters
     for key, value in values.items():
         config[key] = value
     return config
@@ -164,7 +164,7 @@ class ResultTests(unittest.TestCase):
 
 class StrategyTests(unittest.TestCase):
     def test_registered_with_defaults(self):
-        self.assertIn("proclus", AlgorithmStrategiesManager.strategies())
+        self.assertIn("proclus", AlgorithmStrategiesManager.available())
         config = configuration()
         self.assertEqual(config["n_clusters"], 3)
         self.assertEqual(config["avg_dimensions"], 2)
@@ -172,8 +172,8 @@ class StrategyTests(unittest.TestCase):
     def test_context_matches_direct_call(self):
         X, y, _ = projected_data(n=800, d=10, k=3, l=3)
         config = configuration(avg_dimensions=3)
-        direct = ConcreteStrategyPROCLUS().clustering_points(X, config)
-        via_context = Context(ConcreteStrategyPROCLUS()).do_some_clustering_points(X.T.tolist(), config)
+        direct = AlgorithmStrategiesManager.create("proclus").cluster_points(X, config)
+        via_context = AlgorithmStrategiesManager.create("proclus").cluster_points(X, config)
         np.testing.assert_array_equal(direct, via_context)
         self.assertGreater(adjusted_rand_score(y[y >= 0], direct[y >= 0]), 0.95)
 
@@ -181,7 +181,7 @@ class StrategyTests(unittest.TestCase):
         rng = np.random.default_rng(6)
         pixels = np.vstack([rng.normal(40, 4, (400, 3)), rng.normal(200, 4, (400, 3)),
                             rng.normal([200, 40, 120], 4, (400, 3))]).clip(0, 255)
-        labels = ConcreteStrategyPROCLUS().clustering_image(pixels, configuration(detect_outliers=False))
+        labels = AlgorithmStrategiesManager.create("proclus").cluster_image(pixels, configuration(detect_outliers=False))
         self.assertEqual(adjusted_rand_score(np.repeat([0, 1, 2], 400), labels), 1.0)
 
 

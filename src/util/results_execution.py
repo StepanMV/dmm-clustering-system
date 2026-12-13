@@ -3,6 +3,7 @@ from __future__ import annotations
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from copy import deepcopy
 from dataclasses import dataclass
+import logging
 import multiprocessing as mp
 import os
 from queue import Empty
@@ -299,6 +300,7 @@ class ResultsWorker(QThread):
             for config in self._datasets:
                 if self.isInterruptionRequested():
                     break
+                logging.getLogger('clustsystem.run').info('Preparing dataset: %s', _get(config, 'name'))
                 materialized, error, was_cancelled = materialize_dataset_cancellable(
                     config, self.isInterruptionRequested)
                 if was_cancelled or self.isInterruptionRequested():
@@ -319,6 +321,7 @@ class ResultsWorker(QThread):
                 completed += 1
                 self.progressChanged.emit(completed, total)
         except Exception as error:
+            logging.getLogger('clustsystem.run').exception('Unexpected clustering run error')
             # Unexpected setup failures still produce one visible outcome per pair.
             for config in self._datasets:
                 for algorithm in self._algorithms:

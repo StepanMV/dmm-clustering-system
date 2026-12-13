@@ -9,8 +9,8 @@ from src.util.generation_strategy_manager import (GenerationResult, GenerationSt
 
 
 def _transforms():
-    return {f'{kind}_{axis}': Param(f'{kind.title()} {axis.upper()}', float, default,
-                                    min=-10.0, max=10.0, step=.01)
+    return {f'{kind}_{axis}': Param(f'{"Масштаб" if kind == "scale" else "Смещение"} {axis.upper()}', float, default,
+                                    description=f'Преобразование координаты {axis.upper()}.', min=-10.0, max=10.0, step=.01)
             for axis in 'xyz' for kind, default in (('scale', 1.0), ('offset', 0.0))}
 
 
@@ -33,81 +33,110 @@ def _apply(result, transforms):
 
 
 def _common():
-    return {'n_samples': Param('Samples', int, 100, min=2),
-            'shuffle': Param('Shuffle', bool, True), 'noise': Param('Noise', float, 0.0, min=0),
-            'random_state': Param('Random seed', int, 0, min=0)}
+    return {'n_samples': Param('Количество точек', int, 100, 'Количество создаваемых точек.', min=2, max=2000),
+            'shuffle': Param('Перемешать', bool, True, 'Перемешивать порядок точек.'),
+            'std': Param('Стандартное отклонение', float, 0.0, 'Отклонение гауссовского разброса.', min=0),
+            'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+            'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0)}
+
+
+def _background(result, fraction, seed):
+    if not 0 <= fraction <= .1:
+        raise ValueError('Noise fraction must be between 0 and 0.1')
+    count = round(len(result.points) * fraction)
+    if not count:
+        return result
+    rng = np.random.default_rng(seed)
+    low, high = result.points.min(axis=0), result.points.max(axis=0)
+    points = np.concatenate((result.points, rng.uniform(low, high, (count, result.points.shape[1]))))
+    labels = None if result.labels is None else np.concatenate((result.labels, np.full(count, -1)))
+    return GenerationResult(points, labels, result.guides)
+
+
+def _noise_args(args, *, gaussian=False):
+    fraction = args.pop('noise', 0.0)
+    if gaussian:
+        args['noise'] = args.pop('std', 0.0)
+    return fraction
 
 
 @GenerationStrategiesManager.register('make_blobs')
 class BlobsGenerationStrategy(GenerationStrategy):
-    description = GenerationStrategyDescription('Blobs', 'Gaussian clusters in configurable dimensions.')
-    params = {'n_samples': Param('Samples', int, 100, min=1),
-              'n_features': Param('Dimensions', int, 2, min=1),
-              'centers': Param('Centers', int, 3, min=1),
-              'cluster_std': Param('Cluster standard deviation', float, 1.0, min=0),
-              'shuffle': Param('Shuffle', bool, True),
-              'random_state': Param('Random seed', int, 0, min=0), **_transforms()}
+    description = GenerationStrategyDescription('Blobs', 'Гауссовские кластеры в пространстве заданной размерности.')
+    params = {'n_samples': Param('Количество точек', int, 100, 'Количество создаваемых точек.', min=1, max=2000),
+              'n_features': Param('Размерность', int, 2, 'Количество признаков точки.', min=1),
+              'centers': Param('Центры', int, 3, 'Количество центров кластеров.', min=1),
+              'cluster_std': Param('Стандартное отклонение', float, 1.0, 'Разброс точек вокруг центров.', min=0),
+              'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+              'shuffle': Param('Перемешать', bool, True, 'Перемешивать порядок точек.'),
+              'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0), **_transforms()}
 
     def generate(self, config):
         args, transforms = _split(config)
-        return _apply(GenerationResult(*make_blobs(**args)), transforms)
+        fraction = _noise_args(args)
+        return _background(_apply(GenerationResult(*make_blobs(**args)), transforms), fraction, args.get('random_state'))
 
 
 @GenerationStrategiesManager.register('make_circles')
 class CirclesGenerationStrategy(GenerationStrategy):
-    description = GenerationStrategyDescription('Circles', 'Two concentric circles.', 2)
-    params = {**_common(), 'factor': Param('Inner circle scale', float, 0.8, min=0, max=0.999999), **_transforms()}
+    description = GenerationStrategyDescription('Circles', 'Две концентрические окружности.', 2)
+    params = {**_common(), 'factor': Param('Размер внутренней окружности', float, 0.8, 'Отношение радиусов окружностей.', min=0, max=0.999999), **_transforms()}
 
     def generate(self, config):
         args, transforms = _split(config)
-        return _apply(GenerationResult(*make_circles(**args)), transforms)
+        fraction = _noise_args(args, gaussian=True)
+        return _background(_apply(GenerationResult(*make_circles(**args)), transforms), fraction, args.get('random_state'))
 
 
 @GenerationStrategiesManager.register('make_moons')
 class MoonsGenerationStrategy(GenerationStrategy):
-    description = GenerationStrategyDescription('Moons', 'Two interleaving half circles.', 2)
+    description = GenerationStrategyDescription('Moons', 'Две переплетённые полуокружности.', 2)
     params = {**_common(), **_transforms()}
 
     def generate(self, config):
         args, transforms = _split(config)
-        return _apply(GenerationResult(*make_moons(**args)), transforms)
+        fraction = _noise_args(args, gaussian=True)
+        return _background(_apply(GenerationResult(*make_moons(**args)), transforms), fraction, args.get('random_state'))
 
 
 @GenerationStrategiesManager.register('make_dna')
 class DnaGenerationStrategy(GenerationStrategy):
-    description = GenerationStrategyDescription('DNA', 'Two noisy three-dimensional helices.', 3)
-    params = {'n_samples': Param('Samples per strand', int, 300, min=1),
-              'width': Param('Width', float, 0.5, min=0),
-              'noise': Param('Noise standard deviation', float, 0.05, min=0),
-              'random_state': Param('Random seed', int, 0, min=0),
-              'min_u': Param('Start angle', float, 0.0), 'max_u': Param('End angle', float, 3 * pi), **_transforms()}
+    description = GenerationStrategyDescription('DNA', 'Две трёхмерные спирали с разбросом точек.', 3)
+    params = {'n_samples': Param('Точек на спираль', int, 300, 'Количество точек на каждой спирали.', min=1, max=2000),
+              'width': Param('Ширина', float, 0.5, 'Радиус спирали.', min=0),
+              'std': Param('Стандартное отклонение', float, 0.05, 'Отклонение гауссовского разброса.', min=0),
+              'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+              'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0),
+              'min_u': Param('Начальный угол', float, 0.0, 'Начальный угол спирали в радианах.'), 'max_u': Param('Конечный угол', float, 3 * pi, 'Конечный угол спирали в радианах.'), **_transforms()}
 
     def generate(self, config):
         args, transforms = _split(config)
         low, high = args.pop('center_low', 0.0), args.pop('center_high', 0.0)
         if low > high:
             raise ValueError('Minimum offset must not exceed maximum offset')
-        args.setdefault('noise', 0.0)
+        fraction = _noise_args(args, gaussian=True)
         data, labels = make_dna(center_box=(low, high), **args)
-        return _apply(GenerationResult(np.asarray(data[0]).T, np.concatenate(labels),
-                                      tuple(np.asarray(g).T for g in data[1:])), transforms)
+        return _background(_apply(GenerationResult(np.asarray(data[0]).T, np.concatenate(labels),
+                                      tuple(np.asarray(g).T for g in data[1:])), transforms), fraction, args.get('random_state'))
 
 
 @GenerationStrategiesManager.register('make_spheres')
 class SpheresGenerationStrategy(GenerationStrategy):
-    description = GenerationStrategyDescription('Spheres', 'Two concentric spheres.', 3)
-    params = {**_common(), 'factor': Param('Inner sphere scale', float, 0.5, min=0, max=0.999999), **_transforms()}
+    description = GenerationStrategyDescription('Spheres', 'Две концентрические сферические поверхности.', 3)
+    params = {**_common(), 'factor': Param('Размер внутренней сферы', float, 0.5, 'Отношение радиусов сфер.', min=0, max=0.999999), **_transforms()}
 
     def generate(self, config):
         args, transforms = _split(config)
+        fraction = _noise_args(args, gaussian=True)
         data, labels = make_spheres(**args)
-        return _apply(GenerationResult(np.asarray(data).T, labels), transforms)
+        return _background(_apply(GenerationResult(np.asarray(data).T, labels), transforms), fraction, args.get('random_state'))
 
 
 def _distribution_params():
-    return {'n_samples': Param('Samples', int, 100, min=1),
-            'n_features': Param('Dimensions', int, 2, min=1),
-            'random_state': Param('Random seed', int, 0, min=0)}
+    return {'n_samples': Param('Количество точек', int, 100, 'Количество создаваемых точек.', min=1, max=2000),
+            'n_features': Param('Размерность', int, 2, 'Количество признаков точки.', min=1),
+            'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+            'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0)}
 
 
 class _Distribution(GenerationStrategy):
@@ -115,30 +144,31 @@ class _Distribution(GenerationStrategy):
         args, transforms = _split(config)
         n_samples, n_features = args.pop('n_samples'), args.pop('n_features')
         seed = args.pop('random_state')
+        fraction = _noise_args(args)
         if not isinstance(n_samples, int) or not isinstance(n_features, int) or n_samples < 1 or n_features < 1:
             raise ValueError('Samples and dimensions must be positive integers')
         points = getattr(np.random.default_rng(seed), self.method)(size=(n_samples, n_features), **args)
-        return _apply(GenerationResult(points), transforms)
+        return _background(_apply(GenerationResult(points), transforms), fraction, seed)
 
 
 @GenerationStrategiesManager.register('normal')
 class NormalGenerationStrategy(_Distribution):
-    description = GenerationStrategyDescription('Normal', 'N-dimensional normal distribution.')
+    description = GenerationStrategyDescription('Normal', 'Нормальное распределение в пространстве заданной размерности.')
     method = 'normal'
-    params = {**_distribution_params(), 'loc': Param('Mean', float, 0.0, min=-100),
-              'scale': Param('Standard deviation', float, 1.0, min=0), **_transforms()}
+    params = {**_distribution_params(), 'loc': Param('Среднее', float, 0.0, 'Среднее значение распределения.', min=-100),
+              'scale': Param('Стандартное отклонение', float, 1.0, 'Стандартное отклонение распределения.', min=0), **_transforms()}
 
 
 @GenerationStrategiesManager.register('exponential')
 class ExponentialGenerationStrategy(_Distribution):
-    description = GenerationStrategyDescription('Exponential', 'N-dimensional exponential distribution.')
+    description = GenerationStrategyDescription('Exponential', 'Экспоненциальное распределение в пространстве заданной размерности.')
     method = 'exponential'
-    params = {**_distribution_params(), 'scale': Param('Distribution scale', float, 1.0, min=0), **_transforms()}
+    params = {**_distribution_params(), 'scale': Param('Масштаб', float, 1.0, 'Масштаб распределения.', min=0), **_transforms()}
 
 
 @GenerationStrategiesManager.register('binomial')
 class BinomialGenerationStrategy(_Distribution):
-    description = GenerationStrategyDescription('Binomial', 'N-dimensional binomial distribution.')
+    description = GenerationStrategyDescription('Binomial', 'Биномиальное распределение в пространстве заданной размерности.')
     method = 'binomial'
-    params = {**_distribution_params(), 'n': Param('Trials', int, 10, min=0),
-              'p': Param('Probability', float, 0.5, min=0, max=1), **_transforms()}
+    params = {**_distribution_params(), 'n': Param('Испытания', int, 10, 'Количество независимых испытаний.', min=0),
+              'p': Param('Вероятность', float, 0.5, 'Вероятность успеха испытания.', min=0, max=1), **_transforms()}

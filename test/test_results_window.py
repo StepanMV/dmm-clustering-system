@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 from PySide6.QtCore import QObject, Signal
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox, QPushButton
 from src.ui.main_window.main_window import MainWindow
 from src.util.config_manager import ConfigManager
 from src.util.algorithm_strategy_manager import AlgorithmStrategiesManager
@@ -61,6 +61,38 @@ class ResultsWindowTests(unittest.TestCase):
         self.window.close()
         self.app.processEvents()
         self.temp.cleanup()
+
+    def test_log_console_and_progress_bar(self):
+        import logging
+        self.assertIn('Registered algorithm:', self.window.log_console.toPlainText())
+        logging.getLogger('clustsystem.test').warning('console test event')
+        self.app.processEvents()
+        self.assertIn('console test event', self.window.log_console.toPlainText())
+        self.assertEqual(self.window.progress_bar.minimumWidth(), 160)
+        self.assertEqual(self.window.progress_bar.maximumWidth(), 160)
+        self.window.findChild(QPushButton, 'clearLogsButton').click()
+        self.assertEqual(self.window.log_console.toPlainText(), '')
+
+    def test_background_thread_log_reaches_console(self):
+        import logging
+        import threading
+        thread = threading.Thread(target=lambda: logging.getLogger('clustsystem.test').info('background event'))
+        thread.start()
+        thread.join()
+        self.app.processEvents()
+        self.assertIn('background event', self.window.log_console.toPlainText())
+
+    @patch('src.ui.main_window.main_window.ResultsWorker', FakeWorker)
+    def test_run_results_and_errors_are_logged(self):
+        from types import SimpleNamespace
+        self.window.run_results()
+        self.window._results_worker.resultReady.emit(SimpleNamespace(
+            dataset_name='Broken dataset', algorithm_name='Algorithm', error='MemoryError',
+            dataset_id='d', algorithm_id='a', points=None, labels=None, accuracy=None, image_shape=None))
+        self.app.processEvents()
+        text = self.window.log_console.toPlainText()
+        self.assertIn('Starting clustering', text)
+        self.assertIn('Clustering failed for Broken dataset / Algorithm: MemoryError', text)
 
     @patch('src.ui.main_window.main_window.ResultsWorker', FakeWorker)
     def test_run_progress_busy_and_close(self):

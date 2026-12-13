@@ -30,8 +30,7 @@ from pyclustering.utils.metric import distance_metric, type_metric
 from sklearn.cluster import kmeans_plusplus
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 _METRICS = {
@@ -233,7 +232,22 @@ class KMediansStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='K-Medians (PyClustering)', text_description='Кластеризация K-Medians из pyclustering',
-        features=strategy_features('kmedians_pyc'),
+        features=AlgorithmStrategyFeatures(
+            category='Partitioning',
+            publication_year=None,
+            large_dataset=None,
+            high_dimensional=None,
+            stream_data=False,
+            spatial_data=None,
+            handling_noise=None,
+            arbitrary_shape=None,
+            sequence_independent=None,
+            scalability=None,
+            parameters=None,
+            time_complexity=None,
+            time_complexity_class=None,
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

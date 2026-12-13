@@ -24,8 +24,7 @@ import sklearn.cluster
 from sklearn.preprocessing import StandardScaler
 from sklearn.neighbors import KNeighborsClassifier
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 class DenStreamClustering:
@@ -131,8 +130,23 @@ class DenStreamStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='DENSTREAM', text_description='Density-Based Clustering over an Evolving Data Stream with Noise (pyDenStream)',
-        features=strategy_features('denstream'),
+        name='DENSTREAM', text_description='Потоковая плотностная кластеризация с микрокластерами и обработкой шума.',
+        features=AlgorithmStrategyFeatures(
+            category='Density',
+            publication_year=2006,
+            large_dataset=True,
+            high_dimensional=False,
+            stream_data=True,
+            spatial_data=True,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=False,
+            scalability='High',
+            parameters=4,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
         
 

@@ -9,8 +9,7 @@ import numpy as np
 from typing import Dict, List, Tuple, Optional
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 class HPStreamClustering:
@@ -200,7 +199,22 @@ class HpStreamStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='HPStream Projected Clustering', text_description='Проекционная кластеризация потоковых данных высоких размерностей',
-        features=strategy_features('hpstream'),
+        features=AlgorithmStrategyFeatures(
+            category='Partitioning',
+            publication_year=2004,
+            large_dataset=True,
+            high_dimensional=True,
+            stream_data=True,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=False,
+            sequence_independent=False,
+            scalability='High',
+            parameters=0,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

@@ -2,8 +2,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.cluster import SpectralClustering
 from sklearn.preprocessing import StandardScaler
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 
 
 @AlgorithmStrategiesManager.register('spectral_clustering_sk')
@@ -19,8 +18,23 @@ class SklearnSpectralClusteringStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='Spectral Clustering (SKLearn)', text_description='',
-        features=strategy_features('spectral_clustering_sk'),
+        name='Spectral Clustering (SKLearn)', text_description='Спектральная кластеризация по собственным векторам матрицы сходства.',
+        features=AlgorithmStrategyFeatures(
+            category='Hierarchical',
+            publication_year=2002,
+            large_dataset=False,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=False,
+            arbitrary_shape=False,
+            sequence_independent=True,
+            scalability='Low',
+            parameters=1,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

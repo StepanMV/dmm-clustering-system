@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from pyclustering.cluster.bang import bang
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.algorithms._labels import clusters_to_labels
 
 
@@ -13,8 +12,23 @@ class BangStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='BANG', text_description='',
-        features=strategy_features('bang'),
+        name='BANG', text_description='Иерархический сеточный алгоритм, рекурсивно разбивающий пространство на плотные области.',
+        features=AlgorithmStrategyFeatures(
+            category='Grid',
+            publication_year=1997,
+            large_dataset=True,
+            high_dimensional=True,
+            stream_data=False,
+            spatial_data=True,
+            handling_noise=True,
+            arbitrary_shape=False,
+            sequence_independent=True,
+            scalability='Low',
+            parameters=2,
+            time_complexity='O(n)',
+            time_complexity_class='Low',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

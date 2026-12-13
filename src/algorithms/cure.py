@@ -1,8 +1,7 @@
 from __future__ import annotations
 import numpy as np
 from pyclustering.cluster.cure import cure
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.algorithms._labels import clusters_to_labels
 
 
@@ -20,8 +19,23 @@ class CureStrategy(AlgorithmStrategy):
     }
 
     description = AlgorithmStrategyDescription(
-        name='CURE', text_description='',
-        features=strategy_features('cure'),
+        name='CURE', text_description='Иерархическая кластеризация с репрезентативными точками и уменьшением влияния выбросов.',
+        features=AlgorithmStrategyFeatures(
+            category='Hierarchical',
+            publication_year=1998,
+            large_dataset=True,
+            high_dimensional=True,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='High',
+            parameters=2,
+            time_complexity='O(n² log n)',
+            time_complexity_class='High',
+            data_type='Numerical',
+        ),
     )
 
     def cluster_image(self, pixels: np.ndarray, params: dict) -> np.ndarray:

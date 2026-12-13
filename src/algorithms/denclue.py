@@ -28,8 +28,7 @@ from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
 from sklearn.preprocessing import StandardScaler
 
-from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager
-from src.algorithms._features import strategy_features
+from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
 from src.util.feature_validation import (
     prepare_features, positive_integer, positive_real,
 )
@@ -218,7 +217,22 @@ class DenclueStrategy(AlgorithmStrategy):
 
     description = AlgorithmStrategyDescription(
         name='DENCLUE', text_description='Гауссовская плотность, аттракторы и выделение шума',
-        features=strategy_features('denclue'),
+        features=AlgorithmStrategyFeatures(
+            category='Density',
+            publication_year=1998,
+            large_dataset=True,
+            high_dimensional=True,
+            stream_data=False,
+            spatial_data=True,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=False,
+            scalability='Middle',
+            parameters=1,
+            time_complexity='O(n²)',
+            time_complexity_class='High',
+            data_type='Numerical',
+        ),
     )
 
     def _cluster(self, data, params):

@@ -528,6 +528,26 @@ class ConcreteStrategyPreDeCon(Strategy):
             True
         )
 
+    description = AlgorithmStrategyDescription(
+        name='PreDeCon', text_description='Плотностная кластеризация в локальных предпочтительных подпространствах.',
+        features=AlgorithmStrategyFeatures(
+            category='Density',
+            publication_year=2004,
+            large_dataset=True,
+            high_dimensional=False,
+            stream_data=False,
+            spatial_data=False,
+            handling_noise=True,
+            arbitrary_shape=True,
+            sequence_independent=True,
+            scalability='Low',
+            parameters=4,
+            time_complexity='O(d n²)',
+            time_complexity_class='High',
+            data_type='Numerical',
+        ),
+    )
+        
     @staticmethod
     def _make_model(params: dict) -> PreDeConClustering:
         """
