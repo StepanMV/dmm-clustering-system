@@ -66,9 +66,6 @@ class AlgorithmController(QObject):
         if self.window._results_worker is not None:
             return
         original = self.manager.get(config_id)
-        if QMessageBox.question(self.window, 'Delete configuration',
-                                f'Delete {original.name}?') != QMessageBox.StandardButton.Yes:
-            return
         self.manager.remove(config_id)
         try:
             self.manager.save(self.config_path)
