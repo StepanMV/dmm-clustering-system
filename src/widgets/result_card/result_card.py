@@ -29,16 +29,33 @@ class ResultCard(QFrame):
     def _value(record, name, default=None):
         return getattr(record, name, default)
 
+    @staticmethod
+    def _formatted_value(value, *, decimals=4, suffix=''):
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            return 'N/A'
+        return f'{value:.{decimals}f}{suffix}' if np.isfinite(value) else 'N/A'
+
     def _populate_text(self):
         dataset = self._value(self.record, 'dataset_name') or self._value(self.record, 'dataset_id', 'Dataset')
         algorithm = self._value(self.record, 'algorithm_name') or self._value(self.record, 'algorithm_id', 'Algorithm')
         self.title_label.setText(f'{dataset} - {algorithm}')
-        try:
-            accuracy_text = f'{float(self._value(self.record, "accuracy")):.2f}'
-        except (TypeError, ValueError):
-            accuracy_text = 'N/A'
-        lines = [f'Accuracy: {accuracy_text}']
-        self.details_label.setToolTip('Accuracy is the fraction of clustering labels matching the reference labels; N/A means no match score was provided.')
+        lines = [
+            f'Accuracy: {self._formatted_value(self._value(self.record, "accuracy"), decimals=2)}',
+            f'Run time: {self._formatted_value(self._value(self.record, "run_time"), decimals=3, suffix=" s")}',
+            f'Dunn index: {self._formatted_value(self._value(self.record, "dunn_index"))}',
+            f'Mean Dunn index: {self._formatted_value(self._value(self.record, "dunn_index_mean"))}',
+            f'Davies–Bouldin index: {self._formatted_value(self._value(self.record, "davies_bouldin_index"))}',
+        ]
+        self.details_label.setToolTip(
+            'Accuracy is the fraction of clustering labels matching the reference labels.\n'
+            'Run time measures only the clustering call.\n'
+            'Dunn index is the minimum inter-cluster distance divided by the largest cluster diameter; higher is better.\n'
+            'Mean Dunn index uses the minimum mean inter-cluster distance; higher is better.\n'
+            'Davies–Bouldin index compares cluster scatter with centroid separation; lower is better.\n'
+            'N/A means the metric is undefined for this result.'
+        )
         points = self._value(self.record, 'points')
         try:
             if points is not None and np.asarray(points).ndim == 2 and np.asarray(points).shape[1] > 3:
@@ -51,7 +68,7 @@ class ResultCard(QFrame):
                 lines.append(f'Clusters: {len(np.unique(labels))}')
             except (TypeError, ValueError):
                 pass
-        self.details_label.setText(' | '.join(lines))
+        self.details_label.setText('\n'.join(lines))
         error = self._value(self.record, 'error')
         self.status_label.setText(f'Error: {error}' if error else 'Preview loads when visible')
         self.status_label.setStyleSheet('color: #a33;' if error else 'color: #666;')

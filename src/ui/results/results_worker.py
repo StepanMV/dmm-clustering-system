@@ -15,6 +15,7 @@ class ResultsWorker(QThread):
     """Coordinate process workers and emit results on the GUI thread."""
     resultReady = Signal(object)
     progressChanged = Signal(int, int)
+    preparationProgress = Signal(int, int, str)
     runFinished = Signal()
 
     def __init__(self, datasets, algorithms, parent=None):
@@ -27,18 +28,20 @@ class ResultsWorker(QThread):
     def run(self):
         completed = 0
         total = len(self._datasets) * len(self._algorithms)
-        self.progressChanged.emit(0, total)
         try:
             algorithms = algorithm_records(self._algorithms)
             datasets = []
-            for config in self._datasets:
+            for prepared, config in enumerate(self._datasets):
                 if self.isInterruptionRequested():
                     break
-                logging.getLogger('clustsystem.run').info('Preparing dataset: %s', _get(config, 'name'))
+                name = _get(config, 'name')
+                self.preparationProgress.emit(prepared, len(self._datasets), name)
+                logging.getLogger('clustsystem.run').info('Preparing dataset: %s', name)
                 materialized, error, was_cancelled = materialize_dataset_cancellable(
                     config, self.isInterruptionRequested)
                 if was_cancelled or self.isInterruptionRequested():
                     break
+                self.preparationProgress.emit(prepared + 1, len(self._datasets), name)
                 if error is None:
                     datasets.extend(materialized)
                     continue
@@ -47,9 +50,9 @@ class ResultsWorker(QThread):
                 for algorithm in algorithms:
                     self.resultReady.emit(_failure(failed, algorithm, f'Dataset unavailable: {error}'))
                     completed += 1
-                    self.progressChanged.emit(completed, total)
             if self.isInterruptionRequested():
                 return
+            self.progressChanged.emit(completed, total)
             for result in execute_results(datasets, algorithms, cancelled=self.isInterruptionRequested):
                 self.resultReady.emit(result)
                 completed += 1

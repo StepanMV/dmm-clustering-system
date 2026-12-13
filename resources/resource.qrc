@@ -1,10 +1,12 @@
 <RCC>
     <qresource prefix="/">
+        <file>default_config.json</file>
         <file>icons/delete.png</file>
         <file>icons/download.png</file>
         <file>icons/copy.png</file>
         <file>icons/home.png</file>
         <file>icons/fullscreen.png</file>
+        <file>icons/fullscreen_exit.png</file>
         <file>icons/next.png</file>
         <file>icons/previous.png</file>
     </qresource>

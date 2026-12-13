@@ -3,6 +3,10 @@ name = "ClustSystem"
 
 [tool.pyside6-project]
 files = [
+    "src/core/clustering_metrics.py",
+    "src/core/default_config.py",
+    "resources/default_config.json",
+    "resources/icons/fullscreen_exit.png",
     "src/core/__init__.py",
     "src/ui/results/results_worker.py",
     "src/ui/algorithm_selection/strategy_table.py",

@@ -40,6 +40,10 @@ class ResultRecord:
     accuracy: float | None = None
     image_shape: tuple[int, int] | None = None
     error: str | None = None
+    run_time: float | None = None
+    dunn_index: float | None = None
+    dunn_index_mean: float | None = None
+    davies_bouldin_index: float | None = None
 
 
 def _get(config, name):
@@ -155,17 +159,29 @@ def _labels(value, length):
     return np.ascontiguousarray(value)
 
 def _run_one(dataset: DatasetRecord, algorithm: AlgorithmRecord) -> ResultRecord:
+    run_time = None
     try:
         import src.algorithms # registry side effect in each spawned worker
         from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
         from threadpoolctl import threadpool_limits
         strategy = AlgorithmStrategiesManager.create(algorithm.strategy_id)
+        metrics = {'dunn_index': None, 'dunn_index_mean': None, 'davies_bouldin_index': None}
         with threadpool_limits(limits=1):
-            output = strategy.cluster_image(dataset.points, deepcopy(algorithm.parameters)) if dataset.image_shape else strategy.cluster_points(dataset.points, deepcopy(algorithm.parameters))
-        labels = _labels(output, len(dataset.points))
-        return ResultRecord(dataset.dataset_id, dataset.dataset_name, algorithm.algorithm_id, algorithm.algorithm_name, dataset.points, labels, hungarian_accuracy(dataset.labels, labels), dataset.image_shape, None)
+            started = monotonic()
+            try:
+                output = strategy.cluster_image(dataset.points, deepcopy(algorithm.parameters)) if dataset.image_shape else strategy.cluster_points(dataset.points, deepcopy(algorithm.parameters))
+            finally:
+                run_time = monotonic() - started
+            labels = _labels(output, len(dataset.points))
+            try:
+                from src.core.clustering_metrics import compute_clustering_metrics
+                metrics = compute_clustering_metrics(dataset.points, labels)
+            except Exception:
+                pass
+        return ResultRecord(dataset.dataset_id, dataset.dataset_name, algorithm.algorithm_id, algorithm.algorithm_name, dataset.points, labels, hungarian_accuracy(dataset.labels, labels), dataset.image_shape, None, run_time, metrics['dunn_index'], metrics['dunn_index_mean'], metrics['davies_bouldin_index'])
     except Exception as error:
-        return ResultRecord(dataset.dataset_id, dataset.dataset_name, algorithm.algorithm_id, algorithm.algorithm_name, dataset.points, None, None, dataset.image_shape, f'{type(error).__name__}: {error}')
+        return ResultRecord(dataset.dataset_id, dataset.dataset_name, algorithm.algorithm_id, algorithm.algorithm_name, dataset.points, None, None, dataset.image_shape, f'{type(error).__name__}: {error}', run_time)
+
 
 def _failure(dataset, algorithm, error):
     return ResultRecord(dataset.dataset_id, dataset.dataset_name, algorithm.algorithm_id,

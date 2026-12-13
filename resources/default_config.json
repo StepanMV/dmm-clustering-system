@@ -1,0 +1,598 @@
+{
+  "version": 3,
+  "configs": [
+    {
+      "id": "default-algorithm-agglomerative_sk",
+      "kind": "algorithm",
+      "definition_id": "agglomerative_sk",
+      "name": "Agglomerative Clustering (SKLearn)",
+      "parameters": {
+        "n_clusters": 3,
+        "linkage": "ward",
+        "metric": "euclidean",
+        "compute_full_tree": "auto",
+        "distance_threshold": 0.0,
+        "compute_distances": false,
+        "normalize": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-balltree",
+      "kind": "algorithm",
+      "definition_id": "balltree",
+      "name": "BallTree Hierarchical Clustering",
+      "parameters": {
+        "n_clusters": 4,
+        "linkage_method": "ward",
+        "metric": "euclidean",
+        "n_neighbors": 5,
+        "leaf_size": 40
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-bang",
+      "kind": "algorithm",
+      "definition_id": "bang",
+      "name": "BANG",
+      "parameters": {
+        "levels": 15
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-birch_sk",
+      "kind": "algorithm",
+      "definition_id": "birch_sk",
+      "name": "BIRCH (SKLearn)",
+      "parameters": {
+        "n_clusters": 3,
+        "branching_factor": 50,
+        "threshold": 0.5,
+        "compute_labels": true,
+        "copy": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-birch_pyc",
+      "kind": "algorithm",
+      "definition_id": "birch_pyc",
+      "name": "BIRCH (PyClustering)",
+      "parameters": {
+        "n_clusters": 3,
+        "branching_factor": 50,
+        "max_node_entries": 200,
+        "diameter": 0.5,
+        "type_measurement": "Euclidean",
+        "entry_size_limit": 500,
+        "diameter_multiplier": 1.5,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-clarans",
+      "kind": "algorithm",
+      "definition_id": "clarans",
+      "name": "CLARANS",
+      "parameters": {
+        "number_clusters": 3,
+        "numlocal": 2,
+        "maxneighbor": 5
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-clique",
+      "kind": "algorithm",
+      "definition_id": "clique",
+      "name": "CLIQUE",
+      "parameters": {
+        "amount_intervals": 5,
+        "density_threshold": 10,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-cure",
+      "kind": "algorithm",
+      "definition_id": "cure",
+      "name": "CURE",
+      "parameters": {
+        "n_clusters": 50,
+        "number_represent_points": 5,
+        "compression": 0.5,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-dbscan_sk",
+      "kind": "algorithm",
+      "definition_id": "dbscan_sk",
+      "name": "DBSCAN (SKLearn)",
+      "parameters": {
+        "eps": 0.5,
+        "min_samples": 5,
+        "metric": "euclidean",
+        "algorithm": "auto",
+        "leaf_size": 30,
+        "p": 2.0,
+        "n_jobs": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-denclue",
+      "kind": "algorithm",
+      "definition_id": "denclue",
+      "name": "DENCLUE",
+      "parameters": {
+        "sigma": 0.5,
+        "xi": 0.01,
+        "tolerance": 0.0001,
+        "max_iter": 200,
+        "merge_radius": 0.5,
+        "min_cluster_size": 1,
+        "normalize": false,
+        "batch_size": 128
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-fcm_pyc",
+      "kind": "algorithm",
+      "definition_id": "fcm_pyc",
+      "name": "FCM (PyClustering)",
+      "parameters": {
+        "n_clusters": 3,
+        "m": 2.0,
+        "tolerance": 0.001,
+        "itermax": 200,
+        "init": "kmeans++",
+        "random_state": 42,
+        "normalize": false,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-fuzzy_cmeans",
+      "kind": "algorithm",
+      "definition_id": "fuzzy_cmeans",
+      "name": "Fuzzy C-Means",
+      "parameters": {
+        "n_clusters": 3,
+        "m": 2.0,
+        "error": 0.005,
+        "maxiter": 1000
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-gaussian_mixture_sk",
+      "kind": "algorithm",
+      "definition_id": "gaussian_mixture_sk",
+      "name": "Gaussian Mixture (SKLearn)",
+      "parameters": {
+        "n_components": 3,
+        "covariance_type": "full",
+        "tol": 0.001,
+        "reg_covar": 1e-06,
+        "max_iter": 100,
+        "n_init": 1,
+        "init_params": "kmeans",
+        "random_state": 0,
+        "warm_start": false,
+        "verbose": 0,
+        "verbose_interval": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-hdbscan_sk",
+      "kind": "algorithm",
+      "definition_id": "hdbscan_sk",
+      "name": "HDBSCAN (SKLearn)",
+      "parameters": {
+        "min_cluster_size": 5,
+        "min_samples": 5,
+        "cluster_selection_epsilon": 0.0,
+        "max_cluster_size": 15,
+        "metric": "euclidean",
+        "alpha": 1.0,
+        "algorithm": "auto",
+        "leaf_size": 40,
+        "n_jobs": 1,
+        "cluster_selection_method": "eom",
+        "allow_single_cluster": false,
+        "store_centers": "None",
+        "copy": false
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-hpstream",
+      "kind": "algorithm",
+      "definition_id": "hpstream",
+      "name": "HPStream Projected Clustering",
+      "parameters": {
+        "num_clusters": 5,
+        "projection_threshold": 0.1,
+        "window_size": 1000,
+        "fade_threshold": 0.1,
+        "max_iterations": 100
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-kmeans_sk",
+      "kind": "algorithm",
+      "definition_id": "kmeans_sk",
+      "name": "K-Means (scikit-learn)",
+      "parameters": {
+        "n_clusters": 3,
+        "init": "k-means++",
+        "n_init": 10,
+        "max_iter": 300,
+        "random_state": 42,
+        "use_pca": true,
+        "n_components": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-kmedians_pyc",
+      "kind": "algorithm",
+      "definition_id": "kmedians_pyc",
+      "name": "K-Medians (PyClustering)",
+      "parameters": {
+        "n_clusters": 3,
+        "init": "k-means++",
+        "metric": "manhattan",
+        "tolerance": 0.001,
+        "itermax": 200,
+        "random_state": 42,
+        "normalize": true,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-mbsas_pyc",
+      "kind": "algorithm",
+      "definition_id": "mbsas_pyc",
+      "name": "MBSAS (PyClustering)",
+      "parameters": {
+        "maximum_clusters": 10,
+        "threshold": 1.0,
+        "metric": "euclidean",
+        "shuffle": false,
+        "random_state": 42,
+        "normalize": true,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-meanshift_sk",
+      "kind": "algorithm",
+      "definition_id": "meanshift_sk",
+      "name": "MeanShift (SKLearn)",
+      "parameters": {
+        "bandwidth": 0.0,
+        "quantile": 0.2,
+        "bin_seeding": false,
+        "min_bin_freq": 1,
+        "cluster_all": true,
+        "max_iter": 300,
+        "normalize": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-minibatchkmeans_sk",
+      "kind": "algorithm",
+      "definition_id": "minibatchkmeans_sk",
+      "name": "MiniBatchKMeans (SKLearn)",
+      "parameters": {
+        "n_clusters": 3,
+        "init": "k-means++",
+        "max_iter": 100,
+        "batch_size": 100,
+        "verbose": false,
+        "compute_labels": true,
+        "random_state": 42,
+        "reassignment_ratio": 0.01,
+        "use_pca": true,
+        "n_components": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-optics_sk",
+      "kind": "algorithm",
+      "definition_id": "optics_sk",
+      "name": "OPTICS (SKLearn)",
+      "parameters": {
+        "min_samples": 5,
+        "max_eps": {
+          "$float": "positive_infinity"
+        },
+        "metric": "minkowski",
+        "p": 2.0,
+        "cluster_method": "xi",
+        "eps": {
+          "$float": "positive_infinity"
+        },
+        "xi": 0.05,
+        "predecessor_correction": true,
+        "min_cluster_size": 5,
+        "algorithm": "auto",
+        "leaf_size": 30,
+        "n_jobs": 1
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-proclus",
+      "kind": "algorithm",
+      "definition_id": "proclus",
+      "name": "PROCLUS",
+      "parameters": {
+        "n_clusters": 3,
+        "avg_dimensions": 2,
+        "sample_factor": 30,
+        "medoid_factor": 10,
+        "min_deviation": 0.1,
+        "max_no_improve": 30,
+        "n_init": 3,
+        "detect_outliers": true,
+        "normalize": false,
+        "random_state": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-rock",
+      "kind": "algorithm",
+      "definition_id": "rock",
+      "name": "ROCK",
+      "parameters": {
+        "eps": 2.0,
+        "n_clusters": 3,
+        "threshold": 0.5,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-som_pyc",
+      "kind": "algorithm",
+      "definition_id": "som_pyc",
+      "name": "SOM (PyClustering)",
+      "parameters": {
+        "rows": 1,
+        "cols": 3,
+        "conn_type": "grid_eight",
+        "init_type": "uniform_grid",
+        "epochs": 100,
+        "learn_rate": 0.1,
+        "random_state": 42,
+        "normalize": true,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-spectral_biclustering_sk",
+      "kind": "algorithm",
+      "definition_id": "spectral_biclustering_sk",
+      "name": "Spectral Biclustering (SKLearn)",
+      "parameters": {
+        "n_clusters": 3,
+        "method": "bistochastic",
+        "n_components": 6,
+        "n_best": 3,
+        "svd_method": "randomized",
+        "n_svd_vecs": 0,
+        "mini_batch": false,
+        "init": "k-means++",
+        "random_state": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-spectral_clustering_sk",
+      "kind": "algorithm",
+      "definition_id": "spectral_clustering_sk",
+      "name": "Spectral Clustering (SKLearn)",
+      "parameters": {
+        "n_clusters": 3,
+        "affinity": "rbf",
+        "gamma": 1.0,
+        "n_neighbors": 10,
+        "eigen_solver": "arpack",
+        "random_state": 0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-vptree_bregman",
+      "kind": "algorithm",
+      "definition_id": "vptree_bregman",
+      "name": "VP-Tree Bregman Divergence Clustering",
+      "parameters": {
+        "n_clusters": 4,
+        "divergence": "euclidean",
+        "linkage_method": "ward",
+        "normalize": true,
+        "max_depth": 10
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-waveclustering",
+      "kind": "algorithm",
+      "definition_id": "waveclustering",
+      "name": "WaveClustering",
+      "parameters": {
+        "n_grid": 32,
+        "wavelet": "haar",
+        "n_levels": 2,
+        "density_threshold": 0.1
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-xmeans_pyc",
+      "kind": "algorithm",
+      "definition_id": "xmeans_pyc",
+      "name": "X-Means (PyClustering)",
+      "parameters": {
+        "kmin": 2,
+        "kmax": 20,
+        "criterion": "bic",
+        "tolerance": 0.001,
+        "repeat": 1,
+        "random_state": 42,
+        "normalize": false,
+        "ccore": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-robust_single_linkage",
+      "kind": "algorithm",
+      "definition_id": "robust_single_linkage",
+      "name": "Robust Single-Linkage",
+      "parameters": {
+        "k": 5,
+        "alpha": 1.4142135623730951,
+        "cut": 0.4,
+        "gamma": 0,
+        "metric": "euclidean",
+        "normalize": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-denstream",
+      "kind": "algorithm",
+      "definition_id": "denstream",
+      "name": "DENSTREAM",
+      "parameters": {
+        "lambd": 0.001,
+        "beta": 0.75,
+        "mu": 8,
+        "epsilon": 0.8,
+        "offline_option": 1.7
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-algorithm-predecon",
+      "kind": "algorithm",
+      "definition_id": "predecon",
+      "name": "PreDeCon",
+      "parameters": {
+        "eps": 1.0,
+        "min_samples": 6,
+        "max_dimensions": 3,
+        "variance_thres": 0.5,
+        "kappa": 10.0,
+        "n_jobs": 1,
+        "normalize": true
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-dataset-make_blobs",
+      "kind": "dataset",
+      "definition_id": "make_blobs",
+      "name": "Blobs",
+      "parameters": {
+        "n_samples": 300,
+        "n_features": 2,
+        "centers": 3,
+        "cluster_std": 0.4,
+        "noise": 0.0,
+        "shuffle": true,
+        "random_state": 0,
+        "scale_x": 1.0,
+        "offset_x": 0.0,
+        "scale_y": 1.0,
+        "offset_y": 0.0,
+        "scale_z": 1.0,
+        "offset_z": 0.0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-dataset-make_moons",
+      "kind": "dataset",
+      "definition_id": "make_moons",
+      "name": "Moons",
+      "parameters": {
+        "n_samples": 250,
+        "shuffle": true,
+        "std": 0.05,
+        "noise": 0.0,
+        "random_state": 0,
+        "scale_x": 1.0,
+        "offset_x": 0.0,
+        "scale_y": 2.0,
+        "offset_y": 0.0,
+        "scale_z": 2.0,
+        "offset_z": 0.0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-dataset-make_spheres",
+      "kind": "dataset",
+      "definition_id": "make_spheres",
+      "name": "Spheres",
+      "parameters": {
+        "n_samples": 500,
+        "shuffle": true,
+        "std": 0.0,
+        "noise": 0.0,
+        "random_state": 0,
+        "factor": 0.5,
+        "scale_x": 1.0,
+        "offset_x": 0.0,
+        "scale_y": 1.0,
+        "offset_y": 0.0,
+        "scale_z": 1.0,
+        "offset_z": 0.0
+      },
+      "enabled": true
+    },
+    {
+      "id": "default-dataset-make_dna",
+      "kind": "dataset",
+      "definition_id": "make_dna",
+      "name": "DNA",
+      "parameters": {
+        "n_samples": 300,
+        "width": 0.5,
+        "std": 0.05,
+        "noise": 0.0,
+        "random_state": 0,
+        "min_u": 0.0,
+        "max_u": 9.42477796076938,
+        "scale_x": 1.0,
+        "offset_x": 0.0,
+        "scale_y": 1.0,
+        "offset_y": 0.0,
+        "scale_z": 1.0,
+        "offset_z": 0.0
+      },
+      "enabled": true
+    }
+  ]
+}

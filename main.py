@@ -6,7 +6,7 @@ from PySide6.QtCore import QStandardPaths
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from src.ui.main_window.main_window import MainWindow
-from src.core.config_manager import ConfigManager
+from src.core.default_config import load_startup_config
 
 
 def main() -> int:
@@ -15,7 +15,7 @@ def main() -> int:
     data_dir = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation))
     path = data_dir / 'configs.json'
     try:
-        manager = ConfigManager.load(path) if path.exists() else ConfigManager()
+        manager = load_startup_config(path)
     except (OSError, ValueError) as error:
         QMessageBox.critical(None, 'Cannot load configurations', str(error))
         return 1

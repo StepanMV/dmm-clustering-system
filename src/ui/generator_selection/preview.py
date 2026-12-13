@@ -27,10 +27,11 @@ def render_generation_preview(result, figure=None, *, thumbnail=False):
     for index, label in enumerate(groups):
         mask = np.ones(len(points), dtype=bool) if label is None else labels == label
         color_index = int(label) if isinstance(label, (int, np.integer)) and label >= 0 else index
-        color = PALETTE[color_index] if color_index < len(PALETTE) else OTHER_COLOR
+        color = (OTHER_COLOR if label == -1 else
+                 PALETTE[color_index] if color_index < len(PALETTE) else OTHER_COLOR)
         coords = points[mask]
         args = (coords[:, 0], coords[:, 1], coords[:, 2]) if is_3d else (coords[:, 0], coords[:, 1] if points.shape[1] > 1 else np.zeros(len(coords)))
-        axes.scatter(*args, s=8 if not thumbnail else 12, alpha=.75, color=color, linewidths=0, **({'depthshade': False} if is_3d else {}))
+        axes.scatter(*args, s=8 if not thumbnail else 12, alpha=.75, color=color, marker='x' if label == -1 else 'o', linewidths=.6 if label == -1 else 0, **({'depthshade': False} if is_3d else {}))
     for index, guide in enumerate(result.guides):
         guide_labels = getattr(result, 'guide_labels', ())
         index = guide_labels[index] if index < len(guide_labels) else index
