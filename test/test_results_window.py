@@ -137,6 +137,25 @@ class ResultsWindowTests(unittest.TestCase):
         warning.assert_called_once()
         self.assertIn('Could not save logs', self.window.log_console.toPlainText())
 
+    def test_preparation_progress_and_metrics_are_visible(self):
+        from src.core.results_execution import ResultRecord
+        self.window._preparation_progress(1, 3, 'Moons')
+        self.assertEqual(self.window.progress_bar.maximum(), 3)
+        self.assertEqual(self.window.progress_bar.value(), 1)
+        self.assertIn('Preparing', self.window.progress_bar.format())
+        self.assertIn('Moons', self.window.statusBar().currentMessage())
+        self.window._results_progress(2, 9)
+        self.assertEqual(self.window.progress_bar.maximum(), 9)
+        self.assertEqual(self.window.progress_bar.value(), 2)
+        result = ResultRecord('d', 'Moons', 'a', 'KMeans', run_time=.125,
+                              dunn_index=.3, dunn_index_mean=1.2, davies_bouldin_index=.7)
+        self.window._results_received(result)
+        self.app.processEvents()
+        text = self.window.log_console.toPlainText()
+        for label in ('Run time: 0.125 s', 'Dunn index: 0.3', 'Dunn index (mean): 1.2',
+                      'Davies–Bouldin index: 0.7'):
+            self.assertIn(label, text)
+
     def test_background_thread_log_reaches_console(self):
         import logging
         import threading
@@ -197,7 +216,7 @@ class ResultsWindowTests(unittest.TestCase):
         self.assertTrue(self.window.dataset_cards.isEnabled())
         self.assertTrue(self.window.algorithm_cards.isEnabled())
         self.window.run_results()
-        self.assertEqual(self.window.statusBar().currentMessage(), 'Clustering in progress...')
+        self.assertEqual(self.window.statusBar().currentMessage(), 'Preparing datasets...')
         self.window._results_worker.finished.emit()
         self.assertEqual(self.window.statusBar().currentMessage(), 'Clustering run finished')
 

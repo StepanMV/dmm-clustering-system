@@ -61,6 +61,20 @@ class LazyPreviewTests(unittest.TestCase):
             self.pump()
             self.assertIsNot(cards.cards[0], old)
 
+    def test_lazy_preview_fills_card_after_narrow_and_wide_resizes(self):
+        self.window.show()
+        self.window.findChild(QTabWidget, 'tab_widget').setCurrentIndex(1)
+        self.pump()
+        for width in (850, 420, 1100, 380):
+            self.window.resize(width, 800)
+            self.pump()
+            card = self.window.dataset_cards.cards[0]
+            self.assertIsInstance(card.picture, InteractivePreview)
+            host = card.preview_host
+            self.assertEqual(host.height(), host.width())
+            self.assertEqual(card.picture.size(), host.contentsRect().size())
+            self.assertEqual(card.picture.view.width(), card.picture.width())
+
     def test_failure_is_not_retried(self):
         self.manager.add(SavedConfig('dataset', 'not-installed', 'Missing', {}))
         self.window.dataset_controller.refresh_datasets()

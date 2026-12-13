@@ -1,7 +1,7 @@
 """Reusable Designer-based card for saved configurations."""
 
 from PySide6.QtCore import QEvent, Signal, Qt
-from PySide6.QtWidgets import QFrame, QGraphicsScene, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QFrame, QGraphicsScene, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from src.widgets.form_loader import load_widget_form
 from src.widgets.elided_label.elided_label import ElidedLabel
@@ -42,10 +42,15 @@ class ConfigCard(QFrame):
         self.picture.save_button.hide()
         self.picture.copy_button.hide()
         if config.kind == 'dataset':
-            self.picture.setMinimumSize(180, 180)
+            self.preview_host = QWidget(self.ui)
+            self.preview_host.setMinimumSize(180, 180)
+            host_layout = QVBoxLayout(self.preview_host)
+            host_layout.setContentsMargins(0, 0, 0, 0)
             outer_layout = self.ui.layout()
             outer_layout.removeWidget(self.picture)
-            outer_layout.insertWidget(3, self.picture)
+            outer_layout.insertWidget(3, self.preview_host)
+            host_layout.addWidget(self.picture)
+            self.preview_host.installEventFilter(self)
         self.name_label.setText(config.name)
         self.definition_label.setText(definition_name)
         for key, value in config.parameters.items():
@@ -71,7 +76,7 @@ class ConfigCard(QFrame):
         self._preview_attempted = True
         try:
             result = self._preview_factory()
-            preview = InteractivePreview(self.ui)
+            preview = InteractivePreview(getattr(self, 'preview_host', self.ui))
             preview.setMinimumSize(180, 180)
             preview.set_result(result)
         except (KeyError, ValueError, TypeError, OverflowError, MemoryError) as error:
@@ -85,7 +90,9 @@ class ConfigCard(QFrame):
             label.show()
             return
         old = self.picture
-        self.ui.layout().replaceWidget(old, preview)
+        host = getattr(self, 'preview_host', self.ui)
+        host.layout().replaceWidget(old, preview)
+        host.layout().activate()
         old.hide()
         old.deleteLater()
         self.picture = preview
@@ -116,6 +123,9 @@ class ConfigCard(QFrame):
         self.picture.show()
 
     def eventFilter(self, watched, event):
+        if (watched is getattr(self, 'preview_host', None)
+                and event.type() in (QEvent.Type.Resize, QEvent.Type.Show)):
+            watched.setFixedHeight(max(180, watched.width()))
         if (hasattr(self, 'picture') and not isinstance(self.picture, InteractivePreview)
                 and watched is self.picture.view.viewport()
                 and event.type() == QEvent.Type.Resize and self.picture.view.scene() is not None):

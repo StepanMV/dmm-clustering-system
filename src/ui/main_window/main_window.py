@@ -67,19 +67,22 @@ class MainWindow(QMainWindow):
                                     'Enable at least one dataset and one algorithm.')
             return
         self._run_cancel_requested = False
-        self.statusBar().showMessage('Clustering in progress...')
+        self.statusBar().showMessage('Preparing datasets...')
         logging.getLogger('clustsystem.run').info('Starting clustering: %d datasets × %d algorithms', len(datasets), len(algorithms))
         self.results_page.clear_results()
+        self.results_page.set_run_order(datasets, algorithms)
         self.results_page.set_running(True)
         self.algorithm_cards.setEnabled(False)
         self.dataset_cards.setEnabled(False)
-        self.progress_bar.setRange(0, len(datasets) * len(algorithms))
+        self.progress_bar.setRange(0, len(datasets))
         self.progress_bar.setValue(0)
         self.progress_bar.show()
         worker = ResultsWorker(datasets, algorithms)
         self._results_worker = worker
         worker.resultReady.connect(self._results_received)
         worker.progressChanged.connect(self._results_progress)
+        if hasattr(worker, 'preparationProgress'):
+            worker.preparationProgress.connect(self._preparation_progress)
         worker.finished.connect(self._results_finished)
         worker.start()
 
@@ -88,10 +91,27 @@ class MainWindow(QMainWindow):
         if result.error:
             logger.error('Clustering failed for %s / %s: %s', result.dataset_name, result.algorithm_name, result.error)
         else:
-            logger.info('Clustering completed for %s / %s', result.dataset_name, result.algorithm_name)
+            def metric(name, seconds=False):
+                value = getattr(result, name, None)
+                return 'N/A' if value is None else f'{value:.6g}' + (' s' if seconds else '')
+            logger.info(
+                'Clustering completed for %s / %s | Run time: %s | Dunn index: %s | '
+                'Dunn index (mean): %s | Davies–Bouldin index: %s',
+                result.dataset_name, result.algorithm_name, metric('run_time', True),
+                metric('dunn_index'), metric('dunn_index_mean'), metric('davies_bouldin_index'))
         self.results_page.add_result(result)
 
+    def _preparation_progress(self, completed, total, name):
+        self.progress_bar.setRange(0, total)
+        self.progress_bar.setValue(completed)
+        self.progress_bar.setToolTip(f'Preparing dataset: {name}')
+        if not self._run_cancel_requested:
+            self.statusBar().showMessage(f'Preparing dataset {min(completed + 1, total)} / {total}: {name}')
+
     def _results_progress(self, completed, total):
+        self.progress_bar.setToolTip('Clustering dataset / algorithm pairs')
+        if not self._run_cancel_requested:
+            self.statusBar().showMessage('Clustering in progress...')
         self.progress_bar.setMaximum(total)
         self.progress_bar.setValue(completed)
 

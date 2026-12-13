@@ -99,6 +99,57 @@ class InteractivePreviewTests(unittest.TestCase):
         self.assertIsNone(preview._fullscreen_origin)
         preview._fullscreen_dialog = None
 
+    def test_fullscreen_is_owned_by_modal_editor_and_closes_with_it(self):
+        from PySide6.QtWidgets import QDialog
+        editor = QDialog()
+        editor.setModal(True)
+        layout = QVBoxLayout(editor)
+        preview = InteractivePreview(editor)
+        layout.addWidget(preview)
+        editor.show()
+        self.app.processEvents()
+        preview.toggle_fullscreen()
+        self.app.processEvents()
+        dialog = preview._fullscreen_dialog
+        self.assertIs(dialog.parentWidget(), editor)
+        self.assertTrue(dialog.isVisible())
+        self.assertFalse(dialog.isMinimized())
+        self.assertEqual(preview.fullscreen_button.toolTip(), 'Exit full screen')
+        self.assertFalse(preview.fullscreen_button.icon().isNull())
+        editor.reject()
+        self.app.processEvents()
+        from shiboken6 import isValid
+        self.assertTrue(not isValid(dialog) or not dialog.isVisible())
+        self.assertIsNone(preview._fullscreen_dialog)
+        self.assertIs(preview.parentWidget(), editor)
+        self.assertEqual(preview.fullscreen_button.toolTip(), 'Show full screen')
+        editor.deleteLater()
+
+    def test_fullscreen_closes_when_host_window_closes_without_destruction(self):
+        host = QWidget()
+        layout = QVBoxLayout(host)
+        preview = InteractivePreview(host)
+        layout.addWidget(preview)
+        host.show()
+        self.app.processEvents()
+        preview.toggle_fullscreen()
+        self.app.processEvents()
+        dialog = preview._fullscreen_dialog
+        host.close()
+        from shiboken6 import isValid
+        self.assertTrue(not isValid(dialog) or not dialog.isVisible())
+        self.assertIsNone(preview._fullscreen_dialog)
+        host.deleteLater()
+
+    def test_noise_is_gray_and_does_not_shift_cluster_colors(self):
+        from matplotlib.colors import to_rgba
+        from src.ui.generator_selection.preview import OTHER_COLOR, PALETTE
+        widget = self.widget
+        widget.set_result(GenerationResult(np.array([[0., 0.], [1., 1.], [2., 2.]]),
+                                           np.array([-1, 0, 1])))
+        for collection, color in zip(widget.axes.collections, (OTHER_COLOR, *PALETTE[:2])):
+            np.testing.assert_allclose(collection.get_facecolors()[0][:3], to_rgba(color)[:3])
+
     def test_icon_resources_and_export(self):
         self.assertFalse(self.widget.reset_button.icon().isNull())
         self.assertFalse(self.widget.copy_button.icon().isNull())

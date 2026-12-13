@@ -71,6 +71,23 @@ class ResultsPageTests(unittest.TestCase):
         self.assertFalse(isValid(card))
         page.deleteLater()
 
+    def test_completion_order_does_not_affect_group_or_card_order(self):
+        from types import SimpleNamespace
+        page = ResultsPage()
+        page.set_run_order([SimpleNamespace(id='d2'), SimpleNamespace(id='d1')],
+                           [SimpleNamespace(id='a2'), SimpleNamespace(id='a1')])
+        for dataset, algorithm in [('d1', 'a1'), ('d2', 'a1'), ('d1', 'a2'), ('d2', 'a2')]:
+            page.add_result(make_record(dataset_id=dataset, algorithm_id=algorithm))
+        boxes = [page.contents_layout.itemAt(i).widget() for i in range(2)]
+        self.assertEqual(boxes, [page._groups['d2'][0], page._groups['d1'][0]])
+        for _, grid, _ in page._groups.values():
+            self.assertEqual([grid.itemAt(i).widget().record.algorithm_id for i in range(2)], ['a2', 'a1'])
+        page.group_by_algorithm.setChecked(True)
+        self.assertIs(page.contents_layout.itemAt(0).widget(), page._groups['a2'][0])
+        for _, grid, _ in page._groups.values():
+            self.assertEqual([grid.itemAt(i).widget().record.dataset_id for i in range(2)], ['d2', 'd1'])
+        page.deleteLater()
+
     def test_running_disables_clear_and_image_uses_labels(self):
         page = ResultsPage()
         record = ResultRecord('image', 'Image', 'algorithm', 'Algorithm', np.zeros(4),

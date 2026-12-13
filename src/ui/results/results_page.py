@@ -43,6 +43,8 @@ class ResultsPage(QWidget):
         self._button_group.addButton(self.group_by_dataset)
         self._button_group.addButton(self.group_by_algorithm)
         self._records = []
+        self._dataset_order = {}
+        self._algorithm_order = {}
         self._cards_by_record = {}
         self._groups = {}
         self._preview_pending = False
@@ -84,9 +86,22 @@ class ResultsPage(QWidget):
         self._clear_groups(preserve_cards=False)
         self._set_empty_state()
 
+    def set_run_order(self, datasets, algorithms):
+        """Keep the configuration order, independent of process completion order."""
+        self._dataset_order = {config.id: index for index, config in enumerate(datasets)}
+        self._algorithm_order = {config.id: index for index, config in enumerate(algorithms)}
+
+    def _record_key(self, record):
+        def key(ident, name, order):
+            return (order.get(ident, len(order)), str(name).casefold(), str(ident))
+        dataset = key(record.dataset_id, record.dataset_name, self._dataset_order)
+        algorithm = key(record.algorithm_id, record.algorithm_name, self._algorithm_order)
+        return (dataset, algorithm) if self.group_by_dataset.isChecked() else (algorithm, dataset)
+
     def add_result(self, record):
         """Append a result object exposing the :class:`ResultRecord` fields."""
         self._records.append(record)
+        self._records.sort(key=self._record_key)
         card = ResultCard(record, self.contents)
         self._cards_by_record[id(record)] = card
         self._remove_empty_state()
@@ -105,6 +120,7 @@ class ResultsPage(QWidget):
         if not checked:
             return
         # A grouping change intentionally reconstructs group containers, while cards/canvases survive.
+        self._records.sort(key=self._record_key)
         self._clear_groups()
         self._remove_empty_state()
         for record in self._records:
@@ -135,6 +151,12 @@ class ResultsPage(QWidget):
             self.contents_layout.insertWidget(self.contents_layout.count() - 1, box)
         card.set_title(card_title)
         group[2].append(card)
+        group[2].sort(key=lambda item: self._record_key(item.record))
+        ordered = sorted(self._groups.values(),
+                         key=lambda item: self._record_key(item[2][0].record))
+        for index, (box, _, _) in enumerate(ordered):
+            self.contents_layout.removeWidget(box)
+            self.contents_layout.insertWidget(index, box)
         self._reflow_group(group)
 
     def _reflow_groups(self):
