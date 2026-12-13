@@ -9,5 +9,13 @@
         <file>icons/fullscreen_exit.png</file>
         <file>icons/next.png</file>
         <file>icons/previous.png</file>
+        <file alias="docs/quickstart.md">docs/quickstart.md</file>
+        <file alias="docs/datasets.md">docs/datasets.md</file>
+        <file alias="docs/algorithms.md">docs/algorithms.md</file>
+        <file alias="docs/clustering.md">docs/clustering.md</file>
+        <file alias="docs/results.md">docs/results.md</file>
+        <file alias="docs/logs.md">docs/logs.md</file>
+        <file alias="docs/troubleshooting.md">docs/troubleshooting.md</file>
+        <file>docs/configurations.md</file>
     </qresource>
 </RCC>

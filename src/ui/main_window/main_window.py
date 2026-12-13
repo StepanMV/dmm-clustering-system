@@ -5,6 +5,7 @@ from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QMainWindow, QMessageBox, QProgressBar, QWidget
 
+from src.ui.info.info_page import InfoPage
 from src.ui.algorithms.algorithm_controller import AlgorithmController
 from src.ui.datasets.dataset_controller import DatasetController
 from src.ui.logs.log_console_controller import LogConsoleController
@@ -31,6 +32,10 @@ class MainWindow(QMainWindow):
         self.setWindowTitle('ClustSystem')
         self.setCentralWidget(form.takeCentralWidget())
         form.deleteLater()
+        tab = self.findChild(QWidget, 'info_tab')
+        self.info_page = InfoPage(tab)
+        tab.layout().addWidget(self.info_page)
+        self.info_page.navigateRequested.connect(self._info_navigate)
         tab = self.findChild(QWidget, 'algorithms_tab')
         self.algorithm_cards = ConfigurationCards(tab)
         tab.layout().addWidget(self.algorithm_cards)
@@ -55,6 +60,25 @@ class MainWindow(QMainWindow):
         self.progress_bar.setFixedWidth(160)
         self.progress_bar.hide()
         self.statusBar().addPermanentWidget(self.progress_bar)
+
+    def _info_navigate(self, destination: str):
+        if destination.startswith('page/'):
+            self.info_page.open_page(destination.removeprefix('page/'))
+            return
+        tabs = {
+            'datasets': 'generation_tab',
+            'algorithms': 'algorithms_tab',
+            'results': 'results_tab',
+            'logs': 'logs_tab',
+        }
+        tab_name = destination.removeprefix('tab/')
+        widget_name = tabs.get(tab_name)
+        if widget_name is None:
+            return
+        widget = self.findChild(QWidget, widget_name)
+        tab_widget = self.findChild(QWidget, 'tab_widget')
+        if widget is not None and tab_widget is not None:
+            tab_widget.setCurrentWidget(widget)
 
     def run_results(self):
         if self._results_worker is not None:
