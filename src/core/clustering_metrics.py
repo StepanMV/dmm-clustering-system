@@ -1,13 +1,8 @@
-"""Safe result adapter for the project's existing clustering metrics.
-
-Metric definitions live in ``src.util.analysis_algorithms``. Noise is excluded
-here, and undefined values are represented by None for cards and logging.
-"""
 from __future__ import annotations
 
 import numpy as np
 
-from src.util import analysis_algorithms as analysis
+from src.core import clustering_metrics_algorithms as analysis
 
 
 def _finite_metric(calculate):
@@ -20,7 +15,6 @@ def _finite_metric(calculate):
 
 
 def _davies_bouldin(clusters):
-    """Aggregate the existing pairwise DB function: mean of worst peers."""
     return np.mean([
         max(analysis.compute_pairwise_davies_bouldin(clusters, i, j, 2, 1)
             for j in range(len(clusters)) if j != i)
@@ -29,12 +23,6 @@ def _davies_bouldin(clusters):
 
 
 def compute_clustering_metrics(points, labels) -> dict[str, float | None]:
-    """Evaluate full-data metrics; return None for undefined clusterings.
-
-    The existing Dunn implementations are quadratic and may allocate pairwise
-    distance matrices. Computation stays in the cancellable clustering process,
-    never on the GUI thread.
-    """
     points = np.asarray(points, dtype=float)
     labels = np.asarray(labels)
     if points.ndim != 2 or len(points) == 0:

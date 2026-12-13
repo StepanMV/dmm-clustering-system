@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Главное окно</string>
   </property>
   <widget class="QWidget" name="central_widget">
    <layout class="QVBoxLayout" name="vertical_layout_3">
@@ -22,12 +22,12 @@
       </property>
       <widget class="QWidget" name="info_tab">
        <attribute name="title">
-        <string>Info</string>
+        <string>Информация</string>
        </attribute>
       </widget>
       <widget class="QWidget" name="generation_tab">
        <attribute name="title">
-        <string>Generation</string>
+        <string>Генерация</string>
        </attribute>
        <layout class="QVBoxLayout" name="generation_layout">
         <property name="leftMargin">
@@ -46,7 +46,7 @@
       </widget>
       <widget class="QWidget" name="algorithms_tab">
        <attribute name="title">
-        <string>Algorithms</string>
+        <string>Алгоритмы</string>
        </attribute>
        <layout class="QVBoxLayout" name="algorithms_layout">
         <property name="leftMargin">
@@ -65,7 +65,7 @@
       </widget>
       <widget class="QWidget" name="results_tab">
        <attribute name="title">
-        <string>Results</string>
+        <string>Результаты</string>
        </attribute>
        <layout class="QVBoxLayout" name="layout_results">
         <property name="leftMargin">
@@ -84,7 +84,7 @@
       </widget>
       <widget class="QWidget" name="logs_tab">
        <attribute name="title">
-        <string>Logs</string>
+        <string>Журнал</string>
        </attribute>
        <layout class="QVBoxLayout" name="logs_layout">
         <item>
@@ -93,7 +93,7 @@
            <bool>true</bool>
           </property>
           <property name="placeholderText">
-           <string>Application logs appear here.</string>
+           <string>Здесь отображается журнал приложения.</string>
           </property>
           <property name="maximumBlockCount">
            <number>2000</number>
@@ -118,21 +118,21 @@
           <item>
            <widget class="QToolButton" name="clear_logs_button">
             <property name="toolTip">
-             <string>Clear logs</string>
+             <string>Очистить журнал</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QToolButton" name="save_logs_button">
             <property name="toolTip">
-             <string>Save logs to file</string>
+             <string>Сохранить журнал в файл</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QToolButton" name="copy_logs_button">
             <property name="toolTip">
-             <string>Copy logs to clipboard</string>
+             <string>Скопировать журнал в буфер обмена</string>
             </property>
            </widget>
           </item>

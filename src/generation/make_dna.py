@@ -1,4 +1,3 @@
-"""Generate two phase-opposed helices and their unperturbed guides."""
 from math import pi
 import numpy as np
 

@@ -5,7 +5,11 @@
 
 import os
 import sys
+import argparse
 import numpy as np
+import matplotlib
+if "--no-show" in sys.argv:
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from pathlib import Path
@@ -14,28 +18,16 @@ from sklearn.datasets import make_blobs, make_moons, make_circles
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-ALGORITHM_NAME = "SpectralBiclustering"
+import src.algorithms  # Register the same strategies used by the UI.
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
-try:
-    from util.algorithm_strategy_manager import (
-        ConcreteStrategySpectralBiclustering_from_SKLEARN,
-        Context,
-        AlgorithmStrategiesManager
-    )
-    ALGORITHM_AVAILABLE = True
-except ImportError as e:
-    print(f"⚠️  Предупреждение: {e}")
-    ALGORITHM_AVAILABLE = False
+STRATEGY_ID = 'spectral_biclustering_sk'
+ALGORITHM_NAME = AlgorithmStrategiesManager.get_description(STRATEGY_ID).name
 
-STRATEGY_AVAILABLE = ALGORITHM_AVAILABLE
 
 TEST_DIR = Path(__file__).parent
-IMAGES_DIR = TEST_DIR / "Images" / ALGORITHM_NAME
-IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+IMAGES_DIR = TEST_DIR / "images" / STRATEGY_ID
 
-print("="*80)
-print(f"📁 Директория для результатов: {IMAGES_DIR}")
-print("="*80 + "\n")
 
 def generate_test_data_2d(dataset_type='blobs', n_samples=300, **kwargs):
     """
@@ -76,6 +68,7 @@ def generate_test_data_3d(n_samples=300, n_clusters=3, cluster_std=0.5):
     return X, y_true
 
 def save_figure(fig, filename, dpi=150):
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     output_path = IMAGES_DIR / filename
     fig.savefig(output_path, dpi=dpi, bbox_inches='tight')
     print(f"✅ Сохранено: {output_path.name}")
@@ -84,17 +77,14 @@ def test_basic_2d_clustering():
     print("="*80)
     print("ТЕСТ 1: Базовая 2D Кластеризация")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     X_full, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
     # Для визуализации используем только первые 2 признака
     X_2d = X_full[:, :2]
     
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     config["n_clusters"] = 3
-    strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
-    y_pred = strategy.clustering_points(X_full, config)
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    y_pred = strategy.cluster_points(X_full, config)
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
     print(f"Количество точек: {len(X_full)}")
@@ -122,9 +112,6 @@ def test_parameter_sensitivity():
     print("="*80)
     print("ТЕСТ 2: Чувствительность к Параметрам (n_clusters)")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     X_full, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3)
     X_2d = X_full[:, :2]  # Для визуализации
     n_clusters_values = [2, 3, 4, 5]
@@ -137,10 +124,10 @@ def test_parameter_sensitivity():
             axes[i].text(0.5, 0.5, f'Недостаточно\nпризнаков', ha='center', va='center', transform=axes[i].transAxes)
             axes[i].set_title(f'n_clusters={n_clust}\n(пропущен)', fontsize=12, fontweight='bold')
             continue
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+        config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
         config["n_clusters"] = n_clust
-        strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
-        y_pred = strategy.clustering_points(X_full, config)
+        strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+        y_pred = strategy.cluster_points(X_full, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X_2d[:, 0], X_2d[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'n_clusters={n_clust}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -156,9 +143,6 @@ def test_different_datasets():
     print("="*80)
     print("ТЕСТ 3: Разные Типы Датасетов")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     datasets = [("Blobs (Сферические)", 'blobs', {'centers': 3, 'cluster_std': 0.5}),
                 ("Moons (Полумесяцы)", 'moons', {'noise': 0.05}),
                 ("Circles (Круги)", 'circles', {'noise': 0.05, 'factor': 0.5})]
@@ -166,10 +150,10 @@ def test_different_datasets():
     for i, (name, dataset_type, params) in enumerate(datasets):
         X_full, _ = generate_test_data_2d(dataset_type, n_samples=300, **params)
         X_2d = X_full[:, :2]  # Для визуализации
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+        config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
         config["n_clusters"] = 3
-        strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
-        y_pred = strategy.clustering_points(X_full, config)
+        strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+        y_pred = strategy.cluster_points(X_full, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X_2d[:, 0], X_2d[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров, 2D проекция)', fontsize=12, fontweight='bold')
@@ -185,14 +169,11 @@ def test_3d_clustering():
     print("="*80)
     print("ТЕСТ 4: 3D Кластеризация")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     X, y_true = generate_test_data_3d(n_samples=300, n_clusters=3)
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     config["n_clusters"] = 3
-    strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
-    y_pred = strategy.clustering_points(X, config)
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    y_pred = strategy.cluster_points(X, config)
     n_clusters = len(np.unique(y_pred))
     print(f"Найдено кластеров: {n_clusters}")
     print(f"Количество признаков: {X.shape[1]} (для визуализации используется 3D проекция)")
@@ -226,60 +207,51 @@ def test_strategy_integration():
     print("="*80)
     print("ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
-    if not STRATEGY_AVAILABLE:
-        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
-        return
     X_full, y_true = generate_test_data_2d('blobs', n_samples=200, centers=2)
     X_2d = X_full[:, :2]  # Для визуализации
-    try:
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("spectral_biclustering_sk")
-        config["n_clusters"] = 2
-        strategy = ConcreteStrategySpectralBiclustering_from_SKLEARN()
-        context = Context(strategy)
-        y_pred = context.do_some_clustering_points(X_full.T, config)
-        n_clusters = len(np.unique(y_pred))
-        print(f"Найдено кластеров: {n_clusters}")
-        print("✅ Интеграция с фреймворком работает!")
-        fig, ax = plt.subplots(figsize=(8, 6))
-        scatter = ax.scatter(X_2d[:, 0], X_2d[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
-        ax.set_xlabel('X₁', fontsize=12)
-        ax.set_ylabel('X₂', fontsize=12)
-        ax.grid(True, alpha=0.3)
-        plt.colorbar(scatter, ax=ax, label='Кластер')
-        plt.tight_layout()
-        save_figure(fig, 'test_strategy.png')
-    except Exception as e:
-        print(f"❌ Ошибка интеграции: {e}")
-        import traceback
-        traceback.print_exc()
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
+    config["n_clusters"] = 2
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+
+    y_pred = strategy.cluster_points(X_full, config)
+    n_clusters = len(np.unique(y_pred))
+    print(f"Найдено кластеров: {n_clusters}")
+    print("✅ Интеграция с фреймворком работает!")
+    fig, ax = plt.subplots(figsize=(8, 6))
+    scatter = ax.scatter(X_2d[:, 0], X_2d[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
+    ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
+    ax.set_xlabel('X₁', fontsize=12)
+    ax.set_ylabel('X₂', fontsize=12)
+    ax.grid(True, alpha=0.3)
+    plt.colorbar(scatter, ax=ax, label='Кластер')
+    plt.tight_layout()
+    save_figure(fig, 'test_strategy.png')
     print()
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-show", action="store_true", help="Save PNG files without opening windows")
+    args = parser.parse_args()
     print("\n" + "="*80)
     print(f"ТЕСТИРОВАНИЕ АЛГОРИТМА: {ALGORITHM_NAME}")
     print("="*80 + "\n")
-    if not ALGORITHM_AVAILABLE:
-        print("❌ ОШИБКА: Алгоритм не найден!")
-        return
-    try:
-        test_basic_2d_clustering()
-        test_parameter_sensitivity()
-        test_different_datasets()
-        test_3d_clustering()
-        test_strategy_integration()
-        print("="*80)
-        print("ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ УСПЕШНО! ✅")
-        print("="*80)
-        print(f"\n📊 Результаты сохранены в: {IMAGES_DIR}")
-        print(f"📁 Всего файлов: {len(list(IMAGES_DIR.glob('*.png')))}")
-        print("\nОткройте изображения для просмотра результатов!")
-        print("="*80 + "\n")
+    test_basic_2d_clustering()
+    test_parameter_sensitivity()
+    test_different_datasets()
+    test_3d_clustering()
+    test_strategy_integration()
+    print("="*80)
+    print("ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ УСПЕШНО! ✅")
+    print("="*80)
+    print(f"\n📊 Результаты сохранены в: {IMAGES_DIR}")
+    print(f"📁 Всего файлов: {len(list(IMAGES_DIR.glob('*.png')))}")
+    print("\nОткройте изображения для просмотра результатов!")
+    print("="*80 + "\n")
+    if args.no_show:
+        plt.close("all")
+    else:
         plt.show()
-    except Exception as e:
-        print(f"\n❌ КРИТИЧЕСКАЯ ОШИБКА: {e}")
-        import traceback
-        traceback.print_exc()
+
 
 if __name__ == "__main__":
     main()

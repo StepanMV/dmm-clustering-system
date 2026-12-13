@@ -1,4 +1,3 @@
-"""Dataset configuration actions, image import, merge/split, and preview caching."""
 from copy import deepcopy
 from dataclasses import asdict
 import logging
@@ -19,8 +18,6 @@ from src.ui.generator_selection.preview import PREVIEW_SAMPLE_LIMIT
 
 
 class DatasetController(QObject):
-    """Own dataset edits while the window coordinates run/busy state."""
-
     def __init__(self, window, parent):
         super().__init__(window)
         self.window = window
@@ -81,19 +78,19 @@ class DatasetController(QObject):
             logging.getLogger('clustsystem.ui').warning('%s', error)
             if saved is not None:
                 self.manager.remove(saved.id)
-            QMessageBox.critical(self.window, 'Cannot save configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось сохранить конфигурацию', str(error))
             return
         self.refresh_datasets()
 
     def add_image(self):
         if self.window._results_worker is not None:
             return
-        path, _ = QFileDialog.getOpenFileName(self.window, 'Add image dataset', '', 'Images (*.png *.jpg *.jpeg *.bmp *.webp)')
+        path, _ = QFileDialog.getOpenFileName(self.window, 'Добавить набор данных из изображения', '', 'Изображения (*.png *.jpg *.jpeg *.bmp *.webp)')
         if not path:
             return
         try:
             parameters = load_image(path)
-            base = Path(path).stem or 'Image'
+            base = Path(path).stem or 'Изображение'
             name = base
             suffix = 1
             names = self.manager.names('dataset')
@@ -108,31 +105,31 @@ class DatasetController(QObject):
                 raise
         except (OSError, ValueError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
-            QMessageBox.critical(self.window, 'Cannot add image', str(error))
+            QMessageBox.critical(self.window, 'Не удалось добавить изображение', str(error))
             return
         self.refresh_datasets()
 
     def edit_image(self, original):
         if self.window._results_worker is not None:
             return
-        name, accepted = QInputDialog.getText(self.window, 'Edit image dataset', 'Name:', text=original.name)
+        name, accepted = QInputDialog.getText(self.window, 'Редактировать набор данных из изображения', 'Название:', text=original.name)
         if not accepted:
             return
         if not name.strip():
-            QMessageBox.warning(self.window, 'Invalid name', 'The name cannot be empty.')
+            QMessageBox.warning(self.window, 'Недопустимое название', 'Название не может быть пустым.')
             return
         updated = deepcopy(original)
         updated.name = name.strip()
-        replace = QMessageBox.question(self.window, 'Replace image', 'Choose a replacement image?')
+        replace = QMessageBox.question(self.window, 'Заменить изображение', 'Выбрать другое изображение?')
         if replace == QMessageBox.StandardButton.Yes:
-            path, _ = QFileDialog.getOpenFileName(self.window, 'Replace image', '', 'Images (*.png *.jpg *.jpeg *.bmp *.webp)')
+            path, _ = QFileDialog.getOpenFileName(self.window, 'Заменить изображение', '', 'Изображения (*.png *.jpg *.jpeg *.bmp *.webp)')
             if not path:
                 return
             try:
                 updated.parameters = load_image(path)
             except (OSError, ValueError) as error:
                 logging.getLogger('clustsystem.ui').warning('%s', error)
-                QMessageBox.critical(self.window, 'Cannot load image', str(error))
+                QMessageBox.critical(self.window, 'Не удалось загрузить изображение', str(error))
                 return
         self._update_dataset(original, updated)
 
@@ -141,20 +138,20 @@ class DatasetController(QObject):
             return
         original = self.manager.get(config_id)
         if original.definition_id == MERGED_DATASET_ID:
-            name, accepted = QInputDialog.getText(self.window, 'Rename merged dataset', 'Name:', text=original.name)
+            name, accepted = QInputDialog.getText(self.window, 'Переименовать объединённый набор данных', 'Название:', text=original.name)
             if accepted and name.strip():
                 updated = deepcopy(original)
                 updated.name = name.strip()
                 self._update_dataset(original, updated)
             elif accepted:
-                QMessageBox.warning(self.window, 'Invalid name', 'The name cannot be empty.')
+                QMessageBox.warning(self.window, 'Недопустимое название', 'Название не может быть пустым.')
             return
         if original.definition_id == IMAGE_ID:
             self.edit_image(original)
             return
         if original.definition_id not in GenerationStrategiesManager.available():
-            QMessageBox.warning(self.window, 'Generator unavailable',
-                                'This configuration cannot be edited until its generator is available.')
+            QMessageBox.warning(self.window, 'Генератор недоступен',
+                                'Эту конфигурацию нельзя редактировать, пока её генератор недоступен.')
             return
         dialog = GeneratorSelection(self.window, existing_names=self.manager.names('dataset'),
                                     initial_config=original.to_generation())
@@ -180,7 +177,7 @@ class DatasetController(QObject):
         except (OSError, ValueError, KeyError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager._configs = before
-            QMessageBox.critical(self.window, 'Cannot save configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось сохранить конфигурацию', str(error))
             return False
         self.refresh_datasets()
         return True
@@ -194,7 +191,7 @@ class DatasetController(QObject):
                 if config.definition_id == MERGED_DATASET_ID:
                     return deepcopy(config.parameters['members'])
                 if config.definition_id not in GenerationStrategiesManager.available():
-                    raise ValueError('Only available generated datasets can be merged.')
+                    raise ValueError('Объединять можно только доступные сгенерированные наборы данных.')
                 return [asdict(config)]
             combined = members(source) + members(target)
             generate_merged_dataset({'members': combined}, sample_limit=PREVIEW_SAMPLE_LIMIT)
@@ -202,7 +199,7 @@ class DatasetController(QObject):
                                  {'members': combined}, enabled=source.enabled or target.enabled)
         except (KeyError, ValueError, TypeError, OverflowError, MemoryError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
-            QMessageBox.warning(self.window, 'Cannot merge datasets', str(error))
+            QMessageBox.warning(self.window, 'Не удалось объединить наборы данных', str(error))
             return
         self._replace_datasets([source, target], [merged])
 
@@ -216,7 +213,7 @@ class DatasetController(QObject):
             members = [SavedConfig(**member) for member in original.parameters['members']]
         except (KeyError, TypeError, ValueError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
-            QMessageBox.warning(self.window, 'Cannot split dataset', str(error))
+            QMessageBox.warning(self.window, 'Не удалось разделить набор данных', str(error))
             return
         self._replace_datasets([original], members)
 
@@ -237,7 +234,7 @@ class DatasetController(QObject):
         except (OSError, ValueError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.update(original)
-            QMessageBox.critical(self.window, 'Cannot save configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось сохранить конфигурацию', str(error))
             return
         self.refresh_datasets()
 
@@ -251,7 +248,7 @@ class DatasetController(QObject):
         except (OSError, ValueError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.add(original)
-            QMessageBox.critical(self.window, 'Cannot delete configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось удалить конфигурацию', str(error))
             return
         self.refresh_datasets()
 

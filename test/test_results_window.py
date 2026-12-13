@@ -64,7 +64,7 @@ class ResultsWindowTests(unittest.TestCase):
 
     def test_log_console_and_progress_bar(self):
         import logging
-        self.assertIn('Registered algorithm:', self.window.log_console.toPlainText())
+        self.assertIn('Зарегистрирован алгоритм:', self.window.log_console.toPlainText())
         logging.getLogger('clustsystem.test').warning('console test event')
         self.app.processEvents()
         self.assertIn('console test event', self.window.log_console.toPlainText())
@@ -135,15 +135,15 @@ class ResultsWindowTests(unittest.TestCase):
                 patch('src.ui.logs.log_console_controller.QMessageBox.warning') as warning:
             self.window.logs.save_logs()
         warning.assert_called_once()
-        self.assertIn('Could not save logs', self.window.log_console.toPlainText())
+        self.assertIn('Не удалось сохранить журнал', self.window.log_console.toPlainText())
 
     def test_preparation_progress_and_metrics_are_visible(self):
         from src.core.results_execution import ResultRecord
         self.window._preparation_progress(1, 3, 'Moons')
         self.assertEqual(self.window.progress_bar.maximum(), 3)
         self.assertEqual(self.window.progress_bar.value(), 1)
-        self.assertIn('Preparing', self.window.progress_bar.format())
-        self.assertIn('Moons', self.window.statusBar().currentMessage())
+        self.assertIn('Подготовка', self.window.progress_bar.toolTip())
+        self.assertIn('Moons', self.window.progress_bar.toolTip())
         self.window._results_progress(2, 9)
         self.assertEqual(self.window.progress_bar.maximum(), 9)
         self.assertEqual(self.window.progress_bar.value(), 2)
@@ -152,8 +152,8 @@ class ResultsWindowTests(unittest.TestCase):
         self.window._results_received(result)
         self.app.processEvents()
         text = self.window.log_console.toPlainText()
-        for label in ('Run time: 0.125 s', 'Dunn index: 0.3', 'Dunn index (mean): 1.2',
-                      'Davies–Bouldin index: 0.7'):
+        for label in ('Время выполнения: 0.125 с', 'Индекс Данна: 0.3', 'Средний индекс Данна: 1.2',
+                      'Индекс Дэвиса — Болдина: 0.7'):
             self.assertIn(label, text)
 
     def test_background_thread_log_reaches_console(self):
@@ -170,12 +170,12 @@ class ResultsWindowTests(unittest.TestCase):
         from types import SimpleNamespace
         self.window.run_results()
         self.window._results_worker.resultReady.emit(SimpleNamespace(
-            dataset_name='Broken dataset', algorithm_name='Algorithm', error='MemoryError',
+            dataset_name='Broken dataset', algorithm_name='Алгоритм', error='MemoryError',
             dataset_id='d', algorithm_id='a', points=None, labels=None, accuracy=None, image_shape=None))
         self.app.processEvents()
         text = self.window.log_console.toPlainText()
-        self.assertIn('Starting clustering', text)
-        self.assertIn('Clustering failed for Broken dataset / Algorithm: MemoryError', text)
+        self.assertIn('Запуск кластеризации', text)
+        self.assertIn('Ошибка кластеризации для Broken dataset / Алгоритм: MemoryError', text)
 
     @patch('src.ui.main_window.main_window.ResultsWorker', FakeWorker)
     def test_run_progress_busy_and_close(self):
@@ -207,18 +207,18 @@ class ResultsWindowTests(unittest.TestCase):
         worker = self.window._results_worker
         self.window.results_page.run_button.click()
         self.assertTrue(worker.cancelled)
-        self.assertEqual(self.window.results_page.run_button.text(), 'Cancelling...')
-        self.assertIn('Cancelling', self.window.statusBar().currentMessage())
+        self.assertEqual(self.window.results_page.run_button.text(), 'Отмена...')
+        self.assertIn('Отмена', self.window.statusBar().currentMessage())
         worker.finished.emit()
         self.app.processEvents()
-        self.assertEqual(self.window.statusBar().currentMessage(), 'Clustering run cancelled')
-        self.assertEqual(self.window.results_page.run_button.text(), 'Run')
+        self.assertEqual(self.window.statusBar().currentMessage(), 'Кластеризация отменена')
+        self.assertEqual(self.window.results_page.run_button.text(), 'Запустить')
         self.assertTrue(self.window.dataset_cards.isEnabled())
         self.assertTrue(self.window.algorithm_cards.isEnabled())
         self.window.run_results()
-        self.assertEqual(self.window.statusBar().currentMessage(), 'Preparing datasets...')
+        self.assertEqual(self.window.statusBar().currentMessage(), 'Подготовка датасетов...')
         self.window._results_worker.finished.emit()
-        self.assertEqual(self.window.statusBar().currentMessage(), 'Clustering run finished')
+        self.assertEqual(self.window.statusBar().currentMessage(), 'Кластеризация завершена')
 
     def test_real_run_and_regroup(self):
         import time

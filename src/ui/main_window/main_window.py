@@ -1,4 +1,3 @@
-"""Main window integration for saved algorithm configurations."""
 import logging
 from pathlib import Path
 
@@ -21,13 +20,13 @@ class MainWindow(QMainWindow):
         self.config_path = Path(config_path)
         form_file = QFile(str(Path(__file__).with_suffix('.ui')))
         if not form_file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise RuntimeError(f'Cannot open main window form: {form_file.errorString()}')
+            raise RuntimeError(f'Не удалось открыть форму главного окна: {form_file.errorString()}')
         try:
             form = QUiLoader().load(form_file)
         finally:
             form_file.close()
         if form is None:
-            raise RuntimeError('Cannot load main window form')
+            raise RuntimeError('Не удалось загрузить форму главного окна')
         self.resize(form.size())
         self.setWindowTitle('ClustSystem')
         self.setCentralWidget(form.takeCentralWidget())
@@ -63,12 +62,12 @@ class MainWindow(QMainWindow):
         datasets = self.manager.enabled('dataset')
         algorithms = self.manager.enabled('algorithm')
         if not datasets or not algorithms:
-            QMessageBox.information(self, 'Nothing to run',
-                                    'Enable at least one dataset and one algorithm.')
+            QMessageBox.information(self, 'Нечего запускать',
+                                    'Включите хотя бы один набор данных и один алгоритм.')
             return
         self._run_cancel_requested = False
-        self.statusBar().showMessage('Preparing datasets...')
-        logging.getLogger('clustsystem.run').info('Starting clustering: %d datasets × %d algorithms', len(datasets), len(algorithms))
+        self.statusBar().showMessage('Подготовка наборов данных...')
+        logging.getLogger('clustsystem.run').info('Запуск кластеризации: наборов данных - %d, алгоритмов - %d', len(datasets), len(algorithms))
         self.results_page.clear_results()
         self.results_page.set_run_order(datasets, algorithms)
         self.results_page.set_running(True)
@@ -89,14 +88,14 @@ class MainWindow(QMainWindow):
     def _results_received(self, result):
         logger = logging.getLogger('clustsystem.run')
         if result.error:
-            logger.error('Clustering failed for %s / %s: %s', result.dataset_name, result.algorithm_name, result.error)
+            logger.error('Ошибка кластеризации для %s / %s: %s', result.dataset_name, result.algorithm_name, result.error)
         else:
             def metric(name, seconds=False):
                 value = getattr(result, name, None)
-                return 'N/A' if value is None else f'{value:.6g}' + (' s' if seconds else '')
+                return 'N/A' if value is None else f'{value:.6g}' + (' с' if seconds else '')
             logger.info(
-                'Clustering completed for %s / %s | Run time: %s | Dunn index: %s | '
-                'Dunn index (mean): %s | Davies–Bouldin index: %s',
+                'Кластеризация завершена для %s / %s | Время выполнения: %s | Индекс Данна: %s | '
+                'Средний индекс Данна: %s | Индекс Дэвиса - Болдина: %s',
                 result.dataset_name, result.algorithm_name, metric('run_time', True),
                 metric('dunn_index'), metric('dunn_index_mean'), metric('davies_bouldin_index'))
         self.results_page.add_result(result)
@@ -104,27 +103,24 @@ class MainWindow(QMainWindow):
     def _preparation_progress(self, completed, total, name):
         self.progress_bar.setRange(0, total)
         self.progress_bar.setValue(completed)
-        self.progress_bar.setToolTip(f'Preparing dataset: {name}')
-        if not self._run_cancel_requested:
-            self.statusBar().showMessage(f'Preparing dataset {min(completed + 1, total)} / {total}: {name}')
+        self.progress_bar.setToolTip(f'Подготовка набора данных: {name}')
 
     def _results_progress(self, completed, total):
-        self.progress_bar.setToolTip('Clustering dataset / algorithm pairs')
+        self.progress_bar.setToolTip('Кластеризация пар «набор данных - алгоритм»')
         if not self._run_cancel_requested:
-            self.statusBar().showMessage('Clustering in progress...')
+            self.statusBar().showMessage('Проведение кластеризации...')
         self.progress_bar.setMaximum(total)
         self.progress_bar.setValue(completed)
 
     def cancel_results(self):
-        """Request cancellation without blocking the GUI event loop."""
         worker = self._results_worker
         if worker is None:
             return
         self._run_cancel_requested = True
-        logging.getLogger('clustsystem.run').info('Cancellation requested')
+        logging.getLogger('clustsystem.run').info('Запрошена отмена')
         worker.request_cancel()
         self.results_page.set_running(True, cancelling=True)
-        self.statusBar().showMessage('Cancelling the current run...')
+        self.statusBar().showMessage('Отмена кластеризации...')
 
     def _results_finished(self):
         worker = self.sender() or self._results_worker
@@ -133,7 +129,7 @@ class MainWindow(QMainWindow):
             if worker is not None:
                 worker.deleteLater()
             return
-        outcome = 'Clustering run cancelled' if self._run_cancel_requested else 'Clustering run finished'
+        outcome = 'Кластеризация отменена' if self._run_cancel_requested else 'Кластеризация завершена'
         logging.getLogger('clustsystem.run').info(outcome)
         self.statusBar().showMessage(outcome, 5000)
         self._run_cancel_requested = False
@@ -151,7 +147,7 @@ class MainWindow(QMainWindow):
         if self._results_worker is not None:
             self._close_after_run = True
             self.cancel_results()
-            self.statusBar().showMessage('Cancelling the current run before closing...')
+            self.statusBar().showMessage('Завершение кластеризации перед закрытием...')
             event.ignore()
             return
         super().closeEvent(event)

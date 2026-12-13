@@ -1,4 +1,3 @@
-"""Reusable results page for displaying clustering run output."""
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QFile, QIODevice, QPoint, QTimer, Qt, Signal
@@ -12,8 +11,6 @@ from src.widgets.result_card.result_card import ResultCard
 
 
 class ResultsPage(QWidget):
-    """Responsive, lazily rendered run results with local grouping controls."""
-
     runRequested = Signal()
     stopRequested = Signal()
     MIN_CARD_WIDTH = 300
@@ -24,13 +21,13 @@ class ResultsPage(QWidget):
         super().__init__(parent)
         form_file = QFile(str(Path(__file__).with_suffix('.ui')))
         if not form_file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise RuntimeError(f'Cannot open results page form: {form_file.errorString()}')
+            raise RuntimeError(f'Не удалось открыть форму результатов: {form_file.errorString()}')
         try:
             self.ui = QUiLoader().load(form_file, self)
         finally:
             form_file.close()
         if self.ui is None:
-            raise RuntimeError('Cannot load results page form')
+            raise RuntimeError('Не удалось загрузить форму результатов')
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.ui)
@@ -61,11 +58,10 @@ class ResultsPage(QWidget):
         self._set_empty_state()
 
     def set_running(self, running: bool, *, cancelling: bool = False):
-        """Switch the primary action between Run and a responsive Stop control."""
         self._running = bool(running)
         self.run_button.setEnabled(True)
         self.clear_button.setEnabled(not self._running)
-        self.run_button.setText('Cancelling...' if cancelling else ('Stop' if self._running else 'Run'))
+        self.run_button.setText('Отмена...' if cancelling else ('Остановить' if self._running else 'Запустить'))
 
     def _run_or_stop(self):
         if self._running:
@@ -74,7 +70,6 @@ class ResultsPage(QWidget):
             self.runRequested.emit()
 
     def clear_results(self):
-        """Remove all result cards without affecting the current grouping preference."""
         if self._running:
             return
         for card in self._cards_by_record.values():
@@ -87,7 +82,6 @@ class ResultsPage(QWidget):
         self._set_empty_state()
 
     def set_run_order(self, datasets, algorithms):
-        """Keep the configuration order, independent of process completion order."""
         self._dataset_order = {config.id: index for index, config in enumerate(datasets)}
         self._algorithm_order = {config.id: index for index, config in enumerate(algorithms)}
 
@@ -99,7 +93,6 @@ class ResultsPage(QWidget):
         return (dataset, algorithm) if self.group_by_dataset.isChecked() else (algorithm, dataset)
 
     def add_result(self, record):
-        """Append a result object exposing the :class:`ResultRecord` fields."""
         self._records.append(record)
         self._records.sort(key=self._record_key)
         card = ResultCard(record, self.contents)
@@ -132,11 +125,11 @@ class ResultsPage(QWidget):
     def _group_info(self, record):
         if self.group_by_dataset.isChecked():
             return (getattr(record, 'dataset_id', None) or 'unnamed-dataset',
-                    getattr(record, 'dataset_name', None) or getattr(record, 'dataset_id', 'Unnamed'),
-                    getattr(record, 'algorithm_name', None) or getattr(record, 'algorithm_id', 'Unnamed'))
+                    getattr(record, 'dataset_name', None) or getattr(record, 'dataset_id', 'Без названия'),
+                    getattr(record, 'algorithm_name', None) or getattr(record, 'algorithm_id', 'Без названия'))
         return (getattr(record, 'algorithm_id', None) or 'unnamed-algorithm',
-                getattr(record, 'algorithm_name', None) or getattr(record, 'algorithm_id', 'Unnamed'),
-                getattr(record, 'dataset_name', None) or getattr(record, 'dataset_id', 'Unnamed'))
+                getattr(record, 'algorithm_name', None) or getattr(record, 'algorithm_id', 'Без названия'),
+                getattr(record, 'dataset_name', None) or getattr(record, 'dataset_id', 'Без названия'))
 
     def _place_card(self, card, record):
         key, group_title, card_title = self._group_info(record)
@@ -181,7 +174,6 @@ class ResultsPage(QWidget):
         return max(1, (width + self.SPACING) // (self.MIN_CARD_WIDTH + self.SPACING))
 
     def _clear_groups(self, *, preserve_cards=True):
-        """Retain cards when regrouping; delete them with their groups when clearing."""
         for box, grid, cards in self._groups.values():
             while grid.count():
                 grid.takeAt(0)
@@ -196,7 +188,7 @@ class ResultsPage(QWidget):
     def _set_empty_state(self):
         if self._records or getattr(self, '_empty_label', None) is not None:
             return
-        self._empty_label = QLabel('No results yet. Configure selections and choose Run.', self.contents)
+        self._empty_label = QLabel('Результатов пока нет. Выберите наборы данных и алгоритмы и нажмите «Запустить».', self.contents)
         self._empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._empty_label.setStyleSheet('color: #666; padding: 32px;')
         self.contents_layout.insertWidget(0, self._empty_label)

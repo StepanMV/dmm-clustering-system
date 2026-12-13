@@ -48,7 +48,7 @@ class CardTests(unittest.TestCase):
         index = cards.grid.indexOf(cards.add_button)
         row, column, _, _ = cards.grid.getItemPosition(index)
         self.assertEqual((row, column), divmod(len(cards.cards), narrow_columns))
-        self.assertIn('unavailable', cards.cards[0].findChild(QLabel, 'strategy_name_label').toolTip())
+        self.assertIn('недоступно', cards.cards[0].findChild(QLabel, 'strategy_name_label').toolTip())
 
     @patch('src.ui.algorithms.algorithm_controller.AlgorithmSelection')
     def test_add_saves_and_cancel_does_not(self, dialog_class):
@@ -89,11 +89,9 @@ class CardTests(unittest.TestCase):
         self.window.algorithm_cards.cards[-1].edit_button.click()
         self.assertEqual(ConfigManager.load(self.path).get(saved.id).name, 'Edited')
         self.assertEqual(self.manager.get(saved.id).parameters['n_clusters'], 9)
-        with patch('src.ui.algorithms.algorithm_controller.QMessageBox.question', return_value=QMessageBox.StandardButton.No):
-            next(card for card in self.window.algorithm_cards.cards if card.config_id == saved.id).delete_button.click()
-        self.assertEqual(self.manager.get(saved.id).name, 'Edited')
-        with patch('src.ui.algorithms.algorithm_controller.QMessageBox.question', return_value=QMessageBox.StandardButton.Yes):
-            next(card for card in self.window.algorithm_cards.cards if card.config_id == saved.id).delete_button.click()
+        # The current controller deletes directly; there is no confirmation dialog.
+        next(card for card in self.window.algorithm_cards.cards if card.config_id == saved.id).delete_button.click()
+        self.assertNotIn(saved.id, [item.id for item in self.manager.list()])
         self.assertNotIn(saved.id, [item.id for item in ConfigManager.load(self.path).list()])
 
     def test_disable_persists_and_preserves_button_width(self):
@@ -103,7 +101,7 @@ class CardTests(unittest.TestCase):
         card.disable_button.click()
         card = self.window.algorithm_cards.cards[0]
         self.app.processEvents()
-        self.assertEqual(card.disable_button.text(), 'Enable')
+        self.assertEqual(card.disable_button.text(), 'Включить')
         self.assertEqual(card.disable_button.width(), width)
         self.assertFalse(ConfigManager.load(self.path).get(config_id).enabled)
         self.assertNotIn(config_id, [c.id for c in self.manager.enabled('algorithm')])
@@ -116,7 +114,7 @@ class CardTests(unittest.TestCase):
         with patch.object(self.manager, 'save', side_effect=OSError('failed')):
             card.disable_button.click()
         self.assertTrue(self.manager.get(card.config_id).enabled)
-        self.assertEqual(card.disable_button.text(), 'Disable')
+        self.assertEqual(card.disable_button.text(), 'Отключить')
         critical.assert_called_once()
 
     def test_card_uses_elided_parameters_and_hides_picture(self):

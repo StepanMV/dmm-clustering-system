@@ -40,8 +40,8 @@ class MergeTests(unittest.TestCase):
     def test_merge_repeated_split_and_reload(self):
         cards = self.window.dataset_cards.cards
         cards[0].merge_button.click()
-        self.assertEqual(cards[0].merge_button.text(), 'Cancel')
-        self.assertEqual(cards[1].merge_button.text(), 'Apply')
+        self.assertEqual(cards[0].merge_button.text(), 'Отмена')
+        self.assertEqual(cards[1].merge_button.text(), 'Применить')
         cards[1].merge_button.click()
         records = self.manager.list('dataset')
         merged = next(x for x in records if x.definition_id == MERGED_DATASET_ID)
@@ -67,7 +67,7 @@ class MergeTests(unittest.TestCase):
         cards = self.window.dataset_cards.cards
         cards[0].merge_button.click()
         cards[0].merge_button.click()
-        self.assertEqual(cards[1].merge_button.text(), 'Merge')
+        self.assertEqual(cards[1].merge_button.text(), 'Объединить')
         with patch.object(self.manager, 'save', side_effect=OSError('failed')), patch('src.ui.datasets.dataset_controller.QMessageBox.critical'):
             self.window.dataset_controller.merge_datasets(self.original[0].id, self.original[1].id)
         self.assertEqual(self.manager.list('dataset'), self.original)
@@ -81,7 +81,7 @@ class MergeTests(unittest.TestCase):
     def test_dimension_mismatch_and_image_controls(self):
         dna = Manager.create_config('make_dna'); dna.name = 'DNA'
         saved = self.manager.add_generation(dna)
-        image = self.manager.add(SavedConfig('dataset', 'image', 'Image', {}))
+        image = self.manager.add(SavedConfig('dataset', 'image', 'Изображение', {}))
         self.window.dataset_controller.refresh_datasets()
         with patch('src.ui.datasets.dataset_controller.QMessageBox.warning') as warning:
             self.window.dataset_controller.merge_datasets(saved.id, self.original[0].id)

@@ -1,4 +1,3 @@
-"""Bounded, self-contained image dataset encoding and decoding."""
 import base64
 import binascii
 from pathlib import Path
@@ -13,13 +12,13 @@ MAX_PIXELS = 4 * 1024 * 1024
 
 def decode_image(data):
     if not isinstance(data, str) or len(data) > 4 * ((MAX_BYTES + 2) // 3):
-        raise ValueError('Image data is missing or too large')
+        raise ValueError('Данные изображения отсутствуют или слишком велики')
     try:
         raw = base64.b64decode(data, validate=True)
     except (ValueError, binascii.Error) as error:
-        raise ValueError('Invalid image data') from error
+        raise ValueError('Недопустимые данные изображения') from error
     if not raw or len(raw) > MAX_BYTES:
-        raise ValueError('Image must be no larger than 4 MiB')
+        raise ValueError('Размер изображения не должен превышать 4 МиБ')
     buffer = QBuffer()
     buffer.setData(QByteArray(raw))
     buffer.open(QIODevice.OpenModeFlag.ReadOnly)
@@ -27,17 +26,17 @@ def decode_image(data):
     size = reader.size()
     if (not size.isValid() or size.width() > MAX_DIMENSION or size.height() > MAX_DIMENSION
             or size.width() * size.height() > MAX_PIXELS):
-        raise ValueError('Invalid image or image dimensions exceed the limit')
+        raise ValueError('Изображение недопустимо или его размеры превышают ограничение')
     image = reader.read()
     if image.isNull():
-        raise ValueError('The image could not be decoded')
+        raise ValueError('Не удалось декодировать изображение')
     return image
 
 
 def load_image(path):
     path = Path(path)
     if path.stat().st_size > MAX_BYTES:
-        raise ValueError('Image must be no larger than 4 MiB')
+        raise ValueError('Размер изображения не должен превышать 4 МиБ')
     data = base64.b64encode(path.read_bytes()).decode('ascii')
     image = decode_image(data)
     return {'data': data, 'width': image.width(), 'height': image.height()}

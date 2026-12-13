@@ -60,10 +60,10 @@ class GeneratorSelectionTests(unittest.TestCase):
 
     def test_preview_errors_and_cancel(self):
         with patch('src.ui.generator_selection.generator_selection.GenerationStrategiesManager.create',
-                   side_effect=ValueError('invalid data')):
+                   side_effect=ValueError('недопустим')):
             self.dialog._update_preview()
         self.assertFalse(self.dialog.confirm_button.isEnabled())
-        self.assertIn('invalid data', self.dialog.preview.toolTip())
+        self.assertIn('недопустим', self.dialog.preview.toolTip())
         self.dialog.reject()
         self.assertIsNone(self.dialog.selected_config())
 
@@ -107,7 +107,7 @@ class GeneratorSelectionTests(unittest.TestCase):
         config.parameters['n_samples'] = dialog.PREVIEW_SAMPLE_LIMIT + 1
         dialog._update_preview()
         self.assertEqual(config.parameters['n_samples'], dialog.PREVIEW_SAMPLE_LIMIT + 1)
-        self.assertIn('limited', dialog.preview.toolTip())
+        self.assertIn('ограничен', dialog.preview.toolTip())
 
     def test_edit_preserves_original(self):
         from src.core.generation_strategy_manager import GenerationStrategiesManager

@@ -1,4 +1,3 @@
-"""Log console presentation and toolbar actions."""
 import logging
 import re
 from pathlib import Path
@@ -15,9 +14,9 @@ class LogConsoleController(QObject):
         self.console = window.findChild(QPlainTextEdit, 'log_console')
         self.console.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         for name, icon, label, action in (
-            ('clear_logs_button', 'delete.png', 'Clear logs', self.console.clear),
-            ('save_logs_button', 'download.png', 'Save logs to file', self.save_logs),
-            ('copy_logs_button', 'copy.png', 'Copy logs to clipboard', self.copy_logs),
+            ('clear_logs_button', 'delete.png', 'Очистить журнал', self.console.clear),
+            ('save_logs_button', 'download.png', 'Сохранить журнал в файл', self.save_logs),
+            ('copy_logs_button', 'copy.png', 'Скопировать журнал в буфер обмена', self.copy_logs),
         ):
             button = window.findChild(QToolButton, name)
             button.setIcon(QIcon(f':/icons/{icon}'))
@@ -35,7 +34,6 @@ class LogConsoleController(QObject):
 
     @Slot(str)
     def _append_log(self, message):
-        """Append literal log text, coloring only its fixed-width severity field."""
         console = self.console
         scrollbar = console.verticalScrollBar()
         follow = scrollbar.value() >= scrollbar.maximum()
@@ -68,12 +66,12 @@ class LogConsoleController(QObject):
 
     def save_logs(self):
         filename, _ = QFileDialog.getSaveFileName(
-            self.window, 'Save logs', 'clustering.log', 'Log files (*.log);;Text files (*.txt);;All files (*)')
+            self.window, 'Сохранить журнал', 'clustering.log', 'Файлы журнала (*.log);;Текстовые файлы (*.txt);;Все файлы (*)')
         if not filename:
             return
         try:
             Path(filename).write_text(self.console.toPlainText(), encoding='utf-8')
         except OSError as error:
-            logging.getLogger('clustsystem.logs').exception('Could not save logs')
-            QMessageBox.warning(self.window, 'Save logs', f'Could not save logs: {error}')
+            logging.getLogger('clustsystem.logs').exception('Не удалось сохранить журнал')
+            QMessageBox.warning(self.window, 'Сохранить журнал', f'Не удалось сохранить журнал: {error}')
 

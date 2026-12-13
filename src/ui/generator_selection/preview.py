@@ -1,4 +1,3 @@
-"""Shared full and thumbnail rendering for generated datasets."""
 from io import BytesIO
 import numpy as np
 from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -15,9 +14,9 @@ OTHER_COLOR = '#666666'
 def render_generation_preview(result, figure=None, *, thumbnail=False):
     points = result.points
     if not len(points) or points.shape[1] < 1 or not np.isfinite(points).all():
-        raise ValueError('Preview requires finite, nonempty points')
+        raise ValueError('Для предпросмотра нужен непустой набор точек с конечными координатами')
     if any(not np.isfinite(guide).all() for guide in result.guides):
-        raise ValueError('Preview requires finite guides')
+        raise ValueError('Для предпросмотра нужны направляющие с конечными координатами')
     figure = figure or Figure(figsize=(5, 5), dpi=110)
     figure.clear()
     is_3d = points.shape[1] >= 3
@@ -67,5 +66,5 @@ def render_thumbnail(result):
     figure.savefig(data, format='png', dpi=100)
     pixmap = QPixmap()
     if not pixmap.loadFromData(data.getvalue(), 'PNG'):
-        raise ValueError('Could not render preview')
+        raise ValueError('Не удалось отобразить предпросмотр')
     return pixmap

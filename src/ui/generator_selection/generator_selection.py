@@ -1,4 +1,3 @@
-"""Generator selection dialog and dataset preview."""
 from copy import deepcopy
 from pathlib import Path
 
@@ -19,20 +18,20 @@ class GeneratorSelection(QDialog):
 
     def __init__(self, parent=None, *, existing_names=(), initial_config=None):
         super().__init__(parent)
-        self.setWindowTitle('Generator selection')
+        self.setWindowTitle('Выбор генератора')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         self.resize(1000, 650)
         loader = QUiLoader()
         loader.registerCustomWidget(InteractivePreview)
         file = QFile(str(Path(__file__).with_suffix('.ui')))
         if not file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise RuntimeError(f'Cannot open generator form: {file.errorString()}')
+            raise RuntimeError(f'Не удалось открыть форму генератора: {file.errorString()}')
         try:
             self.ui = loader.load(file, self)
         finally:
             file.close()
         if self.ui is None:
-            raise RuntimeError('Cannot load generator form')
+            raise RuntimeError('Не удалось загрузить форму генератора')
         layout = QVBoxLayout(self)
         self.splitter = QSplitter(Qt.Orientation.Horizontal, self)
         self.parameter_editor = StrategyParameters(parent=self.splitter)
@@ -82,7 +81,7 @@ class GeneratorSelection(QDialog):
         self.cancel_button.clicked.connect(self.reject)
         if initial_config is not None:
             if initial_config.strategy_id not in self._ids:
-                raise ValueError(f'Generator unavailable: {initial_config.strategy_id}')
+                raise ValueError(f'Генератор недоступен: {initial_config.strategy_id}')
             self._configs[initial_config.strategy_id] = deepcopy(initial_config)
             if initial_config.strategy_id == 'make_dna':
                 # Preserve the behavior of records saved before noise was exposed.
@@ -94,7 +93,7 @@ class GeneratorSelection(QDialog):
             self.confirm_button.setEnabled(False)
             self.prev_button.setEnabled(False)
             self.next_button.setEnabled(False)
-            self.preview.setToolTip('No generators available.')
+            self.preview.setToolTip('Нет доступных генераторов.')
 
     def _select(self, index):
         if not self._ids:
@@ -121,8 +120,8 @@ class GeneratorSelection(QDialog):
         self.next_button.setEnabled(not self._editing and len(self._ids) > 1)
         if self._editing:
             for button in (self.prev_button, self.next_button):
-                button.setToolTip('Navigation unavailable while editing a saved dataset')
-        self.preview.setAccessibleDescription(f'Generator {index + 1} of {len(self._ids)}')
+                button.setToolTip('Переключение недоступно при редактировании сохранённого набора данных')
+        self.preview.setAccessibleDescription(f'Генератор {index + 1} из {len(self._ids)}')
         self._update_preview()
 
     def _parameter_changed(self, key, value):
@@ -154,12 +153,12 @@ class GeneratorSelection(QDialog):
             dimensions = result.points.shape[1]
         except (ValueError, TypeError, OverflowError, MemoryError) as error:
             self.preview.clear()
-            self.preview.setToolTip(f'Preview unavailable: {error}')
+            self.preview.setToolTip(f'Предпросмотр недоступен: {error}')
             self.confirm_button.setEnabled(False)
             return
-        note = 'Showing first three dimensions.' if dimensions > 3 else 'Dataset preview'
+        note = 'Показаны первые три измерения.' if dimensions > 3 else 'Предпросмотр набора данных'
         if original_count > self.PREVIEW_SAMPLE_LIMIT:
-            note += f' Preview limited to {self.PREVIEW_SAMPLE_LIMIT} samples per generator.'
+            note += f' Предпросмотр ограничен {self.PREVIEW_SAMPLE_LIMIT} точками на генератор.'
         self.preview.setToolTip(note)
         self.confirm_button.setEnabled(True)
 

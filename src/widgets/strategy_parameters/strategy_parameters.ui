@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Форма</string>
   </property>
   <layout class="QVBoxLayout" name="vertical_layout">
    <item>
@@ -30,7 +30,7 @@
    <item>
     <widget class="QLabel" name="description_label">
      <property name="text">
-      <string>Groups similar data points into a specified number (k) of distinct clusters based on how close they are to each cluster's center. Best for discovering natural segments in numeric data when you already know how many groups you want to create.</string>
+      <string>Группирует похожие точки в заданное число (k) кластеров по расстоянию до их центров. Подходит для поиска групп в числовых данных, когда число кластеров известно заранее.</string>
      </property>
      <property name="wordWrap">
       <bool>true</bool>
@@ -48,7 +48,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Config name:</string>
+        <string>Название конфигурации:</string>
        </property>
       </widget>
      </item>
@@ -76,7 +76,7 @@
       </font>
      </property>
      <property name="text">
-      <string>Parameters</string>
+      <string>Параметры</string>
      </property>
     </widget>
    </item>

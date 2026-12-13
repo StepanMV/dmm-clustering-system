@@ -1,4 +1,3 @@
-"""Read-only algorithm feature table, filtering, and checkbox painting."""
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QSortFilterProxyModel, Qt
 from PySide6.QtWidgets import (QApplication, QStyledItemDelegate, QStyle,
                               QStyleOptionButton, QStyleOptionViewItem)
@@ -7,22 +6,29 @@ from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
 
 # The parameter count is a literature characteristic, not the number of controls.
+_FEATURE_TEXT = {
+    'Hierarchical': 'Иерархическая', 'Grid': 'Сеточная',
+    'Partitioning': 'Разбиение', 'Density': 'Плотностная', 'Model': 'Модельная',
+    'Low': 'Низкая', 'Intermediate': 'Средняя', 'High': 'Высокая',
+    'Numerical': 'Числовые', 'Discrete': 'Дискретные', 'Mixed': 'Смешанные',
+}
+
 _COLUMNS = (
-    ('Algorithm', None),
-    ('Category', 'category'),
-    ('Year', 'publication_year'),
-    ('Large datasets', 'large_dataset'),
-    ('High dimensional', 'high_dimensional'),
-    ('Streaming', 'stream_data'),
-    ('Spatial', 'spatial_data'),
-    ('Handles noise', 'handling_noise'),
-    ('Arbitrary shape', 'arbitrary_shape'),
-    ('Order independent', 'sequence_independent'),
-    ('Scalability', 'scalability'),
-    ('Parameters', 'parameters'),
-    ('Time complexity', 'time_complexity'),
-    ('Complexity class', 'time_complexity_class'),
-    ('Data type', 'data_type'),
+    ('Алгоритм', None),
+    ('Категория', 'category'),
+    ('Год', 'publication_year'),
+    ('Большие наборы данных', 'large_dataset'),
+    ('Высокая размерность', 'high_dimensional'),
+    ('Потоковые данные', 'stream_data'),
+    ('Пространственные данные', 'spatial_data'),
+    ('Обработка шума', 'handling_noise'),
+    ('Произвольная форма', 'arbitrary_shape'),
+    ('Независимость от порядка', 'sequence_independent'),
+    ('Масштабируемость', 'scalability'),
+    ('Параметры', 'parameters'),
+    ('Временная сложность', 'time_complexity'),
+    ('Класс сложности', 'time_complexity_class'),
+    ('Тип данных', 'data_type'),
 )
 _BOOLEAN_FIELDS = frozenset({
     'large_dataset', 'high_dimensional', 'stream_data', 'spatial_data',
@@ -33,8 +39,6 @@ _VALUE_ROLE = Qt.ItemDataRole.UserRole + 1
 
 
 class CenteredCheckBoxDelegate(QStyledItemDelegate):
-    """Paint boolean feature indicators in the center of their table cells."""
-
     def paint(self, painter, option, index):
         check_state = index.data(Qt.ItemDataRole.CheckStateRole)
         if check_state is None:
@@ -61,8 +65,6 @@ class CenteredCheckBoxDelegate(QStyledItemDelegate):
 
 
 class StrategyTableModel(QAbstractTableModel):
-    """Read-only descriptions of the strategies currently registered."""
-
     def __init__(self, parent=None):
         super().__init__(parent)
         self._ids = list(AlgorithmStrategiesManager.available())
@@ -79,7 +81,7 @@ class StrategyTableModel(QAbstractTableModel):
                 return _COLUMNS[section][0]
         if (role == Qt.ItemDataRole.ToolTipRole and orientation == Qt.Orientation.Horizontal
                 and 0 <= section < len(_COLUMNS) and _COLUMNS[section][1] == 'parameters'):
-            return 'Parameter count from the comparison table, not the number of editable settings.'
+            return 'Количество параметров из сравнительной таблицы, а не число редактируемых настроек.'
         return super().headerData(section, orientation, role)
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
@@ -98,24 +100,22 @@ class StrategyTableModel(QAbstractTableModel):
                 return '—'
             if field in _BOOLEAN_FIELDS:
                 return ''
-            return str(value)
+            return _FEATURE_TEXT.get(value, str(value)) if field is not None else str(value)
         if role == Qt.ItemDataRole.CheckStateRole and field in _BOOLEAN_FIELDS and value is not None:
             return Qt.CheckState.Checked if value else Qt.CheckState.Unchecked
         if role == Qt.ItemDataRole.ToolTipRole:
             if field is None:
                 return f'{description.name} ({strategy_id})\n{description.text_description}'.strip()
             if value is None:
-                return 'Unknown'
+                return 'Неизвестно'
             if field in _BOOLEAN_FIELDS:
-                return 'Yes' if value else 'No'
+                return 'Да' if value else 'Нет'
         if role == Qt.ItemDataRole.TextAlignmentRole and field in _BOOLEAN_FIELDS:
             return int(Qt.AlignmentFlag.AlignCenter)
         return None
 
 
 class StrategyFilterModel(QSortFilterProxyModel):
-    """Filter by name, identifier, or displayed feature values."""
-
     def __init__(self, parent=None):
         super().__init__(parent)
         self._query = ''
@@ -136,6 +136,8 @@ class StrategyFilterModel(QSortFilterProxyModel):
         first = model.index(source_row, 0, source_parent)
         values = [model.data(first, _ID_ROLE)]
         values.extend(model.data(model.index(source_row, column, source_parent), _VALUE_ROLE)
+                      for column in range(model.columnCount()))
+        values.extend(model.data(model.index(source_row, column, source_parent), Qt.ItemDataRole.DisplayRole)
                       for column in range(model.columnCount()))
         return any(self._query in str(value).casefold() for value in values if value is not None)
 

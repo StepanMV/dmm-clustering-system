@@ -30,6 +30,6 @@ for _module, _dependency in _OPTIONAL.items():
             raise
         unavailable[_module] = _dependency
         logging.getLogger('clustsystem.registry').warning(
-            'Algorithm %s unavailable: missing dependency %s', _module, _dependency)
+            'Алгоритм %s недоступен: отсутствует зависимость %s', _module, _dependency)
 
 __all__ = ['AlgorithmStrategiesManager', 'unavailable']

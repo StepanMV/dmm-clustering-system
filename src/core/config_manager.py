@@ -1,8 +1,3 @@
-"""Named configurations and versioned, atomic JSON persistence.
-
-The store deliberately does not resolve definition IDs against a registry, so
-configurations survive unavailable algorithms and future dataset generators.
-"""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -29,22 +24,20 @@ class SavedConfig:
     enabled: bool = True
 
     def to_strategy(self) -> AlgorithmStrategyConfig:
-        """Return an independent executable algorithm configuration."""
         if self.kind != 'algorithm':
-            raise ValueError('Not an algorithm configuration')
+            raise ValueError('Это не конфигурация алгоритма')
         return AlgorithmStrategyConfig(self.definition_id, deepcopy(self.parameters), self.name)
 
     def to_generation(self) -> GenerationStrategyConfig:
-        """Return an independent generation configuration."""
         if self.kind != 'dataset':
-            raise ValueError('Not a dataset configuration')
+            raise ValueError('Это не конфигурация набора данных')
         return GenerationStrategyConfig(self.definition_id, deepcopy(self.parameters), self.name)
 
 
 def _encode(value):
     if isinstance(value, float):
         if math.isnan(value):
-            raise ValueError('NaN cannot be stored')
+            raise ValueError('Нельзя сохранять NaN')
         if math.isinf(value):
             return {'$float': 'positive_infinity' if value > 0 else 'negative_infinity'}
     if value is None or isinstance(value, (str, bool, int, float)):
@@ -53,12 +46,12 @@ def _encode(value):
         return [_encode(item) for item in value]
     if isinstance(value, dict):
         if not all(isinstance(key, str) for key in value):
-            raise ValueError('Parameter dictionary keys must be strings')
+            raise ValueError('Ключи словаря параметров должны быть строками')
         encoded = {key: _encode(item) for key, item in value.items()}
         if '$float' in value or '$dict' in value:
             return {'$dict': [[key, item] for key, item in encoded.items()]}
         return encoded
-    raise ValueError(f'Unsupported parameter value: {type(value).__name__}')
+    raise ValueError(f'Неподдерживаемое значение параметра: {type(value).__name__}')
 
 
 def _decode(value):
@@ -67,26 +60,25 @@ def _decode(value):
     if isinstance(value, dict):
         if '$float' in value:
             if set(value) != {'$float'} or value['$float'] not in ('positive_infinity', 'negative_infinity'):
-                raise ValueError('Invalid infinity encoding')
+                raise ValueError('Недопустимое представление бесконечности')
             return math.inf if value['$float'] == 'positive_infinity' else -math.inf
         if '$dict' in value:
             if set(value) != {'$dict'} or not isinstance(value['$dict'], list):
-                raise ValueError('Invalid dictionary encoding')
+                raise ValueError('Недопустимое представление словаря')
             result = {}
             for pair in value['$dict']:
                 if not isinstance(pair, list) or len(pair) != 2 or not isinstance(pair[0], str) or pair[0] in result:
-                    raise ValueError('Invalid dictionary entry')
+                    raise ValueError('Недопустимый элемент словаря')
                 result[pair[0]] = _decode(pair[1])
             return result
         return {key: _decode(item) for key, item in value.items()}
     if isinstance(value, float) and not math.isfinite(value):
-        raise ValueError('Nonstandard JSON numbers are not supported')
+        raise ValueError('Нестандартные числа JSON не поддерживаются')
     return value
 
 
 
 def _migrate_generation(definition_id, parameters):
-    """Preserve the meaning of pre-v3 Gaussian noise, including merged members."""
     if not isinstance(parameters, dict):
         return parameters
     if definition_id in ('make_circles', 'make_moons', 'make_spheres', 'make_dna'):
@@ -100,7 +92,6 @@ def _migrate_generation(definition_id, parameters):
     return parameters
 
 class ConfigManager:
-    """Manage independent named records; changes persist only when saved."""
     VERSION = 3
 
     def __init__(self):
@@ -110,7 +101,6 @@ class ConfigManager:
         return deepcopy([c for c in self._configs.values() if kind is None or c.kind == kind])
 
     def enabled(self, kind: str | None = None) -> list[SavedConfig]:
-        """Return enabled records for a future execution run."""
         return [config for config in self.list(kind) if config.enabled]
 
     def get(self, config_id: str) -> SavedConfig:
@@ -119,7 +109,7 @@ class ConfigManager:
     def add(self, config: SavedConfig) -> SavedConfig:
         self._validate(config)
         if config.id in self._configs:
-            raise ValueError(f'Duplicate configuration ID: {config.id}')
+            raise ValueError(f'Повторяющийся идентификатор конфигурации: {config.id}')
         self._configs[config.id] = deepcopy(config)
         return deepcopy(config)
 
@@ -144,15 +134,15 @@ class ConfigManager:
     @staticmethod
     def _validate(config: SavedConfig) -> None:
         if not isinstance(config, SavedConfig):
-            raise ValueError('Expected a SavedConfig')
+            raise ValueError('Ожидается объект SavedConfig')
         for attribute in ('id', 'kind', 'definition_id', 'name'):
             value = getattr(config, attribute)
             if not isinstance(value, str) or not value.strip():
-                raise ValueError(f'{attribute} must be a non-empty string')
+                raise ValueError(f'{attribute} должно быть непустой строкой')
         if type(config.enabled) is not bool:
-            raise ValueError('enabled must be a boolean')
+            raise ValueError('Поле enabled должно иметь логическое значение')
         if not isinstance(config.parameters, dict):
-            raise ValueError('parameters must be a dictionary')
+            raise ValueError('Поле parameters должно быть словарём')
         _encode(config.parameters)
 
     def save(self, path: str | Path) -> None:
@@ -183,18 +173,18 @@ class ConfigManager:
         with Path(path).open(encoding='utf-8') as file:
             data = json.load(file, parse_constant=lambda value: (_ for _ in ()).throw(ValueError(f'Invalid JSON number: {value}')))
         if not isinstance(data, dict) or set(data) != {'version', 'configs'}:
-            raise ValueError('Invalid configuration file')
+            raise ValueError('Недопустимый файл конфигурации')
         if type(data['version']) is not int or data['version'] not in (1, 2, cls.VERSION):
-            raise ValueError(f"Unsupported configuration version: {data['version']!r}")
+            raise ValueError(f"Неподдерживаемая версия конфигурации: {data['version']!r}")
         if not isinstance(data['configs'], list):
-            raise ValueError('configs must be a list')
+            raise ValueError('Поле configs должно быть списком')
         manager = cls()
         for record in data['configs']:
             keys = {'id', 'kind', 'definition_id', 'name', 'parameters'}
             if data['version'] >= 2:
                 keys.add('enabled')
             if not isinstance(record, dict) or set(record) != keys:
-                raise ValueError('Invalid configuration record')
+                raise ValueError('Недопустимая запись конфигурации')
             parameters = _decode(record['parameters'])
             if data['version'] < 3 and record['kind'] == 'dataset':
                 parameters = _migrate_generation(record['definition_id'], parameters)

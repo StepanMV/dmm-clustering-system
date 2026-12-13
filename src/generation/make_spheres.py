@@ -1,4 +1,3 @@
-"""Generate uniformly sampled concentric spherical shells."""
 import numpy as np
 
 

@@ -1,4 +1,3 @@
-"""Qt thread bridge for the spawn-safe execution service."""
 from copy import deepcopy
 import logging
 
@@ -12,7 +11,6 @@ from src.core.results_execution import (
 
 
 class ResultsWorker(QThread):
-    """Coordinate process workers and emit results on the GUI thread."""
     resultReady = Signal(object)
     progressChanged = Signal(int, int)
     preparationProgress = Signal(int, int, str)
@@ -36,7 +34,7 @@ class ResultsWorker(QThread):
                     break
                 name = _get(config, 'name')
                 self.preparationProgress.emit(prepared, len(self._datasets), name)
-                logging.getLogger('clustsystem.run').info('Preparing dataset: %s', name)
+                logging.getLogger('clustsystem.run').info('Подготовка набора данных: %s', name)
                 materialized, error, was_cancelled = materialize_dataset_cancellable(
                     config, self.isInterruptionRequested)
                 if was_cancelled or self.isInterruptionRequested():
@@ -48,7 +46,7 @@ class ResultsWorker(QThread):
                 ident, _, name, _ = _config(config)
                 failed = DatasetRecord(ident, name, np.empty((0, 0)))
                 for algorithm in algorithms:
-                    self.resultReady.emit(_failure(failed, algorithm, f'Dataset unavailable: {error}'))
+                    self.resultReady.emit(_failure(failed, algorithm, f'Набор данных недоступен: {error}'))
                     completed += 1
             if self.isInterruptionRequested():
                 return
@@ -58,13 +56,13 @@ class ResultsWorker(QThread):
                 completed += 1
                 self.progressChanged.emit(completed, total)
         except Exception as error:
-            logging.getLogger('clustsystem.run').exception('Unexpected clustering run error')
+            logging.getLogger('clustsystem.run').exception('Непредвиденная ошибка при запуске кластеризации')
             # Unexpected setup failures still produce one visible outcome per pair.
             for config in self._datasets:
                 for algorithm in self._algorithms:
                     self.resultReady.emit(ResultRecord(_get(config, 'id'), _get(config, 'name'),
                         _get(algorithm, 'id'), _get(algorithm, 'name'), np.empty((0, 0)),
-                        None, None, None, f'Run failed: {error}'))
+                        None, None, None, f'Ошибка выполнения: {error}'))
                     completed += 1
                     self.progressChanged.emit(min(completed, total), total)
         finally:

@@ -11,12 +11,12 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Форма</string>
   </property>
   <layout class="QVBoxLayout" name="main_layout">
    <item><layout class="QHBoxLayout" name="horizontal_layout">
    <item>
-    <widget class="QPushButton" name="previous_button"><property name="toolTip"><string>Previous generator</string></property><property name="accessibleName"><string>Previous generator</string></property>
+    <widget class="QPushButton" name="previous_button"><property name="toolTip"><string>Предыдущий генератор</string></property><property name="accessibleName"><string>Предыдущий генератор</string></property>
      <property name="sizePolicy">
       <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
        <horstretch>0</horstretch>
@@ -24,7 +24,7 @@
       </sizepolicy>
      </property>
      <property name="text">
-      <string>&#8249;</string>
+      <string>‹</string>
      </property>
     </widget>
    </item>
@@ -32,7 +32,7 @@
     <widget class="InteractivePreview" name="graphics_view" native="true"/>
    </item>
    <item>
-    <widget class="QPushButton" name="next_button"><property name="toolTip"><string>Next generator</string></property><property name="accessibleName"><string>Next generator</string></property>
+    <widget class="QPushButton" name="next_button"><property name="toolTip"><string>Следующий генератор</string></property><property name="accessibleName"><string>Следующий генератор</string></property>
      <property name="sizePolicy">
       <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
        <horstretch>0</horstretch>
@@ -40,15 +40,15 @@
       </sizepolicy>
      </property>
      <property name="text">
-      <string>&#8250;</string>
+      <string>›</string>
      </property>
     </widget>
    </item>
   </layout></item>
    <item><layout class="QHBoxLayout" name="layout_actions">
     <item><spacer name="action_spacer"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
-    <item><widget class="QPushButton" name="confirm_button"><property name="text"><string>Confirm</string></property></widget></item>
-    <item><widget class="QPushButton" name="cancel_button"><property name="text"><string>Cancel</string></property></widget></item>
+    <item><widget class="QPushButton" name="confirm_button"><property name="text"><string>Подтвердить</string></property></widget></item>
+    <item><widget class="QPushButton" name="cancel_button"><property name="text"><string>Отмена</string></property></widget></item>
    </layout></item>
   </layout>
  </widget>

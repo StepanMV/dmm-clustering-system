@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Форма</string>
   </property>
   <layout class="QVBoxLayout" name="vertical_layout_3">
    <item>
@@ -19,14 +19,14 @@
      <item>
       <widget class="QLabel" name="value_label">
        <property name="text">
-        <string>TextLabel</string>
+        <string>Значение</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QCheckBox" name="infinity_checkbox">
        <property name="toolTip">
-        <string>Use infinity</string>
+        <string>Использовать бесконечность</string>
        </property>
        <property name="text">
         <string>∞</string>
@@ -98,7 +98,7 @@
            <item>
             <widget class="QLabel" name="minimum_label">
              <property name="text">
-              <string>Min:</string>
+              <string>Мин.:</string>
              </property>
             </widget>
            </item>
@@ -112,7 +112,7 @@
            <item>
             <widget class="QLabel" name="maximum_label">
              <property name="text">
-              <string>Max:</string>
+              <string>Макс.:</string>
              </property>
             </widget>
            </item>
@@ -126,7 +126,7 @@
            <item>
             <widget class="QLabel" name="step_label">
              <property name="text">
-              <string>Step:</string>
+              <string>Шаг:</string>
              </property>
             </widget>
            </item>

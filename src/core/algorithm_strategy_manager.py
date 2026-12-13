@@ -44,6 +44,7 @@ class AlgorithmStrategyDescription:
     text_description: str
     features: AlgorithmStrategyFeatures
 
+# implemented params (e.g. N = 5)
 @dataclass
 class AlgorithmStrategyConfig:
     strategy_id: str
@@ -74,7 +75,7 @@ class AlgorithmStrategiesManager:
                 raise ValueError(f"AlgorithmStrategy '{id}' already registered")
 
             cls._strategies[id] = strategy_class
-            logging.getLogger('clustsystem.registry').info('Registered algorithm: %s', id)
+            logging.getLogger('clustsystem.registry').info('Зарегистрирован алгоритм: %s', id)
             return strategy_class
 
         return decorator
