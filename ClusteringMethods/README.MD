@@ -1199,6 +1199,12 @@ class PreDeConClustering(
 
 - **normalize** (*bool*, по умолчанию True): Стандартизировать признаки с помощью StandardScaler перед кластеризацией. Параметр стратегии ConcreteStrategyPreDeCon, не входит в конструктор PreDeConClustering.
 
+**Значения параметров по умолчанию в GUI:**
+```python
+eps=0.3345, min_samples=5, max_dimensions=6,
+variance_thres=0.0205, kappa=11.0, n_jobs=1, normalize=True
+```
+
 **Источник:** [Исходный код PreDeCon](https://github.com/exioReed/PreDeCon) и `ClusteringMethods/PreDeConClustering.py`
 
 ### 32. Robust Single-Linkage (Робастная кластеризация одиночными связями)

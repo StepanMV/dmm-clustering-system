@@ -310,6 +310,39 @@ def test_strategy_integration():
         print(f'❌ Ошибка при интеграционном тесте: {e}')
         raise
 
+# ТЕСТ 6: ПРОВЕРКА КОРРЕКТИРОВОК
+
+def test_predecon_fixes():
+    '''Проверяет корректность внесённых исправлений'''
+    print('=' * 80)
+    print('ТЕСТ 6: Проверка корректировок PreDeCon')
+    print('=' * 80)
+    # Проверка учёта самой точки в её окрестности
+    X = np.array([
+        [0.00],
+        [0.01],
+        [0.02],
+        [0.03],
+        [0.04]
+    ])
+    labels = run_predecon(X, eps=0.5, min_samples=5, max_dimensions=1, variance_thres=0.01,
+        kappa=10.0, normalize=False)
+    assert count_clusters(labels) == 1, 'Ожидался один кластер!'
+    assert count_noise(labels) == 0, 'Шумовых точек быть не должно!'
+    print('✅ Учёт самой точки в окрестности: OK')
+    # Проверка нулевого порога локальной дисперсии
+    X = np.array([
+        [0.0],
+        [0.0],
+        [10.0]
+    ])
+    labels = run_predecon(X, eps=0.5, min_samples=2, max_dimensions=1, variance_thres=0.0,
+        kappa=10.0, normalize=False)
+    assert np.array_equal(labels, [0, 0, -1]), \
+        'Некорректная кластеризация при delta=0!'
+    print('✅ Нулевой порог локальной дисперсии: OK')
+    print()
+
 # MAIN
 
 def main():
@@ -325,6 +358,7 @@ def main():
     test_different_datasets()
     test_3d_clustering()
     test_strategy_integration()
+    test_predecon_fixes()
     print('=' * 80)
     print('✅ Все тесты завершены')
     print(f'📁 Графики сохранены в: {IMAGES_DIR}')

@@ -1,29 +1,33 @@
 """
 PreDeCon Clustering Algorithm Implementation
 Автор: Тихонюк Д.А. [dimatihmkvkn123@outlook.com]
-Последнее обновление: 2026-11-29
+Последнее обновление: 2026-12-13
 
-Кластеризация методом PreDeCon (Preference Density Connected Clustering)
+Кластеризация методом PreDeCon (Subspace Preference Weighted Density Connected Clustering)
 на основе predecon-exioreed.
 
-Алгоритм основан на DBSCAN и учитывает локальную значимость
+Алгоритм основан на концепции DBSCAN и учитывает локальную значимость
 признаков при формировании кластеров:
-1. Для каждой точки определяется epsilon-окрестность.
+
+1. Для каждой точки определяется евклидова epsilon-окрестность.
 2. Вычисляется локальная дисперсия признаков.
 3. Признаки с малой дисперсией получают повышенный вес.
-4. Определяются ядровые точки с учётом взвешенных расстояний.
+4. Определяются ядерные точки с учётом взвешенных окрестностей и предпочтительной размерности.
 5. Формируются кластеры на основе плотностной связности, остальные точки обозначаются как шум (-1).
 
 Особенности и ограничения:
+- Учитывается сама точка при вычислении локальных дисперсий и определении ядерных точек;
+- Поддерживается нулевой порог локальной дисперсии;
+- Взвешенные окрестности вычисляются без построения полной матрицы попарных расстояний;
 - Не требует заранее задавать количество кластеров;
 - Учитывает различную значимость признаков для разных групп точек;
 - Чувствителен к выбору гиперпараметров и масштабу данных;
 - Поддерживает опциональную стандартизацию признаков;
 - Может быть вычислительно затратным на больших наборах данных;
-- Для больших изображений применяется подвыборка с последующим назначением меток методом KNN.
+- Для изображений с количеством пикселей более 2500 применяется подвыборка с 
+последующим приближённым назначением меток остальным пикселям методом KNN.
 
-Источник:
-https://github.com/exioReed/PreDeCon
+Источник библиотечной реализации: https://github.com/exioReed/PreDeCon
 
 Библиотека: predecon-exioreed==0.1.1
 """
@@ -31,46 +35,218 @@ https://github.com/exioReed/PreDeCon
 import numpy as np
 import pandas as pd
 
-from predecon import PreDeCon
-from sklearn.neighbors import KNeighborsClassifier
+from predecon import PreDeCon # Copyright (c) 2020 Maximilian Kaulmann
+from sklearn.neighbors import KNeighborsClassifier, NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
 from ClusteringMethods.ClasteringAlgorithms import (
     Strategy,
     StrategyParamType,
     StrategyRunConfig,
-    StrategiesManager
+    StrategiesManager,
 )
 
 class PreDeConClustering:
     """
-    Класс кластеризации с использованием PreDeCon из predecon-exioreed.
-    Принимает многомерные данные, выполняет плотностную кластеризацию
-    с учетом локально предпочтительных признаков и возвращает метки
+    Обертка над библиотечной реализацией PreDeCon из predecon-exioreed
 
-    Parameters:
-    -----------
+    Принимает многомерные данные, выполняет плотностную кластеризацию
+    с учётом локально предпочтительных признаков и возвращает метки.
+    Использует вложенный класс PreDeConFix для исправления и оптимизации
+    отдельных этапов библиотечного алгоритма.
+
+    Parameters
+    ----------
     eps : float, default=0.9
-        Радиус окрестности точки
+        Радиус окрестности точки.
 
     min_samples : int, default=5
-        Минимальное количество точек для образования ядра кластера
+        Минимальное количество точек во взвешенной окрестности ядра,
+        включая саму рассматриваемую точку.
 
     max_dimensions : int, default=2
-        Максимальное количество предпочтительных измерений
+        Максимальное количество предпочтительных измерений.
 
     variance_thres : float, default=0.002
-        Порог локальной дисперсии признаков
+        Порог локальной дисперсии признаков.
 
     kappa : float, default=10.0
-        Коэффициент увеличения веса предпочтительных признаков
+        Коэффициент увеличения веса предпочтительных признаков.
 
     n_jobs : int, default=1
-        Число параллельных заданий при выполнении алгоритма
+        Число параллельных заданий при поиске евклидовых соседей.
     """
+    class PreDeConFix(PreDeCon):
+        """
+        Корректировки библиотечной реализации PreDeCon
 
-    def __init__(self, eps: float = 0.9, min_samples: int = 5, max_dimensions: int = 2, 
-                 variance_thres: float = 0.002, kappa: float = 10.0, n_jobs: int = 1):
+        Класс наследуется от PreDeCon из predecon-exioreed==0.1.1.
+        Конструктор и вычисление векторов предпочтений используются
+        из исходной библиотеки.
+
+        Основные изменения:
+        - Включение самой точки в её окрестность при вычислении
+          локальных дисперсий и определении ядерных точек.
+        - Поддержка нулевого порога локальной дисперсии.
+        - Вычисление взвешенных окрестностей без построения полной
+          матрицы попарных расстояний.
+        - Формирование кластеров с помощью обхода в глубину.
+        """
+
+        def _validate_params(self) -> None:
+            """
+            Проверяет корректность гиперпараметров библиотечной модели
+
+            В отличие от исходной проверки допускает нулевой порог
+            локальной дисперсии и требует kappa > 1, что необходимо
+            для поиска взвешенных соседей в евклидовой окрестности.
+
+            Raises
+            ------
+            ValueError
+                Если значение параметра выходит за допустимые границы.
+            """
+            if not np.isfinite(self.eps) or self.eps <= 0:
+                raise ValueError('eps must be positive')
+            if self.min_samples < 1:
+                raise ValueError('min_samples must be >= 1')
+            if self.max_dimensions < 1:
+                raise ValueError('max_dimensions must be >= 1')
+            if not np.isfinite(self.variance_thres) or self.variance_thres < 0:
+                raise ValueError('variance_thres must be >= 0')
+            if not np.isfinite(self.kappa) or self.kappa <= 1:
+                raise ValueError('kappa must be > 1')
+
+        def _neighborhood_variances(self, X: pd.DataFrame) -> np.ndarray:
+            """
+            Вычисляет локальную дисперсию каждого признака для каждой точки.
+
+            В соответствии с определением 1 оригинальной статьи
+            сумма квадратов отклонений считается относительно самой
+            точки и делится на размер её евклидовой окрестности.
+
+            Parameters
+            ----------
+            X : pandas.DataFrame, shape (n_samples, n_features)
+                Исходные данные для кластеризации.
+
+            Returns
+            -------
+            ndarray, shape (n_samples, n_features)
+                Локальные дисперсии признаков.
+            """
+            features = X.values
+            neighbors = NearestNeighbors(radius=self.eps, metric='l2', n_jobs=self.n_jobs)
+            neighbors.fit(features)
+            # Учитываем саму точку в её окрестности
+            neighborhoods = neighbors.radius_neighbors(features, return_distance=False)
+            # Сохраняем окрестности для вычисления взвешенных расстояний
+            self._euclidean_neighborhoods = neighborhoods
+            variances = np.zeros(features.shape)
+            for i in range(len(features)):
+                indices = neighborhoods[i]
+                differences = features[indices] - features[i]
+                variances[i] = (np.square(differences).sum(axis=0) / len(indices))
+            return variances
+
+        def _weighted_neighborhoods(self, X: pd.DataFrame) -> np.ndarray:
+            """
+            Вычисляет предпочтительно-взвешенные окрестности точек.
+
+            При kappa > 1 взвешенное расстояние не меньше евклидова.
+            Поэтому достаточно рассматривать только точки, входящие
+            в ранее найденные евклидовы окрестности.
+
+            Parameters
+            ----------
+            X : pandas.DataFrame, shape (n_samples, n_features)
+                Исходные данные для кластеризации.
+
+            Returns
+            -------
+            ndarray, shape (n_samples,), dtype object
+                Массив индексов взвешенных соседей для каждой точки.
+            """
+            features = X.values
+            weights = self.subs_pref_
+            neighborhoods = np.empty(len(features), dtype=object)
+            for i in range(len(features)):
+                # Рассматриваем только потенциальных соседей
+                indices = self._euclidean_neighborhoods[i]
+                differences = np.square(features[indices] - features[i])
+                # Квадраты расстояний с весами рассматриваемой точки
+                dist_p = np.sum(differences * weights[i], axis=1)
+                # Квадраты расстояний с весами соседних точек
+                dist_q = np.sum(differences * weights[indices], axis=1)
+                # Уравнивание расстояний по максимуму
+                distances = np.sqrt(np.maximum(dist_p, dist_q))
+                # Оставляем соседей в пределах eps
+                neighborhoods[i] = indices[distances <= self.eps]
+            return neighborhoods
+
+        def fit(self, X: pd.DataFrame) -> 'PreDeConClustering.PreDeConFix':
+            """
+            Выполняет кластеризацию с учётом внесённых корректировок.
+
+            Определяет локальные дисперсии, векторы предпочтений,
+            взвешенные окрестности и ядерные точки. Затем формирует
+            кластеры по условиям предпочтительно-взвешенной достижимости.
+
+            Parameters
+            ----------
+            X : pandas.DataFrame, shape (n_samples, n_features)
+                Непустой набор данных, подготовленный внешней обёрткой.
+
+            Returns
+            -------
+            PreDeConClustering.PreDeConFix
+                Обученная модель с метками кластеров в labels_.
+                Шумовые точки имеют метку -1.
+
+            Notes
+            -----
+            Полная матрица расстояний dist_p_ не создаётся.
+            """
+            self._validate_params()
+            # Вычисление локальных дисперсий
+            self.nh_variance_ = self._neighborhood_variances(X)
+            # Вычисление векторов предпочтений методом исходной библиотеки
+            self.subs_pref_ = self._subspace_preferences(X)
+            # Вычисление взвешенных окрестностей
+            self.weighted_neighborhoods_ = self._weighted_neighborhoods(X)
+            # Количество соседей каждой точки
+            nh_size = np.array([len(nh) for nh in self.weighted_neighborhoods_])
+            # Количество предпочтительных признаков
+            p_dim = np.count_nonzero(self.nh_variance_ <= self.variance_thres, axis=1)
+            # Определение ядерных точек
+            self.core_samples_ = ((p_dim <= self.max_dimensions) & (nh_size >= self.min_samples))
+            self.core_sample_indices_ = np.where(self.core_samples_)[0]
+            # Изначально все точки считаются шумом
+            self.labels_ = np.full(X.shape[0], -1, dtype=int)
+            cur_label = 0
+            # Формирование кластеров методом обхода в глубину
+            for point in self.core_sample_indices_:
+                if self.labels_[point] != -1:
+                    continue
+                self.labels_[point] = cur_label
+                stack = [point]
+                while stack:
+                    current = stack.pop()
+                    for neighbor in self.weighted_neighborhoods_[current]:
+                        if self.labels_[neighbor] != -1:
+                            continue
+                        # Проверяем условие предпочтительной размерности
+                        if p_dim[neighbor] > self.max_dimensions:
+                            continue
+                        self.labels_[neighbor] = cur_label
+                        # Продолжаем расширение только из ядерных точек
+                        if self.core_samples_[neighbor]:
+                            stack.append(neighbor)
+                cur_label += 1
+            return self
+
+    def __init__(self, eps: float = 0.9, min_samples: int = 5, max_dimensions: int = 2,
+        variance_thres: float = 0.002, kappa: float = 10.0, n_jobs: int = 1) -> None:
         self.eps = float(eps)
         self.min_samples = int(min_samples)
         self.max_dimensions = int(max_dimensions)
@@ -81,14 +257,14 @@ class PreDeConClustering:
         self.model_ = None
         self._validate_params()
 
-    def _validate_params(self):
+    def _validate_params(self) -> None:
         """
-        Проверяет корректность гиперпараметров алгоритма
+        Проверяет корректность гиперпараметров алгоритма.
 
-        Raises:
-        -------
+        Raises
+        ------
         ValueError
-            Если значение параметра выходит за допустимые границы
+            Если значение параметра выходит за допустимые границы.
         """
         if not np.isfinite(self.eps) or self.eps <= 0:
             raise ValueError('eps должен быть конечным положительным числом')
@@ -106,12 +282,12 @@ class PreDeConClustering:
     @staticmethod
     def _prepare_features(data: np.ndarray) -> np.ndarray:
         """
-        Приводит входные данные к массиву (n_samples, n_features)
+        Приводит входные данные к массиву (n_samples, n_features).
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         data : array-like
-            Точки или пиксели изображения
+            Точки или пиксели изображения.
 
             Поддерживаются:
             - одномерный массив признаков;
@@ -119,12 +295,12 @@ class PreDeConClustering:
             - трёхмерный массив (height, width, channels)
 
             Context фреймворка самостоятельно транспонирует
-            входные данные при кластеризации точек
+            входные данные при кластеризации точек.
 
-        Returns:
-        --------
+        Returns
+        -------
         ndarray, shape (n_samples, n_features)
-            Подготовленный массив признаков типа float64
+            Подготовленный массив признаков типа float64.
         """
         features = np.asarray(data, dtype=np.float64)
         if features.ndim == 1:
@@ -139,35 +315,36 @@ class PreDeConClustering:
             raise ValueError('Входные данные содержат NaN или бесконечность')
         return features
 
-    def fit(self, X: np.ndarray):
+    def fit(self, X: np.ndarray) -> 'PreDeConClustering':
         """
-        Выполняет кластеризацию данных алгоритмом PreDeCon
+        Выполняет кластеризацию данных алгоритмом PreDeCon.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         X : ndarray, shape (n_samples, n_features)
-            Массив точек для кластеризации
+            Массив точек для кластеризации.
 
-        Returns:
-        --------
+        Returns
+        -------
         self
-            Обученный объект с атрибутом labels_
+            Обученный объект с атрибутом labels_.
 
-        Атрибут labels_ содержит номер кластера для каждой точки
-        Метка -1 означает, что точка определена как шум
+        Атрибут labels_ содержит номер кластера для каждой точки.
+        Метка -1 означает, что точка определена как шум.
         """
         features = self._prepare_features(X)
         if features.shape[0] == 0:
             self.labels_ = np.empty(0, dtype=np.int32)
             self.model_ = None
             return self
-        # Библиотека predecon-exioreed использует X.values, поэтому преобразуем NumPy-массив в pandas.DataFrame
+        # Библиотека использует X.values, поэтому преобразуем массив NumPy в pandas.DataFrame
         frame = pd.DataFrame(features)
-        # Создание PreDeCon модели с заданными параметрами
-        model = PreDeCon(eps=self.eps, min_samples=self.min_samples, max_dimensions=self.max_dimensions,
+        # Создаём модель PreDeCon с внесёнными корректировками
+        model = self.PreDeConFix(eps=self.eps, min_samples=self.min_samples, max_dimensions=self.max_dimensions,
             variance_thres=self.variance_thres, kappa=self.kappa, n_jobs=self.n_jobs)
-        model.fit(frame) # выполнение кластеризации
-        labels = np.asarray(model.labels_, dtype=np.int32).reshape(-1) # получение меток класса
+        model.fit(frame)
+        # Получаем метки кластеров
+        labels = np.asarray(model.labels_, dtype=np.int32).reshape(-1)
         if labels.size != features.shape[0]:
             raise RuntimeError('PreDeCon вернул неправильное число меток')
         self.model_ = model
@@ -176,83 +353,86 @@ class PreDeConClustering:
 
     def fit_predict(self, X: np.ndarray) -> np.ndarray:
         """
-        Выполняет кластеризацию и возвращает метки точек
+        Выполняет кластеризацию и возвращает метки точек.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         X : ndarray, shape (n_samples, n_features)
-            Массив признаков
+            Массив признаков.
 
-        Returns:
-        --------
+        Returns
+        -------
         ndarray, shape (n_samples,)
-            Метки кластеров. Шум обозначается как -1
+            Метки кластеров. Шум обозначается как -1.
         """
         return self.fit(X).labels_
 
-@StrategiesManager.registerStrategy('predecon','PreDeCon',
+@StrategiesManager.registerStrategy('predecon', 'PreDeCon',
     'Density Connected Clustering with Local Subspace Preferences (predecon-exioreed)')
 class ConcreteStrategyPreDeCon(Strategy):
     """
-    Стратегия кластеризации PreDeCon из библиотеки predecon-exioreed
+    Стратегия кластеризации PreDeCon на основе predecon-exioreed
+    с корректировками и оптимизацией библиотечной реализации.
 
     Алгоритм использует локальные предпочтения по признакам
-    для выделения плотностно-связанных кластеров
+    для выделения плотностно-связанных кластеров.
 
     Влияние гиперпараметров:
 
     eps (epsilon):
         Радиус поиска соседей.
-        Увеличение eps позволяет учитывать более удаленные точки,
+        Увеличение eps позволяет учитывать более удалённые точки,
         что может приводить к объединению кластеров.
-        Уменьшение eps может увеличить количество шумовых точек
+        Уменьшение eps может увеличить количество шумовых точек.
 
     min_samples (mu):
-        Минимальное число соседей для формирования ядра.
+        Минимальное количество точек во взвешенной окрестности ядра,
+        включая саму рассматриваемую точку.
         При увеличении параметра требования к плотности становятся
-        строже, поэтому часть точек может определяться как шум
+        строже, поэтому часть точек может определяться как шум.
 
     max_dimensions (lambda):
         Максимальное количество предпочтительных измерений,
-        допустимое для ядровой точки.
+        допустимое для ядерной точки.
         Меньшее значение усиливает ограничение на число
-        локально предпочтительных признаков
+        локально предпочтительных признаков.
 
     variance_thres (delta):
         Порог локальной дисперсии признаков.
         Если дисперсия не превышает этот порог,
         признак получает увеличенный вес.
         Изменение параметра влияет на выбор предпочтительных
-        признаков и итоговое расстояние между точками
+        признаков и итоговое расстояние между точками.
 
     kappa:
         Коэффициент увеличения веса предпочтительных признаков.
         Чем больше kappa, тем сильнее различия по таким признакам
-        влияют на вычисляемое расстояние
+        влияют на вычисляемое расстояние.
 
     n_jobs:
-        Число параллельных заданий библиотеки PreDeCon.
-        Влияет на вычислительную производительность
+        Число параллельных заданий при поиске евклидовых соседей.
+        Вычисление взвешенных окрестностей выполняется последовательно.
 
     normalize:
         Стандартизация признаков перед кластеризацией.
         Помогает работать с признаками разного масштаба,
-        но изменяет интерпретацию eps и variance_thres
+        но изменяет интерпретацию eps и variance_thres.
 
     Особенности интеграции:
     - Поддерживает кластеризацию точек через Context.
-    - Поддерживает кластеризацию пикселей изображений.
+    - Поддерживает кластеризацию пикселей по цветовым признакам,
+      без учёта их пространственного расположения.
     - Для больших изображений применяется подвыборка,
-      после чего метки переносятся с помощью kNN
+      после чего метки переносятся с помощью kNN.
     """
 
     # Максимальное количество пикселей для запуска алгоритма
     # При превышении лимита используется подвыборка
-    IMAGE_MAX_SAMPLES = 1000
+    IMAGE_MAX_SAMPLES = 2500
 
     @classmethod
-    def _setupParams(cls):
-        """Инициализирует параметры алгоритма, отображаемые в GUI"""
+    def _setupParams(cls) -> None:
+        """Инициализирует параметры алгоритма, отображаемые в GUI."""
         cls._addParam(
             'eps',
             'Радиус окрестности (epsilon)',
@@ -264,7 +444,7 @@ class ConcreteStrategyPreDeCon(Strategy):
             и формирование итоговых кластеров.
             Значение должно быть строго больше 0!
             """,
-            1.0
+            0.3345
         )
         cls._addParam(
             'min_samples',
@@ -278,7 +458,7 @@ class ConcreteStrategyPreDeCon(Strategy):
             повышаются, что может приводить к увеличению шума.
             Значение должно быть не меньше 1!
             """,
-            6
+            5
         )
         cls._addParam(
             'max_dimensions',
@@ -286,12 +466,12 @@ class ConcreteStrategyPreDeCon(Strategy):
             StrategyParamType.UNumber,
             """
             (Lambda) Максимальное количество локально
-            предпочтительных признаков для ядровой точки.
+            предпочтительных признаков для ядерной точки.
             Параметр ограничивает число измерений
             с небольшой локальной дисперсией.
             Значение должно быть не меньше 1!
             """,
-            3
+            6
         )
         cls._addParam(
             'variance_thres',
@@ -304,7 +484,7 @@ class ConcreteStrategyPreDeCon(Strategy):
             предпочтительным и получает повышенный вес.
             Значение должно быть неотрицательным!
             """,
-            0.5
+            0.0205
         )
         cls._addParam(
             'kappa',
@@ -318,7 +498,7 @@ class ConcreteStrategyPreDeCon(Strategy):
             влияют на вычисляемое расстояние.
             Значение должно быть строго больше 1!
             """,
-            10.0
+            11.0
         )
         cls._addParam(
             'n_jobs',
@@ -326,9 +506,9 @@ class ConcreteStrategyPreDeCon(Strategy):
             StrategyParamType.UNumber,
             """
             (Number of jobs) Количество параллельных заданий
-            при выполнении алгоритма.
-            Используется для управления
-            вычислительной производительностью.
+            при поиске евклидовых соседей.
+            Вычисление взвешенных окрестностей выполняется
+            последовательно.
             Значение должно быть не меньше 1!
             """,
             1
@@ -347,24 +527,30 @@ class ConcreteStrategyPreDeCon(Strategy):
             """,
             True
         )
-        
+
     @staticmethod
     def _make_model(params: StrategyRunConfig) -> PreDeConClustering:
         """
-        Создает объект PreDeConClustering с параметрами из GUI
-        Parameters:
-        -----------
-        params : StrategyRunConfig
-            Параметры запуска стратегии
+        Создаёт объект PreDeConClustering с параметрами из GUI.
 
-        Returns:
-        --------
+        Parameters
+        ----------
+        params : StrategyRunConfig
+            Параметры запуска стратегии.
+
+        Returns
+        -------
         PreDeConClustering
-            Настроенный объект алгоритма
+            Настроенный объект алгоритма.
         """
-        return PreDeConClustering(eps=float(params['eps']), min_samples=int(params['min_samples']),
-            max_dimensions=int(params['max_dimensions']), variance_thres=float(params['variance_thres']),
-            kappa=float(params['kappa']),n_jobs=int(params['n_jobs']))
+        return PreDeConClustering(
+            eps=float(params['eps']),
+            min_samples=int(params['min_samples']),
+            max_dimensions=int(params['max_dimensions']),
+            variance_thres=float(params['variance_thres']),
+            kappa=float(params['kappa']),
+            n_jobs=int(params['n_jobs']),
+        )
 
     def clastering_image(self, pixels: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
         """
@@ -372,70 +558,81 @@ class ConcreteStrategyPreDeCon(Strategy):
         Если количество пикселей превышает IMAGE_MAX_SAMPLES,
         алгоритм выполняется на равномерной подвыборке.
         Затем с помощью KNeighborsClassifier метки кластеров
-        переносятся с подвыборки на остальные пиксели
+        переносятся с подвыборки на остальные пиксели.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         pixels : ndarray
-            Массив пикселей изображения
+            Массив пикселей изображения.
 
         params : StrategyRunConfig
-            Параметры запуска стратегии
+            Параметры запуска стратегии.
 
-        Returns:
-        --------
+        Returns
+        -------
         ndarray, shape (n_samples,)
-            Метка кластера для каждого пикселя
+            Метка кластера для каждого пикселя.
         """
         pixels = PreDeConClustering._prepare_features(pixels)
         n_samples = len(pixels)
         if n_samples == 0:
             return np.empty(0, dtype=np.int32)
-        use_sample = n_samples > self.IMAGE_MAX_SAMPLES # если изображение большое, используем подвыборку
+        # Для больших изображений используем равномерную подвыборку
+        use_sample = n_samples > self.IMAGE_MAX_SAMPLES
         if use_sample:
-            indices = np.linspace(0, n_samples - 1, num=self.IMAGE_MAX_SAMPLES, dtype=np.intp)
+            indices = np.linspace(
+                0,
+                n_samples - 1,
+                num=self.IMAGE_MAX_SAMPLES,
+                dtype=np.intp,
+            )
             sample = pixels[indices]
         else:
             indices = None
             sample = pixels
-        if bool(params["normalize"]): # опциональная стандартизация цветовых признаков
+        # Опциональная стандартизация цветовых признаков
+        if bool(params['normalize']):
             scaler = StandardScaler().fit(sample)
             sample = scaler.transform(sample)
             if use_sample:
                 pixels = scaler.transform(pixels)
-        sample_labels = self._make_model(params).fit_predict(sample) # запуск PreDeCon на подготовленных данных
+        # Запуск PreDeCon на подготовленных данных
+        sample_labels = self._make_model(params).fit_predict(sample)
         if not use_sample:
             return sample_labels
-        # Приближенное назначение меток всем пикселям по ближайшим соседям из исходной подвыборки
-        knn = KNeighborsClassifier(n_neighbors=min(3, len(sample)), weights='distance')
+        # Приближённое назначение меток всем пикселям по ближайшим соседям из исходной подвыборки
+        knn = KNeighborsClassifier(
+            n_neighbors=min(3, len(sample)),
+            weights='distance',
+        )
         knn.fit(sample, sample_labels)
         labels = np.asarray(knn.predict(pixels), dtype=np.int32)
-        # Сохраняем метки точек, участвовавших непосредственно в кластеризации PreDeCon
+        # Сохраняем метки точек, участвовавших непосредственно в кластеризации
         labels[indices] = sample_labels
         return labels
-    
+
     def clastering_points(self, points: np.ndarray, params: StrategyRunConfig) -> np.ndarray:
         """
-        Кластеризация точек методом PreDeCon
+        Кластеризация точек методом PreDeCon.
 
-        Parameters:
-        -----------
-        points : ndarray
-            Массив точек формы (n_samples, n_features)
-        params : StrategyRunConfig
-            Параметры запуска стратегии
-
-        Returns:
+        Parameters
         ----------
+        points : ndarray
+            Массив точек формы (n_samples, n_features).
+        params : StrategyRunConfig
+            Параметры запуска стратегии.
+
+        Returns
+        -------
         ndarray, shape (n_samples,)
             Метки кластеров для всех точек
-            Шумовые точки имеют метку -1
+            Шумовые точки имеют метку -1.
         """
         points = PreDeConClustering._prepare_features(points)
         if len(points) == 0:
             return np.empty(0, dtype=np.int32)
-        # Нормализация признаков при включеной настройке
-        if bool(params["normalize"]):
+        # Стандартизация признаков при включённой настройке
+        if bool(params['normalize']):
             points = StandardScaler().fit_transform(points)
         # Выполнение кластеризации и возврат меток
         return self._make_model(params).fit_predict(points)
