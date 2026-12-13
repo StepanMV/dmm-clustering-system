@@ -24,6 +24,7 @@
        <attribute name="title">
         <string>Информация</string>
        </attribute>
+       <layout class="QVBoxLayout" name="info_layout"/>
       </widget>
       <widget class="QWidget" name="generation_tab">
        <attribute name="title">
