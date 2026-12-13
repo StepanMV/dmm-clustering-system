@@ -89,6 +89,7 @@ DMM_ClusteringSystem/
 │   ├── DenStreamClustering.py
 │   ├── PROCLUSClustering.py
 │   ├── PreDeConClustering.py
+│   ├── RobustSingleLinkageClustering.py
 │   └── README.md               # Документация по методам
 │
 ├── AnalysisMethods/            # Методы анализа качества кластеризации
@@ -621,6 +622,7 @@ moons_data, moons_labels = make_moons(n_samples=300, noise=0.1)
 - **FCM (PyClustering)**: для нечёткой кластеризации с выбором инициализации и нормализации
 - **PROCLUS**: для многомерных данных, где кластеры компактны лишь в части признаков, известно число кластеров k и примерное число значимых признаков l
 - **PreDeCon**: для кластеризации данных, в которых для разных групп важны разные признаки
+- **Robust Single-Linkage**: для кластеризации данных произвольной формы с устойчивостью к «цепному эффекту» через расстояние взаимной достижимости.
 - **GMM**: для вероятностной кластеризации, перекрывающихся кластеров
 
 Подробное описание каждого метода и рекомендации: [`ClusteringMethods/README.md`](ClusteringMethods/README.md)

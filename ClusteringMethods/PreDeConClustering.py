@@ -1,7 +1,7 @@
 """
 PreDeCon Clustering Algorithm Implementation
 Автор: Тихонюк Д.А. [dimatihmkvkn123@outlook.com]
-Последнее обновление: 2026-11-29
+Последнее обновление: 2026-12-13
 
 Кластеризация методом PreDeCon (Subspace Preference Weighted Density Connected Clustering)
 на основе predecon-exioreed.
