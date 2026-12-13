@@ -1,5 +1,3 @@
-"""Reusable Designer-based card for saved configurations."""
-
 from PySide6.QtCore import QEvent, Signal, Qt
 from PySide6.QtWidgets import QFrame, QGraphicsScene, QLabel, QPushButton, QVBoxLayout, QWidget
 
@@ -35,7 +33,7 @@ class ConfigCard(QFrame):
         self.edit_button = self.ui.findChild(QPushButton, 'edit_button')
         self.delete_button = self.ui.findChild(QPushButton, 'delete_button')
         self.disable_button = self.ui.findChild(QPushButton, 'enabled_button')
-        self.disable_button.setText('Disable')
+        self.disable_button.setText('Отключить')
         self.disable_button.setFixedWidth(self.disable_button.sizeHint().width())
         self.picture = self.ui.findChild(SquareGraphicsView, 'preview_widget')
         self.picture.view.viewport().installEventFilter(self)
@@ -67,10 +65,9 @@ class ConfigCard(QFrame):
         if self._preview_factory is None:
             self.set_picture(picture)
         else:
-            self.picture.setToolTip('Preview loads when visible')
+            self.picture.setToolTip('Предпросмотр загружается при появлении в области видимости')
 
     def activate_preview(self):
-        """Create the interactive canvas only on first visibility."""
         if self._preview_factory is None or self._preview_attempted:
             return
         self._preview_attempted = True
@@ -82,8 +79,8 @@ class ConfigCard(QFrame):
         except (KeyError, ValueError, TypeError, OverflowError, MemoryError) as error:
             if 'preview' in locals():
                 preview.deleteLater()
-            self.picture.setToolTip(f'Preview unavailable: {error}')
-            label = QLabel('Preview unavailable', self.picture)
+            self.picture.setToolTip(f'Предпросмотр недоступен: {error}')
+            label = QLabel('Предпросмотр недоступен', self.picture)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setGeometry(self.picture.rect())
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
@@ -106,9 +103,9 @@ class ConfigCard(QFrame):
         self.definition_label.setEnabled(enabled)
         self.picture.setEnabled(enabled)
         self.edit_button.setEnabled(True)
-        self.edit_button.setToolTip('Edit configuration')
-        self.disable_button.setText('Disable' if enabled else 'Enable')
-        self.disable_button.setToolTip('Disable configuration' if enabled else 'Disabled: click to enable')
+        self.edit_button.setToolTip('Редактировать конфигурацию')
+        self.disable_button.setText('Отключить' if enabled else 'Включить')
+        self.disable_button.setToolTip('Отключить конфигурацию' if enabled else 'Отключено: нажмите, чтобы включить')
         self.ui.setStyleSheet('QPushButton:hover { background: #dcecff; } QPushButton:pressed { background: #accff3; } QPushButton:disabled { color: #888; background: #e5e5e5; }')
 
     def set_picture(self, pixmap):

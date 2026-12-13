@@ -8,7 +8,7 @@ from src.ui.results.results_page import ResultRecord, ResultsPage
 
 
 def make_record(dataset_id='dataset-1', algorithm_id='algorithm-1', **kwargs):
-    return ResultRecord(dataset_id, 'Dataset', algorithm_id, 'Algorithm',
+    return ResultRecord(dataset_id, 'Набор данных', algorithm_id, 'Алгоритм',
                         np.array([[0.0, 0.0], [1.0, 1.0]]), np.array([0, 1]), **kwargs)
 
 
@@ -35,15 +35,15 @@ class ResultsPageTests(unittest.TestCase):
         card = page._cards_by_record[id(first)]
         page.add_result(make_record(dataset_id='dataset-1', algorithm_id='algorithm-2'))
         self.assertEqual(len(page._groups), 1)
-        self.assertEqual(card.title_label.text(), 'Algorithm')
-        self.assertIn('Accuracy: N/A', card.details_label.text())
-        self.assertIn('matching the reference', card.details_label.toolTip())
+        self.assertEqual(card.title_label.text(), 'Алгоритм')
+        self.assertIn('Точность: N/A', card.details_label.text())
+        self.assertIn('совпадающих с эталонными', card.details_label.toolTip())
         page.resize(1000, 700)
         page._reflow_groups()
         self.assertIs(page._cards_by_record[id(first)], card)
         page.group_by_algorithm.setChecked(True)
         self.application.processEvents()
-        self.assertEqual(card.title_label.text(), 'Dataset')
+        self.assertEqual(card.title_label.text(), 'Набор данных')
         self.assertTrue(all(box.parent() is page.contents for box, _, _ in page._groups.values()))
 
     def test_regrouping_hides_retired_groups_immediately(self):
@@ -90,7 +90,7 @@ class ResultsPageTests(unittest.TestCase):
 
     def test_running_disables_clear_and_image_uses_labels(self):
         page = ResultsPage()
-        record = ResultRecord('image', 'Image', 'algorithm', 'Algorithm', np.zeros(4),
+        record = ResultRecord('image', 'Изображение', 'algorithm', 'Алгоритм', np.zeros(4),
                               np.array([0, 1, 1, 0]), image_shape=(2, 2))
         page.add_result(record)
         card = page._cards_by_record[id(record)]
@@ -137,19 +137,19 @@ class ResultsPageTests(unittest.TestCase):
         page.stopRequested.connect(lambda: stopped.append(True))
         page.set_running(True)
         self.assertTrue(page.run_button.isEnabled())
-        self.assertEqual(page.run_button.text(), 'Stop')
+        self.assertEqual(page.run_button.text(), 'Остановить')
         page.run_button.click()
         self.assertEqual(stopped, [True])
         page.set_running(True, cancelling=True)
-        self.assertEqual(page.run_button.text(), 'Cancelling...')
+        self.assertEqual(page.run_button.text(), 'Отмена...')
 
     def test_image_palette_overflow_and_feature_caveat(self):
         page = ResultsPage()
-        record = ResultRecord('image', 'Image', 'algorithm', 'Algorithm',
+        record = ResultRecord('image', 'Изображение', 'algorithm', 'Алгоритм',
                               np.zeros((2, 4)), np.array([0, 99]), image_shape=(1, 2))
         page.add_result(record)
         card = page._cards_by_record[id(record)]
-        self.assertIn('first 3 features', card.details_label.text())
+        self.assertIn('первые 3 признака', card.details_label.text())
         card.activate_preview()
         self.assertTrue(np.array_equal(np.asarray(card.preview.axes.images[0].get_array()),
                                        np.array([[0, len(PALETTE)]])))

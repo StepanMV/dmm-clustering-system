@@ -12,7 +12,11 @@ K-Medoids с randomized search из pyclustering.
 
 import os
 import sys
+import argparse
 import numpy as np
+import matplotlib
+if "--no-show" in sys.argv:
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from pathlib import Path
@@ -21,28 +25,15 @@ from sklearn.datasets import make_blobs, make_moons, make_circles
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-ALGORITHM_NAME = "CLARANS"
+import src.algorithms  # Register the same strategies used by the UI.
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
-try:
-    from src.algorithms.clarans import ConcreteStrategyCLARANS
-    from util.algorithm_strategy_manager import (
-        Context,
-        AlgorithmStrategiesManager
-    )
-    ALGORITHM_AVAILABLE = True
-except ImportError as e:
-    print(f"⚠️  Предупреждение: {e}")
-    ALGORITHM_AVAILABLE = False
+STRATEGY_ID = 'clarans'
+ALGORITHM_NAME = AlgorithmStrategiesManager.get_description(STRATEGY_ID).name
 
-STRATEGY_AVAILABLE = ALGORITHM_AVAILABLE
 
 TEST_DIR = Path(__file__).parent
-IMAGES_DIR = TEST_DIR / "Images" / ALGORITHM_NAME
-IMAGES_DIR.mkdir(parents=True, exist_ok=True)
-
-print("="*80)
-print(f"📁 Директория для результатов: {IMAGES_DIR}")
-print("="*80 + "\n")
+IMAGES_DIR = TEST_DIR / "images" / STRATEGY_ID
 
 
 def generate_test_data_2d(dataset_type='blobs', n_samples=300, **kwargs):
@@ -87,6 +78,7 @@ def generate_test_data_3d(n_samples=300, n_clusters=3, cluster_std=0.5):
 
 
 def save_figure(fig, filename, dpi=150):
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     output_path = IMAGES_DIR / filename
     fig.savefig(output_path, dpi=dpi, bbox_inches='tight')
     print(f"✅ Сохранено: {output_path.name}")
@@ -96,19 +88,16 @@ def test_basic_2d_clustering():
     print("="*80)
     print("ТЕСТ 1: Базовая 2D Кластеризация")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
 
     X, y_true = generate_test_data_2d('blobs', n_samples=150, centers=3, cluster_std=0.5)
 
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     config["number_clusters"] = 3
     config["numlocal"] = 2
     config["maxneighbor"] = 5
 
-    strategy = ConcreteStrategyCLARANS()
-    y_pred = strategy.clustering_points(X, config)
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    y_pred = strategy.cluster_points(X, config)
     n_clusters_pred = len(np.unique(y_pred))
     n_clusters_true = len(np.unique(y_true))
 
@@ -138,9 +127,6 @@ def test_parameter_sensitivity():
     print("="*80)
     print("ТЕСТ 2: Чувствительность к параметру numlocal")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
 
     X, y_true = generate_test_data_2d('blobs', n_samples=150, centers=3)
 
@@ -150,12 +136,12 @@ def test_parameter_sensitivity():
     fig, axes = plt.subplots(2, 2, figsize=(14, 14))
     axes = axes.ravel()
     for i, param_value in enumerate(param_values):
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
+        config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
         config["number_clusters"] = 3
         config[param_name] = param_value
         config["maxneighbor"] = 5
-        strategy = ConcreteStrategyCLARANS()
-        y_pred = strategy.clustering_points(X, config)
+        strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+        y_pred = strategy.cluster_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{param_name}={param_value}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -172,9 +158,6 @@ def test_maxneighbor_sensitivity():
     print("="*80)
     print("ТЕСТ 3: Чувствительность к параметру maxneighbor")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
 
     X, y_true = generate_test_data_2d('blobs', n_samples=150, centers=3)
 
@@ -184,12 +167,12 @@ def test_maxneighbor_sensitivity():
     fig, axes = plt.subplots(2, 2, figsize=(14, 14))
     axes = axes.ravel()
     for i, param_value in enumerate(param_values):
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
+        config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
         config["number_clusters"] = 3
         config["numlocal"] = 2
         config[param_name] = param_value
-        strategy = ConcreteStrategyCLARANS()
-        y_pred = strategy.clustering_points(X, config)
+        strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+        y_pred = strategy.cluster_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{param_name}={param_value}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -206,9 +189,6 @@ def test_different_datasets():
     print("="*80)
     print("ТЕСТ 4: Разные Типы Датасетов")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
 
     datasets = [("Blobs (Сферические)", 'blobs', {'centers': 3, 'cluster_std': 0.5}),
                 ("Moons (Полумесяцы)", 'moons', {'noise': 0.05}),
@@ -216,12 +196,12 @@ def test_different_datasets():
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))
     for i, (name, dataset_type, params) in enumerate(datasets):
         X, _ = generate_test_data_2d(dataset_type, n_samples=150, **params)
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
+        config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
         config["number_clusters"] = 3
         config["numlocal"] = 2
         config["maxneighbor"] = 5
-        strategy = ConcreteStrategyCLARANS()
-        y_pred = strategy.clustering_points(X, config)
+        strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+        y_pred = strategy.cluster_points(X, config)
         n_clusters = len(np.unique(y_pred))
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -238,19 +218,16 @@ def test_3d_clustering():
     print("="*80)
     print("ТЕСТ 5: 3D Кластеризация")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
 
     X, y_true = generate_test_data_3d(n_samples=150, n_clusters=3)
 
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     config["number_clusters"] = 3
     config["numlocal"] = 2
     config["maxneighbor"] = 5
 
-    strategy = ConcreteStrategyCLARANS()
-    y_pred = strategy.clustering_points(X, config)
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    y_pred = strategy.cluster_points(X, config)
 
     n_clusters = len(np.unique(y_pred))
     print(f"Найдено кластеров: {n_clusters}")
@@ -289,35 +266,27 @@ def test_strategy_integration():
     print("="*80)
     print("ТЕСТ 6: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
-    if not STRATEGY_AVAILABLE:
-        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
-        return
 
     X, y_true = generate_test_data_2d('blobs', n_samples=100, centers=2)
-    try:
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
-        config["number_clusters"] = 2
-        config["numlocal"] = 2
-        config["maxneighbor"] = 5
-        strategy = ConcreteStrategyCLARANS()
-        context = Context(strategy)
-        y_pred = context.do_some_clustering_points(X.T, config)
-        n_clusters = len(np.unique(y_pred))
-        print(f"Найдено кластеров: {n_clusters}")
-        print("✅ Интеграция с фреймворком работает!")
-        fig, ax = plt.subplots(figsize=(8, 6))
-        scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
-        ax.set_xlabel('X₁', fontsize=12)
-        ax.set_ylabel('X₂', fontsize=12)
-        ax.grid(True, alpha=0.3)
-        plt.colorbar(scatter, ax=ax, label='Кластер')
-        plt.tight_layout()
-        save_figure(fig, 'test_strategy.png')
-    except Exception as e:
-        print(f"❌ Ошибка интеграции: {e}")
-        import traceback
-        traceback.print_exc()
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
+    config["number_clusters"] = 2
+    config["numlocal"] = 2
+    config["maxneighbor"] = 5
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+
+    y_pred = strategy.cluster_points(X, config)
+    n_clusters = len(np.unique(y_pred))
+    print(f"Найдено кластеров: {n_clusters}")
+    print("✅ Интеграция с фреймворком работает!")
+    fig, ax = plt.subplots(figsize=(8, 6))
+    scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
+    ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров)', fontsize=14, fontweight='bold')
+    ax.set_xlabel('X₁', fontsize=12)
+    ax.set_ylabel('X₂', fontsize=12)
+    ax.grid(True, alpha=0.3)
+    plt.colorbar(scatter, ax=ax, label='Кластер')
+    plt.tight_layout()
+    save_figure(fig, 'test_strategy.png')
     print()
 
 
@@ -325,9 +294,6 @@ def test_image_clustering():
     print("="*80)
     print("ТЕСТ 7: Кластеризация Изображения (пиксели)")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
 
     np.random.seed(42)
     pixels = np.zeros((150, 3), dtype=np.float64)
@@ -336,13 +302,13 @@ def test_image_clustering():
     pixels[100:150] = np.random.normal([0, 0, 255], 10, (50, 3))
     pixels = np.clip(pixels, 0, 255)
 
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("clarans")
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     config["number_clusters"] = 3
     config["numlocal"] = 2
     config["maxneighbor"] = 5
 
-    strategy = ConcreteStrategyCLARANS()
-    y_pred = strategy.clustering_image(pixels, config)
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    y_pred = strategy.cluster_image(pixels, config)
     n_clusters = len(np.unique(y_pred))
     print(f"Пикселей: {len(pixels)}")
     print(f"Найдено кластеров: {n_clusters}")
@@ -365,32 +331,30 @@ def test_image_clustering():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-show", action="store_true", help="Save PNG files without opening windows")
+    args = parser.parse_args()
     print("\n" + "="*80)
     print(f"ТЕСТИРОВАНИЕ АЛГОРИТМА: {ALGORITHM_NAME}")
     print("="*80 + "\n")
-    if not ALGORITHM_AVAILABLE:
-        print("❌ ОШИБКА: Алгоритм не найден!")
-        return
-    try:
-        test_basic_2d_clustering()
-        test_parameter_sensitivity()
-        test_maxneighbor_sensitivity()
-        test_different_datasets()
-        test_3d_clustering()
-        test_strategy_integration()
-        test_image_clustering()
-        print("="*80)
-        print("ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ УСПЕШНО! ✅")
-        print("="*80)
-        print(f"\n📊 Результаты сохранены в: {IMAGES_DIR}")
-        print(f"📁 Всего файлов: {len(list(IMAGES_DIR.glob('*.png')))}")
-        print("\nОткройте изображения для просмотра результатов!")
-        print("="*80 + "\n")
+    test_basic_2d_clustering()
+    test_parameter_sensitivity()
+    test_maxneighbor_sensitivity()
+    test_different_datasets()
+    test_3d_clustering()
+    test_strategy_integration()
+    test_image_clustering()
+    print("="*80)
+    print("ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ УСПЕШНО! ✅")
+    print("="*80)
+    print(f"\n📊 Результаты сохранены в: {IMAGES_DIR}")
+    print(f"📁 Всего файлов: {len(list(IMAGES_DIR.glob('*.png')))}")
+    print("\nОткройте изображения для просмотра результатов!")
+    print("="*80 + "\n")
+    if args.no_show:
+        plt.close("all")
+    else:
         plt.show()
-    except Exception as e:
-        print(f"\n❌ КРИТИЧЕСКАЯ ОШИБКА: {e}")
-        import traceback
-        traceback.print_exc()
 
 
 if __name__ == "__main__":

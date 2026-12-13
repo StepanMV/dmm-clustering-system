@@ -1,18 +1,19 @@
-"""
-Тестовый скрипт для проверки [YourAlgorithm] с визуализацией
-Автор: Левинский Григорий levinskiy@mirea.ru
+"""Runnable visualization template using the registered K-Means strategy.
 
-ИНСТРУКЦИЯ ПО ИСПОЛЬЗОВАНИЮ:
-1. Скопируйте этот файл: test_template.py -> test_your_algorithm.py
-2. Замените все "YourAlgorithm" на название вашего алгоритма
-3. Настройте параметры в разделе импортов и тестовых функций
-4. Замените "youralgorithm" на ID вашего алгоритма в AlgorithmStrategiesManager
-5. Запустите: python TestMethods/test_your_algorithm.py
+Run from the project root: python test/test_template.py --no-show
+Copy this file to test_<your_strategy>.py, change STRATEGY_ID to a registered
+strategy ID, and adapt the configuration overrides and sensitivity values.
+ALGORITHM_NAME and test/images/<strategy_id> follow the registry automatically.
+The template is a standalone example; unittest discovers algorithm-specific scripts.
 """
 
 import os
 import sys
+import argparse
 import numpy as np
+import matplotlib
+if "--no-show" in sys.argv:
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 from pathlib import Path
@@ -21,32 +22,20 @@ from sklearn.datasets import make_blobs, make_moons, make_circles
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-ALGORITHM_NAME = "YourAlgorithm"
+import src.algorithms  # Register the same strategies used by the UI.
+from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
-try:
-    from util.algorithm_strategy_manager import (
-        ConcreteStrategyYourAlgorithm,
-        Context,
-        AlgorithmStrategiesManager
-    )
-    ALGORITHM_AVAILABLE = True
-except ImportError as e:
-    print(f"⚠️  Предупреждение: {e}")
-    ALGORITHM_AVAILABLE = False
+STRATEGY_ID = 'kmeans_sk'
+ALGORITHM_NAME = AlgorithmStrategiesManager.get_description(STRATEGY_ID).name
 
-STRATEGY_AVAILABLE = ALGORITHM_AVAILABLE
 
 TEST_DIR = Path(__file__).parent
-IMAGES_DIR = TEST_DIR / "Images" / ALGORITHM_NAME
-IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+IMAGES_DIR = TEST_DIR / "images" / STRATEGY_ID
 
-print("="*80)
-print(f"📁 Директория для результатов: {IMAGES_DIR}")
-print("="*80 + "\n")
 
 def generate_test_data_2d(dataset_type='blobs', n_samples=300, **kwargs):
     """
-    Генерация данных для [YourAlgorithm].
+    Генерация данных для the registered strategy.
     """
     np.random.seed(kwargs.get('random_state', 42))
     
@@ -78,7 +67,7 @@ def generate_test_data_2d(dataset_type='blobs', n_samples=300, **kwargs):
 
 def generate_test_data_3d(n_samples=300, n_clusters=3, cluster_std=0.5):
     """
-    Генерация данных для [YourAlgorithm].
+    Генерация данных для the registered strategy.
     """
     X, y_true = make_blobs(
         n_samples=n_samples,
@@ -90,6 +79,7 @@ def generate_test_data_3d(n_samples=300, n_clusters=3, cluster_std=0.5):
     return X, y_true
 
 def save_figure(fig, filename, dpi=150):
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     output_path = IMAGES_DIR / filename
     fig.savefig(output_path, dpi=dpi, bbox_inches='tight')
     print(f"✅ Сохранено: {output_path.name}")
@@ -98,19 +88,15 @@ def test_basic_2d_clustering():
     print("="*80)
     print("ТЕСТ 1: Базовая 2D Кластеризация")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3, cluster_std=0.5)
     
-    # ЗАМЕНИТЕ "youralgorithm" на ID вашего алгоритма в AlgorithmStrategiesManager
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     # ЗАМЕНИТЕ на параметры вашего алгоритма
     # config["parameter1"] = value1
     # config["parameter2"] = value2
     
-    strategy = ConcreteStrategyYourAlgorithm()
-    y_pred = strategy.clustering_points(X, config)
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    y_pred = strategy.cluster_points(X, config)
     n_clusters_pred = len(np.unique(y_pred[y_pred != -1]))  # -1 обычно означает шум, измените если нужно
     n_clusters_true = len(np.unique(y_true))
     n_noise = np.sum(y_pred == -1)  # Измените метку шума если нужно
@@ -145,23 +131,20 @@ def test_parameter_sensitivity():
     print("="*80)
     print("ТЕСТ 2: Чувствительность к Параметрам")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     X, y_true = generate_test_data_2d('blobs', n_samples=300, centers=3)
     
     # ЗАМЕНИТЕ на название параметра и значения для тестирования
-    param_name = "parameter"
-    param_values = [0.1, 0.5, 1.0, 2.0]
+    param_name = "n_clusters"
+    param_values = [2, 3, 4, 5]
     
     fig, axes = plt.subplots(2, 2, figsize=(14, 14))
     axes = axes.ravel()
     for i, param_value in enumerate(param_values):
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
+        config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
         config[param_name] = param_value
         # Добавьте другие параметры если нужно
-        strategy = ConcreteStrategyYourAlgorithm()
-        y_pred = strategy.clustering_points(X, config)
+        strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+        y_pred = strategy.cluster_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{param_name}={param_value}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -177,19 +160,16 @@ def test_different_datasets():
     print("="*80)
     print("ТЕСТ 3: Разные Типы Датасетов")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     datasets = [("Blobs (Сферические)", 'blobs', {'centers': 3, 'cluster_std': 0.5}),
                 ("Moons (Полумесяцы)", 'moons', {'noise': 0.05}),
                 ("Circles (Круги)", 'circles', {'noise': 0.05, 'factor': 0.5})]
     fig, axes = plt.subplots(1, 3, figsize=(18, 5))
     for i, (name, dataset_type, params) in enumerate(datasets):
         X, _ = generate_test_data_2d(dataset_type, n_samples=300, **params)
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
-        # Настройте параметры для вашего алгоритма
-        strategy = ConcreteStrategyYourAlgorithm()
-        y_pred = strategy.clustering_points(X, config)
+        config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
+        config["n_clusters"] = 3 if dataset_type == "blobs" else 2
+        strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+        y_pred = strategy.cluster_points(X, config)
         n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
         axes[i].scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
         axes[i].set_title(f'{name}\n({n_clusters} кластеров)', fontsize=12, fontweight='bold')
@@ -205,22 +185,19 @@ def test_3d_clustering():
     print("="*80)
     print("ТЕСТ 4: 3D Кластеризация")
     print("="*80)
-    if not ALGORITHM_AVAILABLE:
-        print("❌ Алгоритм не доступен. Пропускаем тест.")
-        return
     X, y_true = generate_test_data_3d(n_samples=300, n_clusters=3)
     
     # Если ваш алгоритм работает только с 2D, используйте проекцию:
     # X_2d = X[:, :2]
-    # config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
-    # strategy = ConcreteStrategyYourAlgorithm()
-    # y_pred = strategy.clustering_points(X_2d, config)
+    # config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
+    # strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    # y_pred = strategy.cluster_points(X_2d, config)
     
     # Если ваш алгоритм поддерживает 3D, используйте напрямую:
-    config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     # Настройте параметры
-    strategy = ConcreteStrategyYourAlgorithm()
-    y_pred = strategy.clustering_points(X, config)
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+    y_pred = strategy.cluster_points(X, config)
     
     n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
     print(f"Найдено кластеров: {n_clusters}")
@@ -255,59 +232,49 @@ def test_strategy_integration():
     print("="*80)
     print("ТЕСТ 5: Интеграция с Фреймворком (AlgorithmStrategy Pattern)")
     print("="*80)
-    if not STRATEGY_AVAILABLE:
-        print("❌ AlgorithmStrategy Pattern не доступен. Пропускаем тест.")
-        return
     X, y_true = generate_test_data_2d('blobs', n_samples=200, centers=2)
-    try:
-        config = AlgorithmStrategiesManager.getStrategyRunConfigById("youralgorithm")
-        # Настройте параметры
-        strategy = ConcreteStrategyYourAlgorithm()
-        context = Context(strategy)
-        y_pred = context.do_some_clustering_points(X.T, config)
-        n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
-        print(f"Найдено кластеров: {n_clusters}")
-        print("✅ Интеграция с фреймворком работает!")
-        fig, ax = plt.subplots(figsize=(8, 6))
-        scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
-        ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
-        ax.set_xlabel('X₁', fontsize=12)
-        ax.set_ylabel('X₂', fontsize=12)
-        ax.grid(True, alpha=0.3)
-        plt.colorbar(scatter, ax=ax, label='Кластер')
-        plt.tight_layout()
-        save_figure(fig, 'test_strategy.png')
-    except Exception as e:
-        print(f"❌ Ошибка интеграции: {e}")
-        import traceback
-        traceback.print_exc()
+    config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
+    config["n_clusters"] = 2
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
+
+    y_pred = strategy.cluster_points(X, config)
+    n_clusters = len(np.unique(y_pred[y_pred != -1]))  # Измените метку шума если нужно
+    print(f"Найдено кластеров: {n_clusters}")
+    print("✅ Интеграция с фреймворком работает!")
+    fig, ax = plt.subplots(figsize=(8, 6))
+    scatter = ax.scatter(X[:, 0], X[:, 1], c=y_pred, cmap='tab10', alpha=0.6, s=30, edgecolors='k', linewidth=0.5)
+    ax.set_title(f'{ALGORITHM_NAME} через AlgorithmStrategy Pattern\n({n_clusters} кластеров, 2D проекция)', fontsize=14, fontweight='bold')
+    ax.set_xlabel('X₁', fontsize=12)
+    ax.set_ylabel('X₂', fontsize=12)
+    ax.grid(True, alpha=0.3)
+    plt.colorbar(scatter, ax=ax, label='Кластер')
+    plt.tight_layout()
+    save_figure(fig, 'test_strategy.png')
     print()
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--no-show", action="store_true", help="Save PNG files without opening windows")
+    args = parser.parse_args()
     print("\n" + "="*80)
     print(f"ТЕСТИРОВАНИЕ АЛГОРИТМА: {ALGORITHM_NAME}")
     print("="*80 + "\n")
-    if not ALGORITHM_AVAILABLE:
-        print("❌ ОШИБКА: Алгоритм не найден!")
-        return
-    try:
-        test_basic_2d_clustering()
-        test_parameter_sensitivity()
-        test_different_datasets()
-        test_3d_clustering()
-        test_strategy_integration()
-        print("="*80)
-        print("ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ УСПЕШНО! ✅")
-        print("="*80)
-        print(f"\n📊 Результаты сохранены в: {IMAGES_DIR}")
-        print(f"📁 Всего файлов: {len(list(IMAGES_DIR.glob('*.png')))}")
-        print("\nОткройте изображения для просмотра результатов!")
-        print("="*80 + "\n")
+    test_basic_2d_clustering()
+    test_parameter_sensitivity()
+    test_different_datasets()
+    test_3d_clustering()
+    test_strategy_integration()
+    print("="*80)
+    print("ВСЕ ТЕСТЫ ЗАВЕРШЕНЫ УСПЕШНО! ✅")
+    print("="*80)
+    print(f"\n📊 Результаты сохранены в: {IMAGES_DIR}")
+    print(f"📁 Всего файлов: {len(list(IMAGES_DIR.glob('*.png')))}")
+    print("\nОткройте изображения для просмотра результатов!")
+    print("="*80 + "\n")
+    if args.no_show:
+        plt.close("all")
+    else:
         plt.show()
-    except Exception as e:
-        print(f"\n❌ КРИТИЧЕСКАЯ ОШИБКА: {e}")
-        import traceback
-        traceback.print_exc()
 
 if __name__ == "__main__":
     main()

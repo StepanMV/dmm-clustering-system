@@ -44,7 +44,7 @@ class ExecutionTests(unittest.TestCase):
 
     def test_metrics_reuse_existing_analysis_functions(self):
         from src.core.clustering_metrics import compute_clustering_metrics
-        from src.util import analysis_algorithms as analysis
+        from src.core import clustering_metrics_algorithms as analysis
         points = np.array([[0., 0.], [0., 2.], [10., 0.], [10., 2.], [100., 100.]])
         labels = np.array([3, 3, 8, 8, -1])
         with patch.object(analysis, 'dunn_index', wraps=analysis.dunn_index) as dunn, \
@@ -80,9 +80,32 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(len(outcomes), 1)
         self.assertIsNone(outcomes[0].error)
         self.assertEqual(len(outcomes[0].labels), 30)
+        for name in ('dunn_index', 'dunn_index_mean', 'davies_bouldin_index'):
+            self.assertIsNotNone(getattr(outcomes[0], name), name)
+            self.assertTrue(np.isfinite(getattr(outcomes[0], name)), name)
         missing = SavedConfig('algorithm', 'missing', 'Missing', {})
         outcome = list(execute_results(data, algorithm_records([missing]), max_workers=1))[0]
         self.assertIn('KeyError', outcome.error)
+
+    def test_metric_failure_is_logged_without_discarding_clustering(self):
+        from src.core.results_execution import _run_one
+        dataset = DatasetRecord('dataset', 'Test dataset',
+                                np.array([[0., 0.], [0., 1.], [10., 0.], [10., 1.]]))
+        algorithm = AlgorithmRecord('algorithm', 'Test algorithm', 'kmeans_sk', {})
+        strategy = Mock()
+        strategy.cluster_points.return_value = np.array([0, 0, 1, 1])
+        with patch.object(AlgorithmStrategiesManager, 'create', return_value=strategy), \
+             patch('src.core.clustering_metrics.compute_clustering_metrics',
+                   side_effect=RuntimeError('metric regression')), \
+             self.assertLogs('clustsystem.run', level='ERROR') as captured:
+            result = _run_one(dataset, algorithm)
+        self.assertIsNone(result.error)
+        np.testing.assert_array_equal(result.labels, [0, 0, 1, 1])
+        self.assertIsNotNone(result.run_time)
+        self.assertIsNone(result.dunn_index)
+        self.assertIn('Не удалось вычислить метрики для Test dataset / Test algorithm',
+                      captured.output[0])
+        self.assertIn('RuntimeError: metric regression', captured.output[0])
 
     def test_worker_reports_preparation_before_pair_progress(self):
         dataset, algorithm = self.configs()
@@ -106,7 +129,7 @@ class ExecutionTests(unittest.TestCase):
         buffer = QBuffer(data)
         buffer.open(QIODevice.OpenModeFlag.WriteOnly)
         image.save(buffer, 'PNG')
-        config = SavedConfig('dataset', 'image', 'Image', {'data': base64.b64encode(bytes(data)).decode('ascii')})
+        config = SavedConfig('dataset', 'image', 'Изображение', {'data': base64.b64encode(bytes(data)).decode('ascii')})
         result = materialize_datasets([config])[0]
         self.assertEqual(result.points.shape, (6, 3))
         self.assertEqual(result.image_shape, (2, 3))
@@ -122,7 +145,7 @@ class ExecutionTests(unittest.TestCase):
         context.Process.return_value = process
         with patch('src.core.results_execution.mp.get_context', return_value=context):
             datasets, error, cancelled = materialize_dataset_cancellable(
-                {'id': 'dataset', 'definition_id': 'any', 'name': 'Dataset', 'parameters': {}},
+                {'id': 'dataset', 'definition_id': 'any', 'name': 'Набор данных', 'parameters': {}},
                 Mock(side_effect=(False, True)), poll_interval=0)
         self.assertEqual(datasets, [])
         self.assertIsNone(error)
@@ -155,8 +178,8 @@ class ExecutionTests(unittest.TestCase):
         process.is_alive.side_effect = (True, True, False)
         pool = Mock()
         pool._processes = {1: process}
-        dataset = DatasetRecord('dataset', 'Dataset', np.array([[1.0, 2.0]]))
-        algorithm = AlgorithmRecord('algorithm', 'Algorithm', 'any', {})
+        dataset = DatasetRecord('dataset', 'Набор данных', np.array([[1.0, 2.0]]))
+        algorithm = AlgorithmRecord('algorithm', 'Алгоритм', 'any', {})
         with patch('src.core.results_execution.ProcessPoolExecutor', return_value=pool):
             self.assertEqual(list(execute_results([dataset], [algorithm], cancelled=lambda: True)), [])
         process.terminate.assert_called_once()

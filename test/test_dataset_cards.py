@@ -40,7 +40,7 @@ class DatasetCardTests(unittest.TestCase):
         self.window.dataset_cards.add_button.click()
         self.assertFalse(self.path.exists())
         config = GenerationStrategiesManager.create_config('make_blobs')
-        config.name = 'Dataset'
+        config.name = 'Набор данных'
         dialog.selected_config.return_value = config
         dialog.exec.return_value = QDialog.DialogCode.Accepted
         self.window.dataset_cards.add_button.click()
@@ -54,7 +54,7 @@ class DatasetCardTests(unittest.TestCase):
         config.name = 'Edited'
         card.edit_button.click()
         self.assertEqual(self.manager.get(config_id).name, 'Edited')
-        self.assertEqual(dialog_type.call_args.kwargs['initial_config'].name, 'Dataset')
+        self.assertEqual(dialog_type.call_args.kwargs['initial_config'].name, 'Набор данных')
         self.window.dataset_cards.cards[0].disable_button.click()
         self.assertFalse(ConfigManager.load(self.path).get(config_id).enabled)
         self.window.dataset_cards.cards[0].delete_button.click()
@@ -64,7 +64,7 @@ class DatasetCardTests(unittest.TestCase):
     @patch('src.ui.datasets.dataset_controller.GeneratorSelection')
     def test_failed_add_and_toggle_roll_back(self, dialog_type, critical):
         config = GenerationStrategiesManager.create_config('make_blobs')
-        config.name = 'Dataset'
+        config.name = 'Набор данных'
         dialog_type.return_value.exec.return_value = QDialog.DialogCode.Accepted
         dialog_type.return_value.selected_config.return_value = config
         with patch.object(self.manager, 'save', side_effect=OSError('failed')):
@@ -97,11 +97,11 @@ class DatasetCardTests(unittest.TestCase):
         self.manager.add(SavedConfig('dataset', 'missing', 'Saved', {}))
         self.window.dataset_controller.refresh_datasets()
         card = self.window.dataset_cards.cards[0]
-        self.assertIn('unavailable', card.definition_label.toolTip())
+        self.assertIn('недоступно', card.definition_label.toolTip())
         for _ in range(4):
             self.app.processEvents()
         self.assertTrue(card._preview_attempted)
-        self.assertIn('Preview unavailable', card.picture.toolTip())
+        self.assertIn('Предпросмотр недоступен', card.picture.toolTip())
         with patch('src.ui.datasets.dataset_controller.QMessageBox.warning') as warning:
             card.edit_button.click()
         warning.assert_called_once()

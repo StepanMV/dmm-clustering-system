@@ -1,4 +1,3 @@
-"""Bounded application log history and a Qt-safe delivery bridge."""
 import logging
 from collections import deque
 from threading import RLock
@@ -28,7 +27,6 @@ class LogBuffer(logging.Handler):
             self.handleError(record)
 
     def subscribe(self, receiver):
-        """Connect and return existing history without losing concurrent records."""
         with self._history_lock:
             self.signals.message.connect(receiver)
             return list(self.history)

@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Form</string>
+   <string>Форма</string>
   </property>
   <layout class="QVBoxLayout" name="vertical_layout_3">
    <item>
@@ -19,7 +19,7 @@
      <item>
       <widget class="QLabel" name="value_label">
        <property name="text">
-        <string>TextLabel</string>
+        <string>Значение</string>
        </property>
       </widget>
      </item>

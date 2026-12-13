@@ -1,4 +1,3 @@
-"""Square interactive Matplotlib preview with export and reset controls."""
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from PySide6.QtCore import QEvent, Qt
@@ -21,15 +20,15 @@ class InteractivePreview(SquareGraphicsView):
         self._fullscreen_origin = None
         self.fullscreen_button = QToolButton(self)
         self.fullscreen_button.setIcon(QIcon(':/icons/fullscreen.png'))
-        self.fullscreen_button.setToolTip('Show full screen')
-        self.fullscreen_button.setAccessibleName('Show full screen')
+        self.fullscreen_button.setToolTip('Открыть на весь экран')
+        self.fullscreen_button.setAccessibleName('Открыть на весь экран')
         self.fullscreen_button.setFixedSize(self.BUTTON_SIZE, self.BUTTON_SIZE)
         self.fullscreen_button.setStyleSheet(self.copy_button.styleSheet())
         self.fullscreen_button.clicked.connect(self.toggle_fullscreen)
         self.reset_button = QToolButton(self)
         self.reset_button.setIcon(QIcon(':/icons/home.png'))
-        self.reset_button.setToolTip('Reset view')
-        self.reset_button.setAccessibleName('Reset view')
+        self.reset_button.setToolTip('Сбросить вид')
+        self.reset_button.setAccessibleName('Сбросить вид')
         self.reset_button.setFixedSize(self.BUTTON_SIZE, self.BUTTON_SIZE)
         self.reset_button.setStyleSheet(self.copy_button.styleSheet())
         self.reset_button.clicked.connect(self.reset_view)
@@ -52,7 +51,6 @@ class InteractivePreview(SquareGraphicsView):
             self.copy_button.raise_()
 
     def toggle_fullscreen(self):
-        """Move this preview into a temporary full-screen window."""
         if self._fullscreen_dialog is not None:
             self._fullscreen_dialog.close()
             return
@@ -73,7 +71,7 @@ class InteractivePreview(SquareGraphicsView):
         for watched in {self._fullscreen_owner, self._fullscreen_origin_window} - {None}:
             watched.installEventFilter(self)
         dialog = QDialog(self._fullscreen_owner)
-        dialog.setWindowTitle('Interactive preview')
+        dialog.setWindowTitle('Интерактивный предпросмотр')
         dialog.setWindowModality(Qt.WindowModality.WindowModal)
         dialog_layout = QVBoxLayout(dialog)
         dialog_layout.setContentsMargins(0, 0, 0, 0)
@@ -82,8 +80,8 @@ class InteractivePreview(SquareGraphicsView):
         self._fullscreen_dialog = dialog
         dialog.finished.connect(self._restore_from_fullscreen)
         self.fullscreen_button.setIcon(QIcon(':/icons/fullscreen_exit.png'))
-        self.fullscreen_button.setToolTip('Exit full screen')
-        self.fullscreen_button.setAccessibleName('Exit full screen')
+        self.fullscreen_button.setToolTip('Выйти из полноэкранного режима')
+        self.fullscreen_button.setAccessibleName('Выйти из полноэкранного режима')
         dialog.showFullScreen()
         dialog.raise_()
         dialog.activateWindow()
@@ -97,7 +95,6 @@ class InteractivePreview(SquareGraphicsView):
         return super().eventFilter(watched, event)
 
     def _close_fullscreen_for_destroyed_origin(self):
-        """Discard a stale return target if its hosting card/window is closed."""
         self._fullscreen_origin = None
         if self._fullscreen_dialog is not None:
             self._fullscreen_dialog.close()
@@ -108,8 +105,8 @@ class InteractivePreview(SquareGraphicsView):
         self._fullscreen_dialog = None
         self._fullscreen_origin = None
         self.fullscreen_button.setIcon(QIcon(':/icons/fullscreen.png'))
-        self.fullscreen_button.setToolTip('Show full screen')
-        self.fullscreen_button.setAccessibleName('Show full screen')
+        self.fullscreen_button.setToolTip('Открыть на весь экран')
+        self.fullscreen_button.setAccessibleName('Открыть на весь экран')
         from shiboken6 import isValid
         for watched in {getattr(self, '_fullscreen_owner', None),
                         getattr(self, '_fullscreen_origin_window', None)} - {None}:

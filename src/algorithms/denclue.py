@@ -29,7 +29,7 @@ from scipy.spatial.distance import cdist
 from sklearn.preprocessing import StandardScaler
 
 from src.core.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStrategyParam, AlgorithmStrategyDescription, AlgorithmStrategiesManager, AlgorithmStrategyFeatures
-from src.util.feature_validation import (
+from src.algorithms._validation import (
     prepare_features, positive_integer, positive_real,
 )
 

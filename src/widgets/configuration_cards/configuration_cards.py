@@ -1,4 +1,3 @@
-"""Responsive, vertically scrolling cards for saved configurations."""
 from copy import deepcopy
 
 from PySide6.QtCore import QEvent, QPoint, QTimer, Signal
@@ -9,8 +8,6 @@ from src.widgets.config_card.config_card import ConfigCard
 from src.widgets.form_loader import load_widget_form
 
 class ConfigurationCards(QWidget):
-    """Reflow cards into as many equally sized columns as fit the viewport."""
-
     addRequested = Signal()
     addImageRequested = Signal()
     mergeRequested = Signal(str, str)
@@ -46,7 +43,7 @@ class ConfigurationCards(QWidget):
         self.image_button.clicked.connect(self.addImageRequested.emit)
         self.add_buttons = [self.add_button]
         if kind == 'dataset':
-            self.add_button.setText('Add dataset')
+            self.add_button.setText('Добавить набор данных')
             self.add_buttons.append(self.image_button)
         else:
             self.grid.removeWidget(self.image_button)
@@ -63,9 +60,9 @@ class ConfigurationCards(QWidget):
         self.cards = []
         for config in configs:
             try:
-                name = 'Merged dataset' if config.definition_id == '__merged_dataset__' else 'Image' if config.kind == 'dataset' and config.definition_id == 'image' else self.registry.get_description(config.definition_id).name
+                name = 'Объединённый набор данных' if config.definition_id == '__merged_dataset__' else 'Изображение' if config.kind == 'dataset' and config.definition_id == 'image' else self.registry.get_description(config.definition_id).name
             except KeyError:
-                name = f'{config.definition_id} (unavailable)'
+                name = f'{config.definition_id} (недоступно)'
             generated = self.kind == 'dataset' and config.definition_id != 'image'
             picture = self.picture_factory(config) if self.picture_factory and not generated else None
             snapshot = deepcopy(config) if generated and self.preview_factory else None
@@ -73,7 +70,7 @@ class ConfigurationCards(QWidget):
             card = ConfigCard(config, name, self.contents, picture=picture, preview_factory=factory)
             if config.definition_id not in self.registry.available() and config.definition_id != '__merged_dataset__':
                 card.merge_button.setEnabled(False)
-                card.merge_button.setToolTip('Generator is unavailable')
+                card.merge_button.setToolTip('Генератор недоступен')
             self.cards.append(card)
         for card in self.cards:
             card.mergeRequested.connect(self._select_merge)
@@ -95,8 +92,8 @@ class ConfigurationCards(QWidget):
             self.mergeRequested.emit(source, config_id)
         for card in self.cards:
             if card.merge_eligible:
-                card.merge_button.setText('Merge' if self._merge_source is None else
-                                          'Cancel' if card.config_id == self._merge_source else 'Apply')
+                card.merge_button.setText('Объединить' if self._merge_source is None else
+                                          'Отмена' if card.config_id == self._merge_source else 'Применить')
 
     def eventFilter(self, watched, event):
         if watched is self.scroll.viewport() and event.type() == QEvent.Type.Resize:

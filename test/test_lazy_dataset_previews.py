@@ -83,7 +83,7 @@ class LazyPreviewTests(unittest.TestCase):
             card.activate_preview()
             card.activate_preview()
             self.assertEqual(generate.call_count, 1)
-            self.assertIn('Preview unavailable', card.picture.toolTip())
+            self.assertIn('Предпросмотр недоступен', card.picture.toolTip())
 
     def test_sample_limit_does_not_mutate_config(self):
         config = self.manager.list('dataset')[0]

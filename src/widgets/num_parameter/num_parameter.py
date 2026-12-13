@@ -211,7 +211,6 @@ class NumParameter(QWidget):
 
 
     def setIntegerMode(self, enabled: bool):
-        """Switch all numeric editors between integer and floating-point input."""
         self._integer_mode = bool(enabled)
         for editor in self.editors:
             if self._integer_mode:
@@ -229,9 +228,8 @@ class NumParameter(QWidget):
         self._update_ui()
 
     def setInfinityEnabled(self, enabled: bool, infinity_value=math.inf):
-        """Show or hide the infinity option, preserving the finite value."""
         if not math.isinf(infinity_value):
-            raise ValueError("infinity_value must be infinite")
+            raise ValueError('Значение бесконечности должно быть бесконечным')
         self._infinity_enabled = bool(enabled)
         self._infinity_value = float(infinity_value)
         if not enabled and self.isInfinite():
@@ -240,7 +238,7 @@ class NumParameter(QWidget):
 
     def setInfinite(self, infinite: bool):
         if infinite and not self._infinity_enabled:
-            raise ValueError("Infinity is not enabled")
+            raise ValueError('Бесконечность не разрешена')
         self.ui.infinity_checkbox.setChecked(bool(infinite))
 
     def isInfinite(self):
@@ -254,7 +252,7 @@ class NumParameter(QWidget):
     def setValue(self, value):
         if math.isinf(value):
             if not self._infinity_enabled:
-                raise ValueError("Infinity is not enabled")
+                raise ValueError('Бесконечность не разрешена')
             self._infinity_value = float(value)
             if self.isInfinite():
                 self.valueChanged.emit(self.getValue())
@@ -262,7 +260,7 @@ class NumParameter(QWidget):
                 self.setInfinite(True)
             return
         if not math.isfinite(value):
-            raise ValueError("Value must not be NaN")
+            raise ValueError('Значение не должно быть NaN')
         if self.isInfinite():
             with QSignalBlocker(self.ui.infinity_checkbox):
                 self.ui.infinity_checkbox.setChecked(False)

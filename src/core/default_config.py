@@ -1,4 +1,3 @@
-"""Load persisted configurations and seed first-run defaults from Qt resources."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,14 +12,13 @@ DEFAULT_CONFIG_RESOURCE = ':/default_config.json'
 
 
 def _read_bundled_default() -> bytes:
-    """Return the default configuration document embedded in the application."""
     # Importing the generated module registers resource.qrc with Qt before QFile
     # attempts to resolve its resource path.
     import resources.icons_resource  # noqa: F401
 
     resource = QFile(DEFAULT_CONFIG_RESOURCE)
     if not resource.open(QIODevice.OpenModeFlag.ReadOnly):
-        raise OSError(f'Cannot read bundled default configurations: {resource.errorString()}')
+        raise OSError(f'Не удалось прочитать встроенные конфигурации по умолчанию: {resource.errorString()}')
     try:
         return bytes(resource.readAll())
     finally:
@@ -28,7 +26,6 @@ def _read_bundled_default() -> bytes:
 
 
 def _validate_default(contents: bytes, directory: Path) -> None:
-    """Reject an invalid bundled document before creating the user file."""
     temporary_path = None
     try:
         with tempfile.NamedTemporaryFile('wb', dir=directory, prefix='.default-config-', suffix='.json',
@@ -42,11 +39,6 @@ def _validate_default(contents: bytes, directory: Path) -> None:
 
 
 def load_startup_config(path: str | Path) -> ConfigManager:
-    """Load ``path``, or create it from the bundled defaults on first launch.
-
-    An existing file is always loaded as-is, including a deliberately empty
-    configuration document and records for algorithms unavailable on this host.
-    """
     path = Path(path)
     if path.exists():
         return ConfigManager.load(path)

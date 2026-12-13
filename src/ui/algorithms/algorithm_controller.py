@@ -1,4 +1,3 @@
-"""Saved algorithm configuration actions."""
 from copy import deepcopy
 import logging
 from PySide6.QtCore import QObject
@@ -32,7 +31,7 @@ class AlgorithmController(QObject):
         except (OSError, ValueError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.update(original)
-            QMessageBox.critical(self.window, 'Cannot save configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось сохранить конфигурацию', str(error))
             return
         self.refresh_algorithms()
 
@@ -41,8 +40,8 @@ class AlgorithmController(QObject):
             return
         original = self.manager.get(config_id)
         if original.definition_id not in AlgorithmStrategiesManager.available():
-            QMessageBox.warning(self.window, 'Algorithm unavailable',
-                                'This configuration cannot be edited until its algorithm is available.')
+            QMessageBox.warning(self.window, 'Алгоритм недоступен',
+                                'Эту конфигурацию нельзя редактировать, пока её алгоритм недоступен.')
             return
         dialog = AlgorithmSelection(self.window, existing_names=self.manager.names('algorithm'),
                                     initial_config=original.to_strategy())
@@ -58,7 +57,7 @@ class AlgorithmController(QObject):
         except (OSError, ValueError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.update(original)
-            QMessageBox.critical(self.window, 'Cannot save configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось сохранить конфигурацию', str(error))
             return
         self.refresh_algorithms()
 
@@ -72,7 +71,7 @@ class AlgorithmController(QObject):
         except (OSError, ValueError) as error:
             logging.getLogger('clustsystem.ui').warning('%s', error)
             self.manager.add(original)
-            QMessageBox.critical(self.window, 'Cannot delete configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось удалить конфигурацию', str(error))
             return
         self.refresh_algorithms()
 
@@ -93,6 +92,6 @@ class AlgorithmController(QObject):
             logging.getLogger('clustsystem.ui').warning('%s', error)
             if saved is not None:
                 self.manager.remove(saved.id)
-            QMessageBox.critical(self.window, 'Cannot save configuration', str(error))
+            QMessageBox.critical(self.window, 'Не удалось сохранить конфигурацию', str(error))
             return
         self.refresh_algorithms()

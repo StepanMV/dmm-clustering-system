@@ -20,21 +20,21 @@
      <item>
       <widget class="QPushButton" name="run_button">
        <property name="text">
-        <string>Run</string>
+        <string>Запустить</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QPushButton" name="clear_button">
        <property name="text">
-        <string>Clear results</string>
+        <string>Очистить результаты</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QRadioButton" name="group_by_dataset_radio">
        <property name="text">
-        <string>Group by dataset</string>
+        <string>По наборам данных</string>
        </property>
        <property name="checked">
         <bool>true</bool>
@@ -44,7 +44,7 @@
      <item>
       <widget class="QRadioButton" name="group_by_algorithm_radio">
        <property name="text">
-        <string>Group by algorithm</string>
+        <string>По алгоритмам</string>
        </property>
       </widget>
      </item>

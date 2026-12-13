@@ -18,11 +18,14 @@ from sklearn.metrics import adjusted_rand_score
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+import src.algorithms  # Register the same strategies used by the UI.
 from src.core.algorithm_strategy_manager import AlgorithmStrategiesManager
 
-ALGORITHM_NAME = "DENCLUE"
-STRATEGY_ID = "denclue"
-IMAGES_DIR = Path(__file__).parent / "Images" / ALGORITHM_NAME
+STRATEGY_ID = 'denclue'
+ALGORITHM_NAME = AlgorithmStrategiesManager.get_description(STRATEGY_ID).name
+
+
+IMAGES_DIR = Path(__file__).parent / "images" / STRATEGY_ID
 
 
 def generate_test_data_2d(dataset_type="blobs", n_samples=180):
@@ -48,7 +51,7 @@ def run_strategy(points, **overrides):
     config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
     for name, value in overrides.items():
         config[name] = value
-    labels = AlgorithmStrategiesManager.create("denclue").cluster_points(points, config)
+    labels = AlgorithmStrategiesManager.create(STRATEGY_ID).cluster_points(points, config)
     assert labels.shape == (len(points),)
     assert np.issubdtype(labels.dtype, np.integer)
     clusters = len(set(labels) - {-1})
@@ -127,13 +130,13 @@ def test_strategy_integration():
     """Тест интеграции со стратегией."""
     points, _ = generate_test_data_2d(n_samples=90)
     config = AlgorithmStrategiesManager.create_config(STRATEGY_ID).parameters
-    strategy = AlgorithmStrategiesManager.create("denclue")
+    strategy = AlgorithmStrategiesManager.create(STRATEGY_ID)
     direct = strategy.cluster_points(points, config)
-    contextual = strategy.cluster_points(points, config)
+    contextual = strategy.cluster_image(points, config)
     np.testing.assert_array_equal(direct, contextual)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     scatter(axes[0], points, direct, "AlgorithmStrategy")
-    scatter(axes[1], points, contextual, "Context")
+    scatter(axes[1], points, contextual, "cluster_image")
     save_figure(fig, "test_strategy.png")
 
 

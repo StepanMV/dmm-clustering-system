@@ -8,7 +8,7 @@ from sklearn.metrics import pairwise_distances
 from sklearn.neighbors import KNeighborsClassifier, NearestNeighbors
 from sklearn.preprocessing import StandardScaler
 
-from src.util.feature_validation import positive_integer, positive_real
+from src.algorithms._validation import positive_integer, positive_real
 
 from src.core.algorithm_strategy_manager import (
     AlgorithmStrategy,

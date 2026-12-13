@@ -1,5 +1,3 @@
-"""Lazy, interactive visualization card for one clustering run."""
-
 import numpy as np
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from PySide6.QtWidgets import QFrame, QLabel, QWidget
@@ -11,8 +9,6 @@ from src.widgets.interactive_preview.interactive_preview import InteractivePrevi
 
 
 class ResultCard(QFrame):
-    """Displays result metadata and creates its Matplotlib preview on demand."""
-
     def __init__(self, record, parent=None):
         super().__init__(parent)
         self.record = record
@@ -38,46 +34,45 @@ class ResultCard(QFrame):
         return f'{value:.{decimals}f}{suffix}' if np.isfinite(value) else 'N/A'
 
     def _populate_text(self):
-        dataset = self._value(self.record, 'dataset_name') or self._value(self.record, 'dataset_id', 'Dataset')
-        algorithm = self._value(self.record, 'algorithm_name') or self._value(self.record, 'algorithm_id', 'Algorithm')
+        dataset = self._value(self.record, 'dataset_name') or self._value(self.record, 'dataset_id', 'Набор данных')
+        algorithm = self._value(self.record, 'algorithm_name') or self._value(self.record, 'algorithm_id', 'Алгоритм')
         self.title_label.setText(f'{dataset} - {algorithm}')
         lines = [
-            f'Accuracy: {self._formatted_value(self._value(self.record, "accuracy"), decimals=2)}',
-            f'Run time: {self._formatted_value(self._value(self.record, "run_time"), decimals=3, suffix=" s")}',
-            f'Dunn index: {self._formatted_value(self._value(self.record, "dunn_index"))}',
-            f'Mean Dunn index: {self._formatted_value(self._value(self.record, "dunn_index_mean"))}',
-            f'Davies–Bouldin index: {self._formatted_value(self._value(self.record, "davies_bouldin_index"))}',
+            f'Точность: {self._formatted_value(self._value(self.record, "accuracy"), decimals=2)}',
+            f'Время выполнения: {self._formatted_value(self._value(self.record, "run_time"), decimals=3, suffix=" s")}',
+            f'Индекс Данна: {self._formatted_value(self._value(self.record, "dunn_index"))}',
+            f'Средний индекс Данна: {self._formatted_value(self._value(self.record, "dunn_index_mean"))}',
+            f'Индекс Дэвиса-Болдина: {self._formatted_value(self._value(self.record, "davies_bouldin_index"))}',
         ]
         self.details_label.setToolTip(
-            'Accuracy is the fraction of clustering labels matching the reference labels.\n'
-            'Run time measures only the clustering call.\n'
-            'Dunn index is the minimum inter-cluster distance divided by the largest cluster diameter; higher is better.\n'
-            'Mean Dunn index uses the minimum mean inter-cluster distance; higher is better.\n'
-            'Davies–Bouldin index compares cluster scatter with centroid separation; lower is better.\n'
-            'N/A means the metric is undefined for this result.'
+            'Точность - доля меток кластеризации, совпадающих с эталонными метками.\n'
+            'Время выполнения учитывает только вызов алгоритма кластеризации.\n'
+            'Индекс Данна - отношение минимального межкластерного расстояния к наибольшему диаметру кластера; чем выше, тем лучше.\n'
+            'Средний индекс Данна использует минимальное среднее межкластерное расстояние; чем выше, тем лучше.\n'
+            'Индекс Дэвиса-Болдина сопоставляет разброс внутри кластеров с расстоянием между центроидами; чем ниже, тем лучше.\n'
+            'N/A означает, что метрика не определена для данного результата.'
         )
         points = self._value(self.record, 'points')
         try:
             if points is not None and np.asarray(points).ndim == 2 and np.asarray(points).shape[1] > 3:
-                lines.append('Preview: first 3 features')
+                lines.append('Предпросмотр: первые 3 признака')
         except (TypeError, ValueError):
             pass
         labels = self._value(self.record, 'labels')
         if labels is not None:
             try:
-                lines.append(f'Clusters: {len(np.unique(labels))}')
+                lines.append(f'Кластеров: {len(np.unique(labels))}')
             except (TypeError, ValueError):
                 pass
         self.details_label.setText('\n'.join(lines))
         error = self._value(self.record, 'error')
-        self.status_label.setText(f'Error: {error}' if error else 'Preview loads when visible')
+        self.status_label.setText(f'Ошибка: {error}' if error else 'Предпросмотр загружается при появлении в области видимости')
         self.status_label.setStyleSheet('color: #a33;' if error else 'color: #666;')
 
     def set_title(self, title):
         self.title_label.setText(title)
 
     def activate_preview(self):
-        """Build the canvas once; callers should invoke this only for visible cards."""
         if self._preview_loaded:
             return
         self._preview_loaded = True
@@ -98,17 +93,16 @@ class ResultCard(QFrame):
             self.preview = preview
             self.status_label.setText('')
         except (TypeError, ValueError, MemoryError, OverflowError) as error:
-            self.status_label.setText(f'Preview unavailable: {error}')
+            self.status_label.setText(f'Предпросмотр недоступен: {error}')
             self.status_label.setStyleSheet('color: #a33;')
 
     def _set_image(self, preview, image_shape):
-        """Render image clustering labels with the shared discrete palette."""
         labels = self._value(self.record, 'labels')
         if labels is None:
-            raise ValueError('image results require clustering labels')
+            raise ValueError('Для отображения изображения нужны метки кластеризации')
         labels = np.asarray(labels).reshape(tuple(image_shape))
         if labels.ndim != 2:
-            raise ValueError('image_shape must describe a 2D label image')
+            raise ValueError('Размеры изображения должны описывать двумерную матрицу меток')
         mapped, fallback = np.empty(labels.shape, dtype=int), {}
         for position, value in np.ndenumerate(labels):
             if isinstance(value, (int, np.integer)) and value >= 0:

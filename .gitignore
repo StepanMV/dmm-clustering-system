@@ -4,6 +4,7 @@ venv/
 env/
 __pycache__/
 temp
+test/images
 
 # PySide
 ui_*.py

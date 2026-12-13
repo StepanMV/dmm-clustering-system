@@ -1,5 +1,3 @@
-"""AlgorithmStrategy selection dialog with a feature table and parameter editor."""
-
 from __future__ import annotations
 
 from copy import deepcopy
@@ -26,26 +24,20 @@ from src.ui.algorithm_selection.strategy_table import (
 
 
 class AlgorithmSelection(QDialog):
-    """Choose and configure a strategy; cancellation returns no configuration.
-
-    Call ``exec()`` and then ``selected_config()``. Edits are retained when
-    switching between rows, and confirmation returns an independent snapshot.
-    """
-
     def __init__(self, parent=None, *, existing_names=(), initial_config=None):
         super().__init__(parent)
         self._existing_names = set(existing_names)
         ui_file = QFile(str(Path(__file__).with_suffix('.ui')))
         if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise RuntimeError(f'Cannot open algorithm selection form: {ui_file.errorString()}')
+            raise RuntimeError(f'Не удалось открыть форму выбора алгоритма: {ui_file.errorString()}')
         try:
             self.ui = QUiLoader().load(ui_file, self)
         finally:
             ui_file.close()
         if self.ui is None:
-            raise RuntimeError('Cannot load algorithm selection form')
+            raise RuntimeError('Не удалось загрузить форму выбора алгоритма')
 
-        self.setWindowTitle('Algorithm selection')
+        self.setWindowTitle('Выбор алгоритма')
         self.setWindowFlag(Qt.WindowType.WindowMaximizeButtonHint, True)
         self.resize(1100, 600)
         layout = QVBoxLayout(self)
@@ -100,7 +92,7 @@ class AlgorithmSelection(QDialog):
                     self.table.selectRow(row)
                     break
             else:
-                raise ValueError(f'Algorithm unavailable: {initial_config.strategy_id}')
+                raise ValueError(f'Алгоритм недоступен: {initial_config.strategy_id}')
             self.table.setEnabled(False)
             self.search.setEnabled(False)
 
@@ -145,7 +137,7 @@ class AlgorithmSelection(QDialog):
 
     def _update_count(self) -> None:
         count = self.proxy_model.rowCount()
-        self.count_label.setText(f'{count} algorithm' + ('' if count == 1 else 's'))
+        self.count_label.setText(f'Алгоритмов: {count}')
 
     def accept(self) -> None:
         if self._selected_id is None:
@@ -162,5 +154,4 @@ class AlgorithmSelection(QDialog):
         super().reject()
 
     def selected_config(self) -> AlgorithmStrategyConfig | None:
-        """Return an independent selected configuration after confirmation."""
         return deepcopy(self._result_config)

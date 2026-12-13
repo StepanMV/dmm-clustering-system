@@ -17,7 +17,7 @@
    </sizepolicy>
   </property>
   <property name="windowTitle">
-   <string>Frame</string>
+   <string>Карточка</string>
   </property>
   <property name="frameShape">
    <enum>QFrame::Shape::StyledPanel</enum>
@@ -46,7 +46,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Config name</string>
+        <string>Название конфигурации</string>
        </property>
        <property name="textFormat">
         <enum>Qt::TextFormat::PlainText</enum>
@@ -68,7 +68,7 @@
         </size>
        </property>
        <property name="text">
-        <string>Disable</string>
+        <string>Отключить</string>
        </property>
       </widget>
      </item>
@@ -89,7 +89,7 @@
       </font>
      </property>
      <property name="text">
-      <string>Algorithm name</string>
+      <string>Название алгоритма</string>
      </property>
      <property name="textFormat">
       <enum>Qt::TextFormat::PlainText</enum>
@@ -123,8 +123,8 @@
    </item>
    <item>
     <layout class="QHBoxLayout" name="layout_merge">
-     <item><widget class="QPushButton" name="merge_button"><property name="text"><string>Merge</string></property></widget></item>
-     <item><widget class="QPushButton" name="split_button"><property name="text"><string>Split</string></property></widget></item>
+     <item><widget class="QPushButton" name="merge_button"><property name="text"><string>Объединить</string></property></widget></item>
+     <item><widget class="QPushButton" name="split_button"><property name="text"><string>Разделить</string></property></widget></item>
     </layout>
    </item>
    <item>
@@ -132,14 +132,14 @@
      <item>
       <widget class="QPushButton" name="edit_button">
        <property name="text">
-        <string>Edit</string>
+        <string>Изменить</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QPushButton" name="delete_button">
        <property name="text">
-        <string>Delete</string>
+        <string>Удалить</string>
        </property>
       </widget>
      </item>

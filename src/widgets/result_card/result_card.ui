@@ -5,7 +5,7 @@
   <property name="frameShape"><enum>QFrame::Shape::StyledPanel</enum></property>
   <layout class="QVBoxLayout" name="card_layout">
    <property name="leftMargin"><number>10</number></property><property name="topMargin"><number>10</number></property><property name="rightMargin"><number>10</number></property><property name="bottomMargin"><number>10</number></property>
-   <item><widget class="QLabel" name="title_label"><property name="text"><string>Result</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+   <item><widget class="QLabel" name="title_label"><property name="text"><string>Результат</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QLabel" name="details_label"><property name="text"><string/></property><property name="wordWrap"><bool>true</bool></property></widget></item>
    <item><widget class="QWidget" name="preview_host" native="true"><property name="minimumSize"><size><width>180</width><height>190</height></size></property><layout class="QVBoxLayout" name="preview_layout"><property name="leftMargin"><number>0</number></property><property name="topMargin"><number>0</number></property><property name="rightMargin"><number>0</number></property><property name="bottomMargin"><number>0</number></property></layout></widget></item>
    <item><widget class="QLabel" name="status_label"><property name="text"><string/></property><property name="wordWrap"><bool>true</bool></property></widget></item>

@@ -1,5 +1,3 @@
-"""Editor for a strategy description and its mutable configuration."""
-
 from __future__ import annotations
 
 import math
@@ -18,13 +16,6 @@ from src.widgets.string_parameter.string_parameter import StringParameter
 
 
 class StrategyParameters(QWidget):
-    """Display parameters and write edits into the supplied configuration.
-
-    ``config`` may be a AlgorithmStrategyConfig or its mutable parameters dictionary.
-    Call :meth:`set_strategy` to reuse the widget for another strategy. Numeric
-    bounds describe the initial slider range, not algorithm validation rules.
-    """
-
     parameterChanged = Signal(str, object)
     configChanged = Signal(object)
 
@@ -34,13 +25,13 @@ class StrategyParameters(QWidget):
         super().__init__(parent)
         ui_file = QFile(str(Path(__file__).with_suffix('.ui')))
         if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
-            raise RuntimeError(f"Cannot open parameter form: {ui_file.errorString()}")
+            raise RuntimeError(f"Не удалось открыть форму параметров: {ui_file.errorString()}")
         try:
             self.ui = QUiLoader().load(ui_file, self)
         finally:
             ui_file.close()
         if self.ui is None:
-            raise RuntimeError("Cannot load parameter form")
+            raise RuntimeError('Не удалось загрузить форму параметров')
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -59,7 +50,6 @@ class StrategyParameters(QWidget):
     def set_strategy(self, params: Mapping[str, AlgorithmStrategyParam],
                      description: AlgorithmStrategyDescription | None,
                      config: AlgorithmStrategyConfig | dict | None = None) -> None:
-        """Replace the form contents and bind them to ``config``."""
         self._clear_parameters()
         self.config = config if config is not None else {}
         self.parameters = (self.config.parameters
@@ -78,7 +68,7 @@ class StrategyParameters(QWidget):
             elif param.value_type is str:
                 editor = self._string_editor(key, param, value)
             else:
-                raise TypeError(f"Unsupported parameter type for {key!r}: {param.value_type!r}")
+                raise TypeError(f"Неподдерживаемый тип параметра для {key!r}: {param.value_type!r}")
             editor.setObjectName(key)
             editor.setToolTip(param.description)
             self.parameter_widgets[key] = editor
@@ -124,7 +114,7 @@ class StrategyParameters(QWidget):
                 combo.addItem(str(choice), choice)
             index = combo.findData(value)
             if index < 0:
-                raise ValueError(f"Invalid choice for {key!r}: {value!r}")
+                raise ValueError(f"Недопустимый вариант для {key!r}: {value!r}")
             combo.setCurrentIndex(index)
             combo.currentIndexChanged.connect(
                 lambda _index: self._set_value(key, combo.currentData()))
@@ -140,7 +130,7 @@ class StrategyParameters(QWidget):
         number = float(value)
         infinite = math.isinf(number)
         if math.isnan(number):
-            raise ValueError(f"NaN is not a supported value for {key!r}")
+            raise ValueError(f"Значение NaN недопустимо для {key!r}")
         finite_value = 0.0 if infinite else number
         minimum = float(param.min) if param.min is not None else min(0.0, finite_value)
         maximum = float(param.max) if param.max is not None else max(100.0, finite_value)
@@ -149,7 +139,7 @@ class StrategyParameters(QWidget):
         maximum = max(maximum, finite_value)
         step = float(param.step) if param.step is not None else (1.0 if param.value_type is int else 0.01)
         if not math.isfinite(minimum) or not math.isfinite(maximum) or not math.isfinite(step) or step <= 0:
-            raise ValueError(f"Invalid numeric range for {key!r}")
+            raise ValueError(f"Недопустимый числовой диапазон для {key!r}")
         if minimum >= maximum:
             maximum = minimum + step
         with QSignalBlocker(editor):

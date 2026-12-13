@@ -1,4 +1,3 @@
-"""Dataset generation strategies and shared coordinate transforms."""
 from math import pi
 import numpy as np
 from sklearn.datasets import make_blobs, make_circles, make_moons
@@ -27,7 +26,7 @@ def _apply(result, transforms):
     scales = np.array([transforms.get(f'scale_{a}', 1.0) for a in 'xyz'[:dimensions]], dtype=float)
     offsets = np.array([transforms.get(f'offset_{a}', 0.0) for a in 'xyz'[:dimensions]], dtype=float)
     if not np.isfinite(scales).all() or not np.isfinite(offsets).all():
-        raise ValueError('Scale and offset must be finite')
+        raise ValueError('Масштаб и смещение должны быть конечными')
     return GenerationResult(result.points * scales + offsets, result.labels,
                             tuple(guide * scales + offsets for guide in result.guides))
 
@@ -42,7 +41,7 @@ def _common():
 
 def _background(result, fraction, seed):
     if not 0 <= fraction <= 1:
-        raise ValueError('Noise fraction must be between 0 and 1')
+        raise ValueError('Доля шума должна быть от 0 до 1')
     count = round(len(result.points) * fraction)
     if not count:
         return result

@@ -1,4 +1,3 @@
-"""Square graphics view with unobtrusive image export controls."""
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
@@ -11,12 +10,6 @@ from PySide6.QtWidgets import (
 
 
 class SquareGraphicsView(QWidget):
-    """Display a scene in a centered square with save and copy buttons.
-
-    Set a scene using ``view.setScene(scene)``. Export captures the visible
-    viewport, including its current zoom and scroll position, but not buttons.
-    """
-
     BUTTON_SIZE = 28
     BUTTON_MARGIN = 6
     BUTTON_GAP = 4
@@ -30,13 +23,13 @@ class SquareGraphicsView(QWidget):
         self.save_button = QToolButton(self)
         self.save_button.setObjectName('save_button')
         self.save_button.setIcon(QIcon(':/icons/download.png'))
-        self.save_button.setToolTip('Save image')
-        self.save_button.setAccessibleName('Save image')
+        self.save_button.setToolTip('Сохранить изображение')
+        self.save_button.setAccessibleName('Сохранить изображение')
         self.copy_button = QToolButton(self)
         self.copy_button.setObjectName('copy_button')
         self.copy_button.setIcon(QIcon(':/icons/copy.png'))
-        self.copy_button.setToolTip('Copy image to clipboard')
-        self.copy_button.setAccessibleName('Copy image to clipboard')
+        self.copy_button.setToolTip('Скопировать изображение в буфер обмена')
+        self.copy_button.setAccessibleName('Скопировать изображение в буфер обмена')
         for button in (self.save_button, self.copy_button):
             button.setFixedSize(self.BUTTON_SIZE, self.BUTTON_SIZE)
             button.setStyleSheet('QToolButton { background: rgba(255,255,255,225); border: 1px solid #d4d8dc; '
@@ -74,7 +67,6 @@ class SquareGraphicsView(QWidget):
                               y + self.BUTTON_MARGIN)
 
     def image(self) -> QPixmap:
-        """Capture the visible view without its surrounding controls."""
         return self.view.viewport().grab()
 
     def copy_image(self):
@@ -82,11 +74,11 @@ class SquareGraphicsView(QWidget):
 
     def save_image(self):
         path, selected_filter = QFileDialog.getSaveFileName(
-            self, 'Save image', '', 'PNG image (*.png);;JPEG image (*.jpg *.jpeg);;BMP image (*.bmp)')
+            self, 'Сохранить изображение', '', 'Изображение PNG (*.png);;Изображение JPEG (*.jpg *.jpeg);;Изображение BMP (*.bmp)')
         if not path:
             return
         if not Path(path).suffix:
             suffix = '.jpg' if selected_filter.startswith('JPEG') else '.bmp' if selected_filter.startswith('BMP') else '.png'
             path += suffix
         if not self.image().save(path):
-            QMessageBox.warning(self, 'Cannot save image', 'The image could not be saved.')
+            QMessageBox.warning(self, 'Не удалось сохранить изображение', 'Не удалось сохранить изображение.')

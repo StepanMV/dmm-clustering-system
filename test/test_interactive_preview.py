@@ -114,7 +114,7 @@ class InteractivePreviewTests(unittest.TestCase):
         self.assertIs(dialog.parentWidget(), editor)
         self.assertTrue(dialog.isVisible())
         self.assertFalse(dialog.isMinimized())
-        self.assertEqual(preview.fullscreen_button.toolTip(), 'Exit full screen')
+        self.assertEqual(preview.fullscreen_button.toolTip(), 'Выйти из полноэкранного режима')
         self.assertFalse(preview.fullscreen_button.icon().isNull())
         editor.reject()
         self.app.processEvents()
@@ -122,7 +122,7 @@ class InteractivePreviewTests(unittest.TestCase):
         self.assertTrue(not isValid(dialog) or not dialog.isVisible())
         self.assertIsNone(preview._fullscreen_dialog)
         self.assertIs(preview.parentWidget(), editor)
-        self.assertEqual(preview.fullscreen_button.toolTip(), 'Show full screen')
+        self.assertEqual(preview.fullscreen_button.toolTip(), 'Открыть на весь экран')
         editor.deleteLater()
 
     def test_fullscreen_closes_when_host_window_closes_without_destruction(self):

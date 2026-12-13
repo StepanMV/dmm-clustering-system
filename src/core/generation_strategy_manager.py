@@ -1,4 +1,3 @@
-"""Generation contracts. Results use a samples-by-features point array."""
 import logging
 from src.core.app_logging import log_buffer  # Install before registration.
 from abc import ABC, abstractmethod
@@ -36,7 +35,6 @@ class GenerationStrategyConfig:
 
 @dataclass
 class GenerationResult:
-    """Generated points, optional ground-truth labels and optional guides."""
     points: np.ndarray
     labels: np.ndarray | None = None
     guides: tuple[np.ndarray, ...] = ()
@@ -44,14 +42,14 @@ class GenerationResult:
     def __post_init__(self):
         self.points = np.asarray(self.points)
         if self.points.ndim != 2:
-            raise ValueError('points must have shape (samples, features)')
+            raise ValueError('Массив точек должен иметь форму (объекты, признаки)')
         if self.labels is not None:
             self.labels = np.asarray(self.labels)
             if self.labels.ndim != 1 or len(self.labels) != len(self.points):
-                raise ValueError('labels must have one entry per sample')
+                raise ValueError('Каждому объекту должна соответствовать одна метка')
         self.guides = tuple(np.asarray(guide) for guide in self.guides)
         if any(guide.ndim != 2 or guide.shape[1] != self.points.shape[1] for guide in self.guides):
-            raise ValueError('guides must have the same feature count as points')
+            raise ValueError('Число признаков направляющих и точек должно совпадать')
 
 
 class GenerationStrategy(ABC):
@@ -60,8 +58,7 @@ class GenerationStrategy(ABC):
 
     @abstractmethod
     def generate(self, config: dict[str, Any]) -> GenerationResult:
-        """Generate a dataset from a parameter dictionary."""
-
+        pass
 
 class GenerationStrategiesManager:
     _strategies: ClassVar[dict[str, type[GenerationStrategy]]] = {}
@@ -72,7 +69,7 @@ class GenerationStrategiesManager:
             if id in cls._strategies:
                 raise ValueError(f"Generation strategy '{id}' already registered")
             cls._strategies[id] = strategy_class
-            logging.getLogger('clustsystem.registry').info('Registered generator: %s', id)
+            logging.getLogger('clustsystem.registry').info('Зарегистрирован генератор: %s', id)
             return strategy_class
         return decorator
 
@@ -104,16 +101,15 @@ MERGED_DATASET_ID = '__merged_dataset__'
 
 
 def generate_merged_dataset(parameters, *, sample_limit=None):
-    """Generate members with non-overlapping labels and matching feature counts."""
     members = parameters.get('members')
     if not isinstance(members, list) or len(members) < 2:
-        raise ValueError('A merged dataset requires at least two members')
+        raise ValueError('Для объединения нужны как минимум два набора данных')
     points, labels, guides, guide_labels = [], [], [], []
     next_label = 0
     dimensions = None
     for member in members:
         if not isinstance(member, dict) or member.get('definition_id') not in GenerationStrategiesManager.available():
-            raise ValueError('A merged dataset generator is unavailable')
+            raise ValueError('Генератор объединённого набора данных недоступен')
         args = deepcopy(member.get('parameters', {}))
         if sample_limit is not None and args.get('n_samples', 0) > sample_limit:
             args['n_samples'] = sample_limit
@@ -121,7 +117,7 @@ def generate_merged_dataset(parameters, *, sample_limit=None):
         if dimensions is None:
             dimensions = result.points.shape[1]
         if result.points.shape[1] != dimensions:
-            raise ValueError('Datasets must have the same number of dimensions')
+            raise ValueError('Наборы данных должны иметь одинаковую размерность')
         if result.labels is None:
             local = np.zeros(len(result.points), dtype=int)
             count = 1
