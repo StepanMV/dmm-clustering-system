@@ -89,7 +89,7 @@ DMM_ClusteringSystem/
 │   ├── DenStreamClustering.py
 │   ├── PROCLUSClustering.py
 │   ├── PreDeConClustering.py
-│   ├── RobustSingleLinkageClustering.py
+│   ├── robust_single_linkage.py
 │   └── README.md               # Документация по методам
 │
 ├── AnalysisMethods/            # Методы анализа качества кластеризации

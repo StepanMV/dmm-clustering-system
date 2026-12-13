@@ -271,7 +271,7 @@ class WaveStrategy(AlgorithmStrategy):
     """
 
     params = {
-        'n_grid': AlgorithmStrategyParam('Количество делений сетки', int, 32, description='Количество делений каждого измерения на ячейки сетки. Большие значения дают более детальное разбиение, но требуют больше памяти.', min=0, step=1, max=100),
+        'n_grid': AlgorithmStrategyParam('Количество делений сетки (g)', int, 32, description='Количество делений каждого измерения на ячейки сетки. Большие значения дают более детальное разбиение, но требуют больше памяти.', min=0, step=1, max=100),
         'wavelet': AlgorithmStrategyParam('Тип вейвлета', str, 'haar', description='Тип вейвлет-функции для преобразования. haar - самый простой и быстрый db4 - Добеши 4-го порядка coif1 - Койфлет 1-го порядка', choices=['haar', 'db4', 'db2', 'db6', 'coif1']),
         'n_levels': AlgorithmStrategyParam('Количество уровней', int, 2, description='Количество уровней вейвлет-разложения (масштабы кластеров). Большие значения дают более крупные кластеры.', min=0, step=1, max=100),
         'density_threshold': AlgorithmStrategyParam('Порог плотности', float, 0.1, description='Порог для определения плотных областей (доля от максимальной плотности). Значения от 0 до 1. Меньшие значения дают больше кластеров.', min=0, step=0.01, max=100.0),
@@ -281,18 +281,18 @@ class WaveStrategy(AlgorithmStrategy):
         name='WaveClustering', text_description='Кластеризация на основе вейвлет-преобразования',
         features=AlgorithmStrategyFeatures(
             category='Grid',
-            publication_year=None,
-            large_dataset=None,
+            publication_year=1998,
+            large_dataset=True,
             high_dimensional=False,
             stream_data=False,
-            spatial_data=None,
-            handling_noise=None,
+            spatial_data=True,
+            handling_noise=True,
             arbitrary_shape=True,
             sequence_independent=True,
-            scalability=None,
-            parameters=None,
-            time_complexity=None,
-            time_complexity_class=None,
+            scalability='Intermediate',
+            parameters=2,
+            time_complexity='O(n d + g^d)',
+            time_complexity_class='Low',
             data_type='Numerical',
         ),
     )

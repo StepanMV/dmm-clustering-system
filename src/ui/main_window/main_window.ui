@@ -255,7 +255,12 @@
          <property name="placeholderText"><string>Application logs appear here.</string></property>
          <property name="maximumBlockCount"><number>2000</number></property>
         </widget></item>
-        <item><widget class="QPushButton" name="clearLogsButton"><property name="text"><string>Clear logs</string></property></widget></item>
+        <item><layout class="QHBoxLayout" name="logActionsLayout">
+         <item><spacer name="logActionsSpacer"><property name="orientation"><enum>Qt::Orientation::Horizontal</enum></property><property name="sizeHint" stdset="0"><size><width>40</width><height>20</height></size></property></spacer></item>
+         <item><widget class="QToolButton" name="clearLogsButton"><property name="toolTip"><string>Clear logs</string></property></widget></item>
+         <item><widget class="QToolButton" name="saveLogsButton"><property name="toolTip"><string>Save logs to file</string></property></widget></item>
+         <item><widget class="QToolButton" name="copyLogsButton"><property name="toolTip"><string>Copy logs to clipboard</string></property></widget></item>
+        </layout></item>
        </layout>
       </widget>
      </widget>

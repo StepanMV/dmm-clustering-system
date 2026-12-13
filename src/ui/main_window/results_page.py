@@ -205,7 +205,7 @@ class ResultsPage(QWidget):
     def _schedule_previews(self, *args):
         if not self._preview_pending:
             self._preview_pending = True
-            QTimer.singleShot(0, self._load_visible_previews)
+            QTimer.singleShot(0, self, self._load_visible_previews)
 
     def _load_visible_previews(self):
         self._preview_pending = False

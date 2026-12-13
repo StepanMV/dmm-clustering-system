@@ -33,16 +33,16 @@ def _apply(result, transforms):
 
 
 def _common():
-    return {'n_samples': Param('Количество точек', int, 100, 'Количество создаваемых точек.', min=2, max=2000),
+    return {'n_samples': Param('Количество точек (n)', int, 100, 'Количество создаваемых точек.', min=2, max=2000),
             'shuffle': Param('Перемешать', bool, True, 'Перемешивать порядок точек.'),
             'std': Param('Стандартное отклонение', float, 0.0, 'Отклонение гауссовского разброса.', min=0),
-            'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+            'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=1, step=.01),
             'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0)}
 
 
 def _background(result, fraction, seed):
-    if not 0 <= fraction <= .1:
-        raise ValueError('Noise fraction must be between 0 and 0.1')
+    if not 0 <= fraction <= 1:
+        raise ValueError('Noise fraction must be between 0 and 1')
     count = round(len(result.points) * fraction)
     if not count:
         return result
@@ -63,11 +63,11 @@ def _noise_args(args, *, gaussian=False):
 @GenerationStrategiesManager.register('make_blobs')
 class BlobsGenerationStrategy(GenerationStrategy):
     description = GenerationStrategyDescription('Blobs', 'Гауссовские кластеры в пространстве заданной размерности.')
-    params = {'n_samples': Param('Количество точек', int, 100, 'Количество создаваемых точек.', min=1, max=2000),
-              'n_features': Param('Размерность', int, 2, 'Количество признаков точки.', min=1),
+    params = {'n_samples': Param('Количество точек (n)', int, 100, 'Количество создаваемых точек.', min=1, max=2000),
+              'n_features': Param('Размерность (d)', int, 2, 'Количество признаков точки.', min=1),
               'centers': Param('Центры', int, 3, 'Количество центров кластеров.', min=1),
               'cluster_std': Param('Стандартное отклонение', float, 1.0, 'Разброс точек вокруг центров.', min=0),
-              'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+              'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=1, step=.01),
               'shuffle': Param('Перемешать', bool, True, 'Перемешивать порядок точек.'),
               'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0), **_transforms()}
 
@@ -105,7 +105,7 @@ class DnaGenerationStrategy(GenerationStrategy):
     params = {'n_samples': Param('Точек на спираль', int, 300, 'Количество точек на каждой спирали.', min=1, max=2000),
               'width': Param('Ширина', float, 0.5, 'Радиус спирали.', min=0),
               'std': Param('Стандартное отклонение', float, 0.05, 'Отклонение гауссовского разброса.', min=0),
-              'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+              'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=1, step=.01),
               'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0),
               'min_u': Param('Начальный угол', float, 0.0, 'Начальный угол спирали в радианах.'), 'max_u': Param('Конечный угол', float, 3 * pi, 'Конечный угол спирали в радианах.'), **_transforms()}
 
@@ -133,9 +133,9 @@ class SpheresGenerationStrategy(GenerationStrategy):
 
 
 def _distribution_params():
-    return {'n_samples': Param('Количество точек', int, 100, 'Количество создаваемых точек.', min=1, max=2000),
-            'n_features': Param('Размерность', int, 2, 'Количество признаков точки.', min=1),
-            'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=.1, step=.01),
+    return {'n_samples': Param('Количество точек (n)', int, 100, 'Количество создаваемых точек.', min=1, max=2000),
+            'n_features': Param('Размерность (d)', int, 2, 'Количество признаков точки.', min=1),
+            'noise': Param('Шум', float, 0.0, 'Доля дополнительных случайных точек.', min=0, max=1, step=.01),
             'random_state': Param('Начальное значение', int, 0, 'Начальное значение генератора случайных чисел.', min=0)}
 
 

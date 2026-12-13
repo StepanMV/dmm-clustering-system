@@ -8,11 +8,11 @@ from src.util.algorithm_strategy_manager import AlgorithmStrategy, AlgorithmStra
 class SklearnGaussianMixtureStrategy(AlgorithmStrategy):
 
     params = {
-        'n_components': AlgorithmStrategyParam('Количество компонент', int, 3, description='Количество компонент (кластеров).', min=0, step=1, max=100),
+        'n_components': AlgorithmStrategyParam('Количество компонент (k)', int, 3, description='Количество компонент (кластеров).', min=0, step=1, max=100),
         'covariance_type': AlgorithmStrategyParam('Тип ковариации', str, 'full', description='Тип ковариации: full, tied, diag, spherical.', choices=['full', 'tied', 'diag', 'spherical']),
         'tol': AlgorithmStrategyParam('Допустимая ошибка сходимости', float, 0.001, description='Минимальная ошибка сходимости для остановки EM алгоритма.', min=0, step=0.0001, max=100.0),
         'reg_covar': AlgorithmStrategyParam('Регуляризация ковариации', float, 1e-06, description='Добавочная ковариация для обеспечения численной стабильности.', min=0, step=0.000001, max=100.0),
-        'max_iter': AlgorithmStrategyParam('Максимальное количество итераций', int, 100, description='Максимальное количество итераций EM алгоритма.', min=0, step=1, max=100),
+        'max_iter': AlgorithmStrategyParam('Максимальное количество итераций (t)', int, 100, description='Максимальное количество итераций EM алгоритма.', min=0, step=1, max=100),
         'n_init': AlgorithmStrategyParam('Количество инициализаций', int, 1, description='Число начальных запусков алгоритма.', min=0, step=1, max=100),
         'init_params': AlgorithmStrategyParam('Метод инициализации', str, 'kmeans', description='Метод инициализации: kmeans, k-means++, random, random_from_data.', choices=['kmeans', 'k-means++', 'random', 'random_from_data']),
         'random_state': AlgorithmStrategyParam('Состояние случайности', int, 0, description='Инициализация генератора случайных чисел.', min=0, step=1, max=4294967295),

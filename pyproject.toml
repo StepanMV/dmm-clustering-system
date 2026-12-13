@@ -8,6 +8,7 @@ files = [
     "src/util/algorithm_strategy_manager.py",
     "src/util/generation_strategy_manager.py",
     "src/generation/__init__.py",
+    "src/algorithms/robust_single_linkage.py",
     "src/generation/strategies.py",
     "src/util/config_manager.py",
     "src/util/results_execution.py",

@@ -10,5 +10,7 @@ ui_*.py
 rc_*.py
 *_resource.py
 
-# JB tools
+# Tools
 .idea
+.claude
+.qtcreator

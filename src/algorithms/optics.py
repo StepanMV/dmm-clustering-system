@@ -34,7 +34,7 @@ class SklearnOpticsStrategy(AlgorithmStrategy):
             handling_noise=True,
             arbitrary_shape=True,
             sequence_independent=True,
-            scalability='Middle',
+            scalability='Intermediate',
             parameters=2,
             time_complexity='O(n²)',
             time_complexity_class='High',

@@ -26,7 +26,7 @@ class ClaransStrategy(AlgorithmStrategy):
     """
 
     params = {
-        'number_clusters': AlgorithmStrategyParam('Количество кластеров', int, 3, description='(Number clusters) Количество кластеров для выделения. Алгоритм ищет указанное количество медоидов.', min=0, step=1, max=100),
+        'number_clusters': AlgorithmStrategyParam('Количество кластеров (k)', int, 3, description='(Number clusters) Количество кластеров для выделения. Алгоритм ищет указанное количество медоидов.', min=0, step=1, max=100),
         'numlocal': AlgorithmStrategyParam('Количество локальных минимумов', int, 2, description='(Numlocal) Количество локальных минимумов для поиска (amount of iterations for solving the problem). Больше значений — лучше результат, но медленнее.', min=0, step=1, max=100),
         'maxneighbor': AlgorithmStrategyParam('Макс. количество соседей', int, 5, description='(Maxneighbor) Максимальное количество соседей для проверки за одну итерацию. Чем больше, тем ближе CLARANS к K-Medoids и тем дольше каждый поиск локального минимума.', min=0, step=1, max=100),
     }
@@ -43,7 +43,7 @@ class ClaransStrategy(AlgorithmStrategy):
             handling_noise=True,
             arbitrary_shape=True,
             sequence_independent=True,
-            scalability='Middle',
+            scalability='Intermediate',
             parameters=2,
             time_complexity='O(n² k)',
             time_complexity_class='High',

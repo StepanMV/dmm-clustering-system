@@ -227,7 +227,7 @@ class DenclueStrategy(AlgorithmStrategy):
             handling_noise=True,
             arbitrary_shape=True,
             sequence_independent=False,
-            scalability='Middle',
+            scalability='Intermediate',
             parameters=1,
             time_complexity='O(n²)',
             time_complexity_class='High',

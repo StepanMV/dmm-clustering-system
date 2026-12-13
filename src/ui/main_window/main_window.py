@@ -1,12 +1,14 @@
 """Main window integration for saved algorithm configurations."""
 import logging
+import re
 from pathlib import Path
 from copy import deepcopy
 from dataclasses import asdict
 
-from PySide6.QtCore import QFile, QIODevice
+from PySide6.QtCore import QFile, QIODevice, QSize, Slot
+from PySide6.QtGui import QColor, QFontDatabase, QIcon, QTextCharFormat, QTextCursor
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtWidgets import QDialog, QFileDialog, QInputDialog, QMainWindow, QMessageBox, QProgressBar, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QToolButton, QDialog, QFileDialog, QInputDialog, QMainWindow, QMessageBox, QProgressBar, QPlainTextEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from src.ui.algorithm_selection.algorithm_selection import AlgorithmSelection
 from src.ui.main_window.algorithm_cards import AlgorithmCards
@@ -68,11 +70,28 @@ class MainWindow(QMainWindow):
         self.dataset_cards.enabledChangeRequested.connect(self.set_dataset_enabled)
         self.refresh_datasets()
         self.log_console = self.findChild(QPlainTextEdit, 'logConsole')
-        self.findChild(QPushButton, 'clearLogsButton').clicked.connect(self.log_console.clear)
-        for message in log_buffer.subscribe(self.log_console.appendPlainText):
-            self.log_console.appendPlainText(message)
+        self.log_console.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
+        for name, icon, label, action in (
+            ('clearLogsButton', 'delete.png', 'Clear logs', self.log_console.clear),
+            ('saveLogsButton', 'download.png', 'Save logs to file', self.save_logs),
+            ('copyLogsButton', 'copy.png', 'Copy logs to clipboard', self.copy_logs),
+        ):
+            button = self.findChild(QToolButton, name)
+            button.setIcon(QIcon(f':/icons/{icon}'))
+            button.setIconSize(QSize(18, 18))
+            button.setFixedSize(28, 28)
+            # The supplied PNGs have black strokes; keep them legible in dark themes.
+            button.setStyleSheet(
+                'QToolButton { background: #e8edf2; border: 1px solid #99a3ad; border-radius: 4px; } '
+                'QToolButton:hover { background: #dcecff; border-color: #5794d8; } '
+                'QToolButton:pressed { background: #accff3; }')
+            button.setAccessibleName(label)
+            button.clicked.connect(action)
+        for message in log_buffer.subscribe(self._append_log):
+            self._append_log(message)
         self._results_worker = None
         self._close_after_run = False
+        self._run_cancel_requested = False
         results_tab = self.findChild(QWidget, 'tab_4_results')
         self.results_page = ResultsPage(results_tab)
         results_tab.layout().addWidget(self.results_page)
@@ -80,10 +99,58 @@ class MainWindow(QMainWindow):
         self.results_page.stopRequested.connect(self.cancel_results)
         self.progress_bar = QProgressBar(self)
         self.progress_bar.setObjectName('resultsProgress')
-        self.progress_bar.setFormat('%v / %m')
+        self.progress_bar.setFormat(' %v / %m ')
         self.progress_bar.setFixedWidth(160)
         self.progress_bar.hide()
         self.statusBar().addPermanentWidget(self.progress_bar)
+        self.progress_spacer = QWidget(self)
+        self.progress_spacer.setObjectName('resultsProgressSpacer')
+        self.progress_spacer.setFixedWidth(12)
+        self.statusBar().addPermanentWidget(self.progress_spacer)
+
+    @Slot(str)
+    def _append_log(self, message):
+        """Append literal log text, coloring only its fixed-width severity field."""
+        console = self.log_console
+        scrollbar = console.verticalScrollBar()
+        follow = scrollbar.value() >= scrollbar.maximum()
+        position = scrollbar.value()
+        cursor = QTextCursor(console.document())
+        cursor.movePosition(QTextCursor.MoveOperation.End)
+        normal = QTextCharFormat()
+        normal.setForeground(console.palette().text())
+        dark = console.palette().base().color().lightness() < 128
+        colors = ({'INFO': '#70b7ff', 'WARNING': '#ffcd70', 'ERROR': '#ff9292', 'CRITICAL': '#ff9292'}
+                  if dark else
+                  {'INFO': '#175a9e', 'WARNING': '#8a5700', 'ERROR': '#b42318', 'CRITICAL': '#b42318'})
+        match = re.match(r'^\d{2}:\d{2}:\d{2}  (?P<level>[A-Z]+)', message)
+        cursor.beginEditBlock()
+        if not console.document().isEmpty():
+            cursor.insertBlock()
+        if match and match['level'] in colors:
+            cursor.insertText(message[:match.start('level')], normal)
+            severity = QTextCharFormat(normal)
+            severity.setForeground(QColor(colors[match['level']]))
+            cursor.insertText(match['level'], severity)
+            cursor.insertText(message[match.end('level'):], normal)
+        else:
+            cursor.insertText(message, normal)
+        cursor.endEditBlock()
+        scrollbar.setValue(scrollbar.maximum() if follow else position)
+
+    def copy_logs(self):
+        QApplication.clipboard().setText(self.log_console.toPlainText())
+
+    def save_logs(self):
+        filename, _ = QFileDialog.getSaveFileName(
+            self, 'Save logs', 'clustering.log', 'Log files (*.log);;Text files (*.txt);;All files (*)')
+        if not filename:
+            return
+        try:
+            Path(filename).write_text(self.log_console.toPlainText(), encoding='utf-8')
+        except OSError as error:
+            logging.getLogger('clustsystem.logs').exception('Could not save logs')
+            QMessageBox.warning(self, 'Save logs', f'Could not save logs: {error}')
 
     def run_results(self):
         if self._results_worker is not None:
@@ -94,6 +161,8 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, 'Nothing to run',
                                     'Enable at least one dataset and one algorithm.')
             return
+        self._run_cancel_requested = False
+        self.statusBar().showMessage('Clustering in progress...')
         logging.getLogger('clustsystem.run').info('Starting clustering: %d datasets × %d algorithms', len(datasets), len(algorithms))
         self.results_page.clear_results()
         self.results_page.set_running(True)
@@ -126,6 +195,7 @@ class MainWindow(QMainWindow):
         worker = self._results_worker
         if worker is None:
             return
+        self._run_cancel_requested = True
         logging.getLogger('clustsystem.run').info('Cancellation requested')
         worker.request_cancel()
         self.results_page.set_running(True, cancelling=True)
@@ -138,7 +208,10 @@ class MainWindow(QMainWindow):
             if worker is not None:
                 worker.deleteLater()
             return
-        logging.getLogger('clustsystem.run').info('Clustering run finished')
+        outcome = 'Clustering run cancelled' if self._run_cancel_requested else 'Clustering run finished'
+        logging.getLogger('clustsystem.run').info(outcome)
+        self.statusBar().showMessage(outcome, 5000)
+        self._run_cancel_requested = False
         self._results_worker = None
         self.results_page.set_running(False)
         self.algorithm_cards.setEnabled(True)
