@@ -2,7 +2,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon, QPainterPath, QPixmap, QRegion
-import resources.icons_resource
+import resources.rc_resource
 from PySide6.QtWidgets import (
     QApplication, QFileDialog, QGraphicsView, QMessageBox, QSizePolicy,
     QToolButton, QWidget,

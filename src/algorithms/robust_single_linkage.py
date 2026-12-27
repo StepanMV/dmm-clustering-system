@@ -152,7 +152,3 @@ class RobustSingleLinkageStrategy(AlgorithmStrategy):
         classifier = KNeighborsClassifier(n_neighbors=min(3, int(valid.sum())), weights='distance')
         classifier.fit(pixels[indices][valid], sample_labels[valid])
         return classifier.predict(pixels).astype(np.int32)
-
-
-# Explicit alias for callers that imported the old class name.
-ConcreteStrategyRobustSingleLinkage = RobustSingleLinkageStrategy

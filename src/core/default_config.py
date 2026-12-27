@@ -14,7 +14,7 @@ DEFAULT_CONFIG_RESOURCE = ':/default_config.json'
 def _read_bundled_default() -> bytes:
     # Importing the generated module registers resource.qrc with Qt before QFile
     # attempts to resolve its resource path.
-    import resources.icons_resource  # noqa: F401
+    import resources.rc_resource  # noqa: F401
 
     resource = QFile(DEFAULT_CONFIG_RESOURCE)
     if not resource.open(QIODevice.OpenModeFlag.ReadOnly):

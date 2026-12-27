@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import QUrl
 
 
-import resources.icons_resource  # noqa: F401
+import resources.rc_resource  # noqa: F401
 
 
 class InfoPage(QWidget):
